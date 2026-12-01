@@ -100,22 +100,46 @@ const Sales = () => {
 
   const exportCSV = () => {
     const headers = ['Title','Client','Amount','Status','Date'];
-    const rows = sales.map(s => [s.title, s.client?.name||'', s.amount, s.status, s.deal_date||'']);
-    const csv = [headers, ...rows].map(r => r.join(',')).join('\n');
-    const blob = new Blob([csv], { type: 'text/csv' });
+    const rows = sales.map(s => {
+      const dateFormatted = s.deal_date
+        ? new Date(s.deal_date).toLocaleDateString('en-GB').split('/').join('-')
+        : '';
+      return [
+        '"' + (s.title || '').replace(/"/g, '""') + '"',
+        '"' + (s.client?.name || '').replace(/"/g, '""') + '"',
+        s.amount,
+        s.status,
+        dateFormatted,
+      ];
+    });
+    const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\r\n');
+    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
     const url  = URL.createObjectURL(blob);
     const a    = document.createElement('a');
     a.href = url; a.download = 'sales_export.csv'; a.click();
   };
 
   const now = new Date();
+  now.setHours(0, 0, 0, 0);
+
   const filteredSales = sales.filter(s => {
     if (filterPeriod === 'all') return true;
     if (!s.deal_date) return false;
     const d = new Date(s.deal_date);
-    if (filterPeriod === 'week')    { const w = new Date(now); w.setDate(w.getDate()-7); return d >= w; }
-    if (filterPeriod === 'month')   return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
-    if (filterPeriod === 'quarter') { const q = new Date(now); q.setMonth(q.getMonth()-3); return d >= q; }
+    d.setHours(0, 0, 0, 0);
+    if (filterPeriod === 'week') {
+      const weekAgo = new Date(now);
+      weekAgo.setDate(weekAgo.getDate() - 7);
+      return d >= weekAgo && d <= now;
+    }
+    if (filterPeriod === 'month') {
+      return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+    }
+    if (filterPeriod === 'quarter') {
+      const quarterAgo = new Date(now);
+      quarterAgo.setMonth(quarterAgo.getMonth() - 3);
+      return d >= quarterAgo && d <= now;
+    }
     return true;
   });
 
@@ -279,7 +303,7 @@ const Sales = () => {
             {[
               { label:'Client',  value: selected.client?.name },
               { label:'Amount',  value: '$' + parseFloat(selected.amount).toLocaleString(), color:'#34d399' },
-              { label:'Date',    value: selected.deal_date || '—' },
+              { label:'Date',    value: selected.deal_date ? new Date(selected.deal_date).toLocaleDateString('en-GB') : '—' },
             ].map((row,i) => (
               <div key={i} style={{ display:'flex', justifyContent:'space-between', alignItems:'center', paddingBottom:'8px', borderBottom:'0.5px solid '+t.border }}>
                 <span style={{ fontSize:'12px', color: t.textMuted }}>{row.label}</span>

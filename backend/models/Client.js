@@ -11,6 +11,7 @@ const Client = sequelize.define('Client', {
   status:     { type: DataTypes.ENUM('active', 'inactive', 'prospect'), defaultValue: 'active' },
   notes:      { type: DataTypes.TEXT },
   created_by: { type: DataTypes.INTEGER },
+  owner_id:   { type: DataTypes.INTEGER },
 }, {
   tableName: 'clients',
   timestamps: true,

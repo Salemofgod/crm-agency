@@ -2,16 +2,28 @@ const { Task, Client, Sale, User } = require('../models');
 
 const getAllTasks = async (req, res) => {
   try {
-    const tasks = await Task.findAll({
+    const role = req.user.role;
+
+    const allTasks = await Task.findAll({
       include: [
         { model: Client, as: 'client',   attributes: ['id', 'name'] },
         { model: Sale,   as: 'sale',     attributes: ['id', 'title'] },
-        { model: User,   as: 'assignee', attributes: ['id', 'name'] },
+        { model: User,   as: 'assignee', attributes: ['id', 'name', 'team_id'] },
         { model: User,   as: 'creator',  attributes: ['id', 'name'] },
       ],
       order: [['due_date', 'ASC']],
     });
-    res.json(tasks);
+
+    let result = allTasks;
+
+    if (role === 'commercial') {
+      result = allTasks.filter(t => String(t.assigned_to) === String(req.user.id));
+    } else if (role === 'manager' || role === 'viewer') {
+      result = allTasks.filter(t => String(t.assignee?.team_id) === String(req.user.team_id));
+    }
+    // admin -> sees everything (no filter)
+
+    res.json(result);
   } catch (error) {
     res.status(500).json({ message: 'Failed to fetch tasks.', error: error.message });
   }
@@ -36,9 +48,17 @@ const getTaskById = async (req, res) => {
 
 const createTask = async (req, res) => {
   try {
+    if (req.user.role === 'viewer') {
+      return res.status(403).json({ message: 'Viewers cannot create tasks.' });
+    }
     const { title, description, status, priority, due_date, client_id, sale_id, assigned_to } = req.body;
     if (!title) return res.status(400).json({ message: 'Task title is required.' });
-    const task = await Task.create({ title, description, status: status || 'todo', priority: priority || 'medium', due_date, client_id, sale_id, assigned_to, created_by: req.user.id });
+    const task = await Task.create({
+      title, description, status: status || 'todo', priority: priority || 'medium',
+      due_date, client_id, sale_id,
+      assigned_to: assigned_to || req.user.id,
+      created_by: req.user.id,
+    });
     res.status(201).json(task);
   } catch (error) {
     res.status(500).json({ message: 'Failed to create task.', error: error.message });
@@ -47,8 +67,16 @@ const createTask = async (req, res) => {
 
 const updateTask = async (req, res) => {
   try {
+    if (req.user.role === 'viewer') {
+      return res.status(403).json({ message: 'Viewers cannot edit tasks.' });
+    }
     const task = await Task.findByPk(req.params.id);
     if (!task) return res.status(404).json({ message: 'Task not found.' });
+
+    if (req.user.role === 'commercial' && String(task.assigned_to) !== String(req.user.id)) {
+      return res.status(403).json({ message: 'You can only edit your own tasks.' });
+    }
+
     const { title, description, status, priority, due_date, client_id, sale_id, assigned_to } = req.body;
     await task.update({ title, description, status, priority, due_date, client_id, sale_id, assigned_to });
     res.json(task);
@@ -59,6 +87,9 @@ const updateTask = async (req, res) => {
 
 const deleteTask = async (req, res) => {
   try {
+    if (req.user.role !== 'admin') {
+      return res.status(403).json({ message: 'Only admins can delete tasks.' });
+    }
     const task = await Task.findByPk(req.params.id);
     if (!task) return res.status(404).json({ message: 'Task not found.' });
     await task.destroy();

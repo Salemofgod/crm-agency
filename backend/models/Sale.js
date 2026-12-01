@@ -10,6 +10,7 @@ const Sale = sequelize.define('Sale', {
   description: { type: DataTypes.TEXT },
   deal_date:   { type: DataTypes.DATEONLY },
   created_by:  { type: DataTypes.INTEGER },
+  owner_id:    { type: DataTypes.INTEGER },
 }, {
   tableName: 'sales',
   timestamps: true,
