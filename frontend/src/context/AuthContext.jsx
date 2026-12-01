@@ -13,19 +13,40 @@ export const AuthProvider = ({ children }) => {
   });
 
   const login = async (email, password) => {
-    console.log('LOGIN ATTEMPT:', JSON.stringify({ email, password }));
-    const response = await fetch('/api/auth/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password }),
-    });
-    const data = await response.json();
-    console.log('LOGIN RESPONSE:', JSON.stringify(data));
-    if (!response.ok) throw new Error(data.message || 'Login failed');
-    localStorage.setItem('crm_token', data.token);
-    localStorage.setItem('crm_user', JSON.stringify(data.user));
-    setUser(data.user);
-    return data.user;
+    // 1. Utilisation de l'URL de Render (ou localhost pour le dev local)
+    const baseUrl = import.meta.env.VITE_API_URL || '';
+    
+    try {
+      const response = await fetch(`${baseUrl}/api/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
+
+      // 2. Lire le texte en premier pour éviter le crash si la réponse est vide
+      const text = await response.text();
+      
+      if (!text) {
+        throw new Error("Le serveur est en cours de démarrage. Veuillez réessayer dans 30 secondes.");
+      }
+
+      // 3. Convertir en JSON en toute sécurité
+      const data = JSON.parse(text);
+
+      if (!response.ok) {
+        throw new Error(data.message || 'Login failed');
+      }
+
+      // 4. Sauvegarde de la session
+      localStorage.setItem('crm_token', data.token);
+      localStorage.setItem('crm_user', JSON.stringify(data.user));
+      setUser(data.user);
+      return data.user;
+
+    } catch (error) {
+      console.error("Erreur de login:", error);
+      throw error;
+    }
   };
 
   const logout = () => {
