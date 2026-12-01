@@ -27,27 +27,44 @@ app.use(cors({
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+// Routes
 app.use('/api/auth',        authRoutes);
 app.use('/api/clients',     clientRoutes);
 app.use('/api/sales',       saleRoutes);
 app.use('/api/tasks',       taskRoutes);
 app.use('/api/admin/users', userRoutes);
 
+// Route de test
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', message: 'CRM API is running.' });
 });
 
+// Gestion des erreurs 404 et 500
 app.use((req, res) => res.status(404).json({ message: 'Route not found.' }));
 app.use((err, req, res, next) => {
   console.error(err.stack);
   res.status(500).json({ message: 'Internal server error.', error: err.message });
 });
 
+// Démarrage du serveur avec migration automatique
 const start = async () => {
-  await connectDB();
-  app.listen(PORT, () => {
-    console.log('Server running on http://localhost:' + PORT);
-  });
+  try {
+    await connectDB();
+    
+    // 1. Lancer la migration pour créer les tables sur Render
+    console.log("Running database migrations...");
+    require('./db/migrate'); 
+    
+    // 2. (Optionnel) Décommenter pour lancer le seed automatiquement
+    // console.log("Running database seed...");
+    // require('./db/seed');
+
+    app.listen(PORT, () => {
+      console.log('Server running on http://localhost:' + PORT);
+    });
+  } catch (error) {
+    console.error("Erreur au démarrage:", error);
+  }
 };
 
 start();
