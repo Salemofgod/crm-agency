@@ -67,17 +67,17 @@ const Login = () => {
         width: '100%',
         maxWidth: '380px',
       }}>
-        {/* NOUVEAU LOGO ICI */}
+        {/* LOGO AGRANDI ICI */}
         <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '24px' }}>
           <img 
             src="/logo.png" 
             alt="CRM Agency Logo" 
             style={{ 
-              width: '90px', 
-              height: '90px', 
-              borderRadius: '20px', 
+              width: '140px', 
+              height: '140px', 
+              borderRadius: '24px', 
               objectFit: 'cover',
-              boxShadow: '0 4px 12px rgba(0,0,0,0.3)' 
+              boxShadow: '0 8px 24px rgba(0,0,0,0.4)' 
             }} 
           />
         </div>
