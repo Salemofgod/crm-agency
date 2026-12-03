@@ -62,7 +62,12 @@ const Users = () => {
   const [loading, setLoading] = useState(true);
   const [tab,     setTab]     = useState('kanban');
   const [editId,  setEditId]  = useState(null);
-  const [form,    setForm]    = useState({ name: '', email: '', role: 'commercial', team_id: '' });
+  
+  // Ajout de start_date et end_date dans le formulaire d'édition
+  const [form,    setForm]    = useState({ 
+    name: '', email: '', role: 'commercial', team_id: '', start_date: '', end_date: '' 
+  });
+  
   const [newTeam, setNewTeam] = useState('');
   const [showAdd, setShowAdd] = useState(false);
   const [newUser, setNewUser] = useState(EMPTY_NEW_USER);
@@ -115,7 +120,6 @@ const Users = () => {
     catch (err) { alert(err.response?.data?.message || 'Error.'); }
   };
 
-  // ✅ Création d'utilisateur avec validation stagiaire (viewer)
   const handleAddUser = async (e) => {
     e.preventDefault();
 
@@ -142,7 +146,6 @@ const Users = () => {
     } catch (err) { alert(err.response?.data?.message || 'Error creating user.'); }
   };
 
-  // ✅ Changement de rôle : reset des dates si on quitte viewer
   const handleRoleChange = (role) => {
     setNewUser({
       ...newUser,
@@ -208,7 +211,6 @@ const Users = () => {
                 </select>
               </div>
 
-              {/* ✅ Champs spécifiques au stagiaire (viewer) */}
               {newUser.role === 'viewer' && (
                 <>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
@@ -268,6 +270,15 @@ const Users = () => {
                             <option value="">No team</option>
                             {teams.map(tm=><option key={tm.id} value={tm.id}>{tm.name}</option>)}
                           </select>
+
+                          {/* AJOUT DES CHAMPS DE DATE DANS L'ÉDITION */}
+                          {form.role === 'viewer' && (
+                            <>
+                              <input type="date" value={form.start_date || ''} onChange={e => setForm({...form, start_date: e.target.value})} style={{ ...inp, fontSize: '12px' }} required title="Date début stage" />
+                              <input type="date" value={form.end_date || ''} onChange={e => setForm({...form, end_date: e.target.value})} style={{ ...inp, fontSize: '12px' }} required title="Date fin stage" />
+                            </>
+                          )}
+
                           <div style={{ display: 'flex', gap: '6px', marginTop: '4px' }}>
                             <button type="submit" style={{ flex: 1, padding: '5px', background: '#6366f1', color: '#fff', border: 'none', borderRadius: '6px', fontSize: '11px', cursor: 'pointer' }}>Save</button>
                             <button type="button" onClick={() => setEditId(null)} style={{ flex: 1, padding: '5px', background: t.surface, border: '0.5px solid ' + t.border, borderRadius: '6px', fontSize: '11px', color: t.textSecond, cursor: 'pointer' }}>Cancel</button>
@@ -284,7 +295,19 @@ const Users = () => {
                           </div>
                           <div style={{ fontSize: '11px', color: t.textMuted, marginBottom: '8px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{user.email}</div>
                           <div style={{ display: 'flex', gap: '8px' }}>
-                            <button onClick={(e) => { e.stopPropagation(); setForm({ name: user.name, email: user.email, role: user.role, team_id: user.team_id || '' }); setEditId(user.id); }} style={{ fontSize: '11px', color: '#818cf8', background: 'none', border: 'none', cursor: 'pointer', fontWeight: '500' }}>Edit</button>
+                            {/* MODIFICATION DU BOUTON EDIT POUR CHARGER LES DATES */}
+                            <button onClick={(e) => { 
+                              e.stopPropagation(); 
+                              setForm({ 
+                                name: user.name, 
+                                email: user.email, 
+                                role: user.role, 
+                                team_id: user.team_id || '',
+                                start_date: user.start_date ? user.start_date.split('T')[0] : '',
+                                end_date: user.end_date ? user.end_date.split('T')[0] : ''
+                              }); 
+                              setEditId(user.id); 
+                            }} style={{ fontSize: '11px', color: '#818cf8', background: 'none', border: 'none', cursor: 'pointer', fontWeight: '500' }}>Edit</button>
                             <button onClick={(e) => { e.stopPropagation(); handleDelete(user.id); }} style={{ fontSize: '11px', color: '#f87171', background: 'none', border: 'none', cursor: 'pointer', fontWeight: '500' }}>Delete</button>
                           </div>
                         </>
