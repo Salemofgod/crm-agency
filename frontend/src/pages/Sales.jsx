@@ -25,6 +25,7 @@ const Sales = () => {
 
   const isViewer = user?.role === 'viewer';
   const isAdmin  = user?.role === 'admin';
+  const isDg     = user?.role === 'dg'; // Ajout du rôle DG
 
   const [sales,        setSales]        = useState([]);
   const [clients,      setClients]      = useState([]);
@@ -76,7 +77,7 @@ const Sales = () => {
   };
 
   const moveDeal = async (sale, newStatus) => {
-    if (isViewer) return;
+    if (isViewer || isDg) return; // Le DG ne peut pas changer le statut
     try {
       await api.put('/sales/' + sale.id, { ...sale, client_id: sale.client_id, status: newStatus });
       fetchAll();
@@ -90,7 +91,7 @@ const Sales = () => {
   };
 
   const sendComment = async () => {
-    if (!newComment.trim() || !selected) return;
+    if (!newComment.trim() || !selected || isDg) return; // Le DG ne peut pas commenter
     try {
       await api.post('/sales/' + selected.id + '/comments', { content: newComment });
       setNewComment('');
@@ -161,7 +162,8 @@ const Sales = () => {
             <button onClick={exportCSV} style={{ padding:'9px 14px', background: t.surface, border:'0.5px solid '+t.border, borderRadius:'8px', fontSize:'13px', color: t.textSecond, cursor:'pointer' }}>
               Export CSV
             </button>
-            {!isViewer && (
+            {/* Bouton New deal caché pour Viewer et DG */}
+            {!isViewer && !isDg && (
               <button onClick={() => { resetForm(); setShowForm(!showForm); }} style={{ padding:'9px 18px', background:'#6366f1', color:'#fff', border:'none', borderRadius:'8px', fontSize:'13px', fontWeight:'500', cursor:'pointer' }}>
                 + New deal
               </button>
@@ -195,13 +197,15 @@ const Sales = () => {
           ))}
         </div>
 
-        {isViewer && (
+        {/* Message d'information pour Viewer et DG */}
+        {(isViewer || isDg) && (
           <div style={{ padding:'10px 14px', background:'#1e3a5f', border:'0.5px solid #60a5fa', borderRadius:'8px', marginBottom:'14px', fontSize:'12px', color:'#60a5fa' }}>
-            You have read-only access. Contact your admin to make changes.
+            {isViewer ? 'You have read-only access. Contact your admin to make changes.' : 'En tant que Directeur Général, vous avez une vue globale en lecture seule sur les ventes.'}
           </div>
         )}
 
-        {showForm && !isViewer && (
+        {/* Formulaire caché pour Viewer et DG */}
+        {showForm && !isViewer && !isDg && (
           <div style={{ background: t.surface, border:'0.5px solid '+t.border, borderRadius:'10px', padding:'20px', marginBottom:'16px' }}>
             <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'16px' }}>
               <span style={{ fontSize:'14px', fontWeight:'500', color: t.textPrimary }}>{editId ? 'Edit deal' : 'New deal'}</span>
@@ -272,7 +276,8 @@ const Sales = () => {
                         {deal.description.slice(0,60)}{deal.description.length>60?'...':''}
                       </div>
                     )}
-                    {!isViewer && (
+                    {/* Boutons de statut cachés pour Viewer et DG */}
+                    {!isViewer && !isDg && (
                       <div style={{ display:'flex', gap:'6px', marginTop:'10px', flexWrap:'wrap' }}>
                         {col.key !== 'pending'     && <button onClick={e=>{e.stopPropagation();moveDeal(deal,'pending');}}     style={{ padding:'3px 8px', background:'transparent', border:'0.5px solid '+t.border, borderRadius:'4px', fontSize:'10px', color: t.textMuted, cursor:'pointer' }}>Pending</button>}
                         {col.key !== 'in_progress' && <button onClick={e=>{e.stopPropagation();moveDeal(deal,'in_progress');}} style={{ padding:'3px 8px', background:'transparent', border:'0.5px solid #60a5fa', borderRadius:'4px', fontSize:'10px', color:'#60a5fa', cursor:'pointer' }}>Active</button>}
@@ -319,7 +324,8 @@ const Sales = () => {
             )}
           </div>
 
-          {!isViewer && (
+          {/* Boutons Edit/Delete cachés pour Viewer et DG */}
+          {!isViewer && !isDg && (
             <div style={{ display:'flex', gap:'8px', marginBottom:'16px' }}>
               <button onClick={() => { setForm({ title:selected.title, client_id:selected.client_id, amount:selected.amount, status:selected.status, description:selected.description||'', deal_date:selected.deal_date||'' }); setEditId(selected.id); setShowForm(true); setSelected(null); }} style={{ flex:1, padding:'8px', background: t.bg, border:'0.5px solid '+t.border, borderRadius:'8px', fontSize:'12px', color: t.textSecond, cursor:'pointer' }}>Edit</button>
               {isAdmin && (
@@ -342,16 +348,19 @@ const Sales = () => {
                 </div>
               ))}
             </div>
-            <div style={{ display:'flex', gap:'8px' }}>
-              <input
-                value={newComment}
-                onChange={e=>setNewComment(e.target.value)}
-                onKeyDown={e=>e.key==='Enter'&&sendComment()}
-                placeholder="Add a comment..."
-                style={{ flex:1, padding:'8px 12px', background: t.inputBg, border:'0.5px solid '+t.border, borderRadius:'8px', fontSize:'12px', color: t.textPrimary, outline:'none' }}
-              />
-              <button onClick={sendComment} style={{ padding:'8px 14px', background:'#6366f1', color:'#fff', border:'none', borderRadius:'8px', fontSize:'12px', cursor:'pointer' }}>Send</button>
-            </div>
+            {/* Champ de commentaire caché pour le DG */}
+            {!isDg && (
+              <div style={{ display:'flex', gap:'8px' }}>
+                <input
+                  value={newComment}
+                  onChange={e=>setNewComment(e.target.value)}
+                  onKeyDown={e=>e.key==='Enter'&&sendComment()}
+                  placeholder="Add a comment..."
+                  style={{ flex:1, padding:'8px 12px', background: t.inputBg, border:'0.5px solid '+t.border, borderRadius:'8px', fontSize:'12px', color: t.textPrimary, outline:'none' }}
+                />
+                <button onClick={sendComment} style={{ padding:'8px 14px', background:'#6366f1', color:'#fff', border:'none', borderRadius:'8px', fontSize:'12px', cursor:'pointer' }}>Send</button>
+              </div>
+            )}
           </div>
         </div>
       )}

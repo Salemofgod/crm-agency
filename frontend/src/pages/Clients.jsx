@@ -28,6 +28,7 @@ const Clients = () => {
 
   const isViewer = user?.role === 'viewer';
   const isAdmin  = user?.role === 'admin';
+  const isDg     = user?.role === 'dg'; // Ajout du rôle DG
 
   const [clients,  setClients]  = useState([]);
   const [loading,  setLoading]  = useState(true);
@@ -100,7 +101,8 @@ const Clients = () => {
           <h2 style={{ fontSize:'20px', fontWeight:'500', color: t.textPrimary }}>Clients</h2>
           <p style={{ fontSize:'13px', color: t.textMuted, marginTop:'2px' }}>{clients.length} total clients</p>
         </div>
-        {!isViewer && (
+        {/* Bouton Add client caché pour Viewer et DG */}
+        {!isViewer && !isDg && (
           <button style={{ padding:'9px 18px', background:'#6366f1', color:'#fff', border:'none', borderRadius:'8px', fontSize:'13px', fontWeight:'500', cursor:'pointer' }}
             onClick={() => { resetForm(); setShowForm(true); }}>
             + Add client
@@ -127,13 +129,15 @@ const Clients = () => {
         />
       </div>
 
-      {isViewer && (
+      {/* Message d'information pour Viewer et DG */}
+      {(isViewer || isDg) && (
         <div style={{ padding:'10px 14px', background:'#1e3a5f', border:'0.5px solid #60a5fa', borderRadius:'8px', marginBottom:'16px', fontSize:'12px', color:'#60a5fa' }}>
-          You have read-only access. Contact your admin to make changes.
+          {isViewer ? 'You have read-only access. Contact your admin to make changes.' : 'En tant que Directeur Général, vous avez une vue globale en lecture seule sur les clients.'}
         </div>
       )}
 
-      {showForm && !isViewer && (
+      {/* Formulaire caché pour Viewer et DG */}
+      {showForm && !isViewer && !isDg && (
         <div style={{ background: t.surface, border:'0.5px solid '+t.border, borderRadius:'10px', padding:'20px', marginBottom:'16px' }}>
           <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'16px' }}>
             <span style={{ fontSize:'14px', fontWeight:'500', color: t.textPrimary }}>{editId ? 'Edit client' : 'New client'}</span>
@@ -228,7 +232,8 @@ const Clients = () => {
                   {new Date(c.created_at).toLocaleDateString('en-GB')}
                 </span>
                 <div style={{ display:'flex', gap:'10px' }}>
-                  {!isViewer && (
+                  {/* Boutons Edit/Delete cachés pour Viewer et DG */}
+                  {!isViewer && !isDg && (
                     <button onClick={() => handleEdit(c)} style={{ background:'none', border:'none', fontSize:'12px', color:'#818cf8', fontWeight:'500', cursor:'pointer' }}>
                       Edit
                     </button>
