@@ -14,6 +14,7 @@ import Clients   from './pages/Clients';
 import Sales     from './pages/Sales';
 import Tasks     from './pages/Tasks';
 import Users     from './pages/admin/Users';
+import ClientPortal from './pages/ClientPortal';
 
 const Topbar = () => {
   const { user, logout } = useAuth();
@@ -39,12 +40,12 @@ const Topbar = () => {
           const diffDays = Math.round((due - today) / (1000 * 60 * 60 * 24));
           if (diffDays < 0) {
             alerts.push({
-              message: '⚠️ ' + task.title + ' — overdue by ' + Math.abs(diffDays) + ' day(s)',
+              message: 'Warning: ' + task.title + ' is overdue by ' + Math.abs(diffDays) + ' day(s)',
               type: 'error'
             });
           } else if (diffDays <= 2) {
             alerts.push({
-              message: '🔔 ' + task.title + ' — due in ' + diffDays + ' day(s)',
+              message: 'Reminder: ' + task.title + ' is due in ' + diffDays + ' day(s)',
               type: 'warning'
             });
           }
@@ -67,7 +68,7 @@ const Topbar = () => {
 
       <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
         <button onClick={toggle} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '16px', color: t.textSecond, padding: '4px' }}>
-          {dark ? '☀' : '☾'}
+          {dark ? 'Light' : 'Dark'}
         </button>
 
         <div style={{ position: 'relative' }}>
@@ -137,15 +138,28 @@ const Layout = ({ children }) => {
   );
 };
 
+const HomeRedirect = () => {
+  const { user } = useAuth();
+  if (user?.role === 'client') {
+    return <Navigate to="/my-projects" replace />;
+  }
+  return <Dashboard />;
+};
+
 const AppRoutes = () => (
   <BrowserRouter>
     <Routes>
       <Route path="/login" element={<Login />} />
-      <Route path="/" element={<ProtectedRoute><Layout><Dashboard /></Layout></ProtectedRoute>} />
+      
+      <Route path="/" element={<ProtectedRoute><Layout><HomeRedirect /></Layout></ProtectedRoute>} />
+      
       <Route path="/clients" element={<ProtectedRoute><Layout><Clients /></Layout></ProtectedRoute>} />
       <Route path="/sales" element={<ProtectedRoute><Layout><Sales /></Layout></ProtectedRoute>} />
       <Route path="/tasks" element={<ProtectedRoute><Layout><Tasks /></Layout></ProtectedRoute>} />
       <Route path="/admin/users" element={<RoleBasedRoute roles={['admin']}><Layout><Users /></Layout></RoleBasedRoute>} />
+      
+      <Route path="/my-projects" element={<RoleBasedRoute roles={['client']}><Layout><ClientPortal /></Layout></RoleBasedRoute>} />
+      
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   </BrowserRouter>

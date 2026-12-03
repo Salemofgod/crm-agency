@@ -17,6 +17,8 @@ const Sidebar = () => {
   const { dark } = useTheme();
   const t = themes[dark ? 'dark' : 'light'];
 
+  const isClient = user?.role === 'client';
+
   return (
     <aside style={{ width: '210px', minHeight: '100vh', background: t.surface, borderRight: '0.5px solid ' + t.border, display: 'flex', flexDirection: 'column', flexShrink: 0 }}>
 
@@ -27,39 +29,61 @@ const Sidebar = () => {
       </div>
 
       <nav style={{ flex: 1, padding: '12px' }}>
-        <div style={{ fontSize: '10px', color: t.textMuted, fontWeight: '600', letterSpacing: '.08em', padding: '8px 10px 6px', textTransform: 'uppercase' }}>Main</div>
-        {links.map(link => (
-          <NavLink key={link.to} to={link.to} end={link.to === '/'}
-            style={({ isActive }) => ({
-              display: 'flex', alignItems: 'center', gap: '10px', padding: '9px 10px',
-              fontSize: '13px', borderRadius: '8px', marginBottom: '2px', textDecoration: 'none', transition: 'all .15s',
-              background: isActive ? t.navActive    : 'transparent',
-              color:      isActive ? t.navActiveTxt : t.navTxt,
-              fontWeight: isActive ? '500'          : '400',
-            })}
-          >
-            <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: 'currentColor', opacity: .6, flexShrink: 0 }} />
-            {link.label}
-          </NavLink>
-        ))}
-
-        {user?.role === 'admin' && (
+        
+        {isClient ? (
           <>
-            <div style={{ fontSize: '10px', color: t.textMuted, fontWeight: '600', letterSpacing: '.08em', padding: '16px 10px 6px', textTransform: 'uppercase' }}>Admin</div>
-            <NavLink to="/admin/users"
+            <div style={{ fontSize: '10px', color: t.textMuted, fontWeight: '600', letterSpacing: '.08em', padding: '8px 10px 6px', textTransform: 'uppercase' }}>Client Portal</div>
+            <NavLink to="/my-projects"
               style={({ isActive }) => ({
                 display: 'flex', alignItems: 'center', gap: '10px', padding: '9px 10px',
-                fontSize: '13px', borderRadius: '8px', marginBottom: '2px', textDecoration: 'none',
+                fontSize: '13px', borderRadius: '8px', marginBottom: '2px', textDecoration: 'none', transition: 'all .15s',
                 background: isActive ? t.navActive    : 'transparent',
                 color:      isActive ? t.navActiveTxt : t.navTxt,
                 fontWeight: isActive ? '500'          : '400',
               })}
             >
               <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: 'currentColor', opacity: .6, flexShrink: 0 }} />
-              Users & Teams
+              My Projects
             </NavLink>
           </>
+        ) : (
+          <>
+            <div style={{ fontSize: '10px', color: t.textMuted, fontWeight: '600', letterSpacing: '.08em', padding: '8px 10px 6px', textTransform: 'uppercase' }}>Main</div>
+            {links.map(link => (
+              <NavLink key={link.to} to={link.to} end={link.to === '/'}
+                style={({ isActive }) => ({
+                  display: 'flex', alignItems: 'center', gap: '10px', padding: '9px 10px',
+                  fontSize: '13px', borderRadius: '8px', marginBottom: '2px', textDecoration: 'none', transition: 'all .15s',
+                  background: isActive ? t.navActive    : 'transparent',
+                  color:      isActive ? t.navActiveTxt : t.navTxt,
+                  fontWeight: isActive ? '500'          : '400',
+                })}
+              >
+                <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: 'currentColor', opacity: .6, flexShrink: 0 }} />
+                {link.label}
+              </NavLink>
+            ))}
+
+            {user?.role === 'admin' && (
+              <>
+                <div style={{ fontSize: '10px', color: t.textMuted, fontWeight: '600', letterSpacing: '.08em', padding: '16px 10px 6px', textTransform: 'uppercase' }}>Admin</div>
+                <NavLink to="/admin/users"
+                  style={({ isActive }) => ({
+                    display: 'flex', alignItems: 'center', gap: '10px', padding: '9px 10px',
+                    fontSize: '13px', borderRadius: '8px', marginBottom: '2px', textDecoration: 'none',
+                    background: isActive ? t.navActive    : 'transparent',
+                    color:      isActive ? t.navActiveTxt : t.navTxt,
+                    fontWeight: isActive ? '500'          : '400',
+                  })}
+                >
+                  <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: 'currentColor', opacity: .6, flexShrink: 0 }} />
+                  Users & Teams
+                </NavLink>
+              </>
+            )}
+          </>
         )}
+
       </nav>
 
       <div style={{ padding: '12px 16px', borderTop: '0.5px solid ' + t.border }}>

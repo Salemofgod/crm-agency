@@ -22,9 +22,17 @@ const Login = () => {
     setLoading(true);
     const email    = emailRef.current.value.replace(/^mailto:/i, '').trim();
     const password = passwordRef.current.value;
+    
     try {
       await login(email, password);
-      navigate('/');
+      
+      // On lit le rôle directement depuis le localStorage pour rediriger immédiatement
+      const storedUser = JSON.parse(localStorage.getItem('user'));
+      if (storedUser && storedUser.role === 'client') {
+        navigate('/my-projects');
+      } else {
+        navigate('/');
+      }
     } catch (err) {
       setError(err.message || 'Invalid email or password.');
     } finally {
@@ -56,7 +64,7 @@ const Login = () => {
           cursor: 'pointer',
         }}
       >
-        {dark ? '☀ Light mode' : '☾ Dark mode'}
+        {dark ? 'Light mode' : 'Dark mode'}
       </button>
 
       <div style={{
@@ -67,7 +75,6 @@ const Login = () => {
         width: '100%',
         maxWidth: '380px',
       }}>
-        {/* LOGO AGRANDI ICI */}
         <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '24px' }}>
           <img 
             src="/logo.png" 
