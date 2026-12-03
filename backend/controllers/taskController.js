@@ -21,7 +21,6 @@ const getAllTasks = async (req, res) => {
     } else if (role === 'manager' || role === 'viewer') {
       result = allTasks.filter(t => String(t.assignee?.team_id) === String(req.user.team_id));
     }
-    // admin -> sees everything (no filter)
 
     res.json(result);
   } catch (error) {
@@ -51,11 +50,21 @@ const createTask = async (req, res) => {
     if (req.user.role === 'viewer') {
       return res.status(403).json({ message: 'Viewers cannot create tasks.' });
     }
-    const { title, description, status, priority, due_date, client_id, sale_id, assigned_to } = req.body;
+    // Ajout de start_date et deadline
+    const { title, description, status, priority, start_date, due_date, deadline, client_id, sale_id, assigned_to } = req.body;
+    
     if (!title) return res.status(400).json({ message: 'Task title is required.' });
+    
     const task = await Task.create({
-      title, description, status: status || 'todo', priority: priority || 'medium',
-      due_date, client_id, sale_id,
+      title, 
+      description, 
+      status: status || 'todo', 
+      priority: priority || 'medium',
+      start_date, // Nouveau champ
+      due_date, 
+      deadline,   // Nouveau champ
+      client_id, 
+      sale_id,
       assigned_to: assigned_to || req.user.id,
       created_by: req.user.id,
     });
@@ -77,8 +86,22 @@ const updateTask = async (req, res) => {
       return res.status(403).json({ message: 'You can only edit your own tasks.' });
     }
 
-    const { title, description, status, priority, due_date, client_id, sale_id, assigned_to } = req.body;
-    await task.update({ title, description, status, priority, due_date, client_id, sale_id, assigned_to });
+    // Ajout de start_date et deadline
+    const { title, description, status, priority, start_date, due_date, deadline, client_id, sale_id, assigned_to } = req.body;
+    
+    await task.update({ 
+      title, 
+      description, 
+      status, 
+      priority, 
+      start_date, // Nouveau champ
+      due_date, 
+      deadline,   // Nouveau champ
+      client_id, 
+      sale_id, 
+      assigned_to 
+    });
+    
     res.json(task);
   } catch (error) {
     res.status(500).json({ message: 'Failed to update task.', error: error.message });
