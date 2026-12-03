@@ -52,8 +52,9 @@ const start = async () => {
   try {
     await connectDB();
     
-    console.log("Running database migrations...");
-    require('./db/migrate'); 
+    // ATTENTION : Les migrations sont désactivées car la base est déjà à jour.
+    // console.log("Running database migrations...");
+    // require('./db/migrate'); 
 
     app.listen(PORT, () => {
       console.log('Server running on http://localhost:' + PORT);
