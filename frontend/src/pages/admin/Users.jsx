@@ -8,7 +8,7 @@ const roleStyle = {
   manager:    { background: '#0f3b2e', color: '#34d399' },
   commercial: { background: '#3b2100', color: '#f59e0b' },
   viewer:     { background: '#1e2130', color: '#8892b0' },
-  dg:         { background: '#1e3a5f', color: '#60a5fa' }, // Ajout du style DG
+  dg:         { background: '#1e3a5f', color: '#60a5fa' },
   staff:      { background: '#1e3a5f', color: '#60a5fa' },
 };
 
@@ -17,11 +17,11 @@ const roleDesc = {
   manager:    'Manages team clients, deals and can assign tasks',
   commercial: 'Manages own clients and deals only',
   viewer:     'Stagiaire — read-only access to team data',
-  dg:         'Directeur Général — Vue globale et KPI', // Ajout de la description DG
+  dg:         'Directeur Général — Vue globale et KPI',
   staff:      'Full access except user management',
 };
 
-const ROLES = ['admin', 'manager', 'commercial', 'viewer', 'dg']; // Ajout de 'dg'
+const ROLES = ['admin', 'manager', 'commercial', 'viewer', 'dg'];
 
 const avatarColors = [
   'linear-gradient(135deg,#6366f1,#8b5cf6)',
@@ -64,11 +64,7 @@ const Users = () => {
   const [loading, setLoading] = useState(true);
   const [tab,     setTab]     = useState('kanban');
   const [editId,  setEditId]  = useState(null);
-  
-  const [form,    setForm]    = useState({ 
-    name: '', email: '', role: 'commercial', team_id: '', start_date: '', end_date: '' 
-  });
-  
+  const [form,    setForm]    = useState({ name: '', email: '', role: 'commercial', team_id: '' });
   const [newTeam, setNewTeam] = useState('');
   const [showAdd, setShowAdd] = useState(false);
   const [newUser, setNewUser] = useState(EMPTY_NEW_USER);
@@ -215,15 +211,15 @@ const Users = () => {
               {newUser.role === 'viewer' && (
                 <>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                    <label style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.05em' }}>Statut</label>
+                    <label style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.05em' }}>Status</label>
                     <input value="Stage" disabled style={{ ...inp, background: t.border, cursor: 'not-allowed', opacity: 0.7 }} />
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                    <label style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.05em' }}>Date début stage *</label>
+                    <label style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.05em' }}>Start date *</label>
                     <input type="date" value={newUser.start_date} onChange={e => setNewUser({...newUser, start_date: e.target.value})} style={inp} required />
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                    <label style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.05em' }}>Date fin stage *</label>
+                    <label style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.05em' }}>End date *</label>
                     <input type="date" value={newUser.end_date} onChange={e => setNewUser({...newUser, end_date: e.target.value})} style={inp} required />
                   </div>
                 </>
@@ -271,14 +267,6 @@ const Users = () => {
                             <option value="">No team</option>
                             {teams.map(tm=><option key={tm.id} value={tm.id}>{tm.name}</option>)}
                           </select>
-
-                          {form.role === 'viewer' && (
-                            <>
-                              <input type="date" value={form.start_date || ''} onChange={e => setForm({...form, start_date: e.target.value})} style={{ ...inp, fontSize: '12px' }} required title="Date début stage" />
-                              <input type="date" value={form.end_date || ''} onChange={e => setForm({...form, end_date: e.target.value})} style={{ ...inp, fontSize: '12px' }} required title="Date fin stage" />
-                            </>
-                          )}
-
                           <div style={{ display: 'flex', gap: '6px', marginTop: '4px' }}>
                             <button type="submit" style={{ flex: 1, padding: '5px', background: '#6366f1', color: '#fff', border: 'none', borderRadius: '6px', fontSize: '11px', cursor: 'pointer' }}>Save</button>
                             <button type="button" onClick={() => setEditId(null)} style={{ flex: 1, padding: '5px', background: t.surface, border: '0.5px solid ' + t.border, borderRadius: '6px', fontSize: '11px', color: t.textSecond, cursor: 'pointer' }}>Cancel</button>
@@ -381,14 +369,15 @@ const Users = () => {
             )}
           </div>
 
+          {/* ✅ Détails du stage pour un viewer (Traduit en anglais) */}
           {selectedUser.role === 'viewer' && (selectedUser.start_date || selectedUser.end_date) && (
             <div style={{ marginBottom: '16px', padding: '10px 12px', background: t.bg, border: '0.5px solid ' + t.border, borderRadius: '8px' }}>
               <div style={{ fontSize: '11px', fontWeight: '500', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: '8px' }}>
-                Période de stage
+                Internship Period
               </div>
               <div style={{ fontSize: '12px', color: t.textPrimary }}>
-                <div>Début : {selectedUser.start_date ? new Date(selectedUser.start_date).toLocaleDateString('en-GB') : '—'}</div>
-                <div>Fin : {selectedUser.end_date ? new Date(selectedUser.end_date).toLocaleDateString('en-GB') : '—'}</div>
+                <div>Start: {selectedUser.start_date ? new Date(selectedUser.start_date).toLocaleDateString('en-GB') : '—'}</div>
+                <div>End: {selectedUser.end_date ? new Date(selectedUser.end_date).toLocaleDateString('en-GB') : '—'}</div>
               </div>
             </div>
           )}
@@ -469,11 +458,11 @@ const Users = () => {
           )}
 
           {selectedUser.role === 'dg' && (
-            <p style={{ fontSize: '12px', color: t.textMuted }}>Directeur Général — Vue globale et KPI.</p>
+            <p style={{ fontSize: '12px', color: t.textMuted }}>General Director — Global view and KPIs.</p>
           )}
 
           {selectedUser.role === 'viewer' && !selectedUser.start_date && !selectedUser.end_date && (
-            <p style={{ fontSize: '12px', color: t.textMuted }}>Aucune date de stage renseignée pour ce stagiaire.</p>
+            <p style={{ fontSize: '12px', color: t.textMuted }}>No internship dates provided for this intern.</p>
           )}
         </div>
       )}

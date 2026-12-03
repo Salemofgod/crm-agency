@@ -23,7 +23,7 @@ const Tasks = () => {
 
   const isViewer = user?.role === 'viewer';
   const isAdmin  = user?.role === 'admin';
-  const isDg     = user?.role === 'dg'; // Ajout du rôle DG
+  const isDg     = user?.role === 'dg';
 
   const [tasks,    setTasks]    = useState([]);
   const [clients,  setClients]  = useState([]);
@@ -60,7 +60,7 @@ const Tasks = () => {
   };
 
   const moveTask = async (task, newStatus) => {
-    if (isViewer || isDg) return; // Le DG ne peut pas déplacer les tâches
+    if (isViewer || isDg) return;
     try {
       await api.put('/tasks/' + task.id, {
         ...task,
@@ -89,7 +89,6 @@ const Tasks = () => {
           <h2 style={{ fontSize: '20px', fontWeight: '500', color: t.textPrimary }}>Tasks</h2>
           <p style={{ fontSize: '13px', color: t.textMuted, marginTop: '2px' }}>{tasks.length} total tasks</p>
         </div>
-        {/* Bouton New task caché pour Viewer et DG */}
         {!isViewer && !isDg && (
           <button style={{ padding: '9px 18px', background: '#6366f1', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '13px', fontWeight: '500', cursor: 'pointer' }} onClick={() => setShowForm(!showForm)}>
             + New task
@@ -97,14 +96,12 @@ const Tasks = () => {
         )}
       </div>
 
-      {/* Message d'information pour Viewer et DG */}
       {(isViewer || isDg) && (
         <div style={{ padding: '10px 14px', background: '#1e3a5f', border: '0.5px solid #60a5fa', borderRadius: '8px', marginBottom: '16px', fontSize: '12px', color: '#60a5fa' }}>
-          {isViewer ? 'You have read-only access. Contact your admin to make changes.' : 'En tant que Directeur Général, vous avez une vue globale en lecture seule sur les tâches.'}
+          {isViewer ? 'You have read-only access. Contact your admin to make changes.' : 'As General Director, you have read-only global access to tasks.'}
         </div>
       )}
 
-      {/* Formulaire caché pour Viewer et DG */}
       {showForm && !isViewer && !isDg && (
         <div style={{ background: t.surface, border: '0.5px solid ' + t.border, borderRadius: '10px', padding: '20px', marginBottom: '16px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
@@ -131,7 +128,6 @@ const Tasks = () => {
                 <option value="high">High</option>
               </select>
             </div>
-
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
               <label style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.05em' }}>Start date</label>
               <input value={form.start_date || ''} onChange={e => setForm({...form, start_date: e.target.value})} style={{ padding: '9px 12px', background: t.inputBg, border: '0.5px solid ' + t.border, borderRadius: '8px', fontSize: '13px', color: t.textPrimary, outline: 'none' }} type="date" />
@@ -144,7 +140,6 @@ const Tasks = () => {
               <label style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.05em' }}>Deadline</label>
               <input value={form.deadline || ''} onChange={e => setForm({...form, deadline: e.target.value})} style={{ padding: '9px 12px', background: t.inputBg, border: '0.5px solid ' + t.border, borderRadius: '8px', fontSize: '13px', color: t.textPrimary, outline: 'none' }} type="date" />
             </div>
-
             <div style={{ gridColumn: '1 / -1', display: 'flex', flexDirection: 'column', gap: '6px' }}>
               <label style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.05em' }}>Description</label>
               <input value={form.description} onChange={e => setForm({...form, description: e.target.value})} style={{ padding: '9px 12px', background: t.inputBg, border: '0.5px solid ' + t.border, borderRadius: '8px', fontSize: '13px', color: t.textPrimary, outline: 'none' }} placeholder="Optional description" />
@@ -179,13 +174,12 @@ const Tasks = () => {
                     <span style={{ ...priorityStyle[task.priority], fontSize: '11px', padding: '2px 8px', borderRadius: '20px', fontWeight: '500' }}>{task.priority}</span>
                     
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', alignItems: 'flex-end' }}>
-                      {task.start_date && <span style={{ fontSize: '10px', color: t.textMuted }}>Début: {task.start_date}</span>}
-                      {task.due_date && <span style={{ fontSize: '10px', color: t.textMuted }}>Fin: {task.due_date}</span>}
+                      {task.start_date && <span style={{ fontSize: '10px', color: t.textMuted }}>Start: {task.start_date}</span>}
+                      {task.due_date && <span style={{ fontSize: '10px', color: t.textMuted }}>Due: {task.due_date}</span>}
                       {task.deadline && <span style={{ fontSize: '10px', color: '#f87171' }}>Deadline: {task.deadline}</span>}
                     </div>
                   </div>
 
-                  {/* Boutons cachés pour Viewer et DG */}
                   {!isViewer && !isDg && (
                     <div style={{ display: 'flex', gap: '8px', borderTop: '0.5px solid ' + t.border, paddingTop: '8px' }}>
                       {col.key !== 'todo'        && <button onClick={() => moveTask(task, col.key === 'in_progress' ? 'todo' : 'in_progress')} style={{ background: 'none', border: 'none', fontSize: '12px', color: t.textSecond, fontWeight: '500', cursor: 'pointer' }}>Back</button>}

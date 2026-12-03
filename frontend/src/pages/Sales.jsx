@@ -25,7 +25,7 @@ const Sales = () => {
 
   const isViewer = user?.role === 'viewer';
   const isAdmin  = user?.role === 'admin';
-  const isDg     = user?.role === 'dg'; // Ajout du rôle DG
+  const isDg     = user?.role === 'dg';
 
   const [sales,        setSales]        = useState([]);
   const [clients,      setClients]      = useState([]);
@@ -77,7 +77,7 @@ const Sales = () => {
   };
 
   const moveDeal = async (sale, newStatus) => {
-    if (isViewer || isDg) return; // Le DG ne peut pas changer le statut
+    if (isViewer || isDg) return;
     try {
       await api.put('/sales/' + sale.id, { ...sale, client_id: sale.client_id, status: newStatus });
       fetchAll();
@@ -91,7 +91,7 @@ const Sales = () => {
   };
 
   const sendComment = async () => {
-    if (!newComment.trim() || !selected || isDg) return; // Le DG ne peut pas commenter
+    if (!newComment.trim() || !selected || isDg) return;
     try {
       await api.post('/sales/' + selected.id + '/comments', { content: newComment });
       setNewComment('');
@@ -162,7 +162,6 @@ const Sales = () => {
             <button onClick={exportCSV} style={{ padding:'9px 14px', background: t.surface, border:'0.5px solid '+t.border, borderRadius:'8px', fontSize:'13px', color: t.textSecond, cursor:'pointer' }}>
               Export CSV
             </button>
-            {/* Bouton New deal caché pour Viewer et DG */}
             {!isViewer && !isDg && (
               <button onClick={() => { resetForm(); setShowForm(!showForm); }} style={{ padding:'9px 18px', background:'#6366f1', color:'#fff', border:'none', borderRadius:'8px', fontSize:'13px', fontWeight:'500', cursor:'pointer' }}>
                 + New deal
@@ -197,14 +196,12 @@ const Sales = () => {
           ))}
         </div>
 
-        {/* Message d'information pour Viewer et DG */}
         {(isViewer || isDg) && (
           <div style={{ padding:'10px 14px', background:'#1e3a5f', border:'0.5px solid #60a5fa', borderRadius:'8px', marginBottom:'14px', fontSize:'12px', color:'#60a5fa' }}>
-            {isViewer ? 'You have read-only access. Contact your admin to make changes.' : 'En tant que Directeur Général, vous avez une vue globale en lecture seule sur les ventes.'}
+            {isViewer ? 'You have read-only access. Contact your admin to make changes.' : 'As General Director, you have read-only global access to sales.'}
           </div>
         )}
 
-        {/* Formulaire caché pour Viewer et DG */}
         {showForm && !isViewer && !isDg && (
           <div style={{ background: t.surface, border:'0.5px solid '+t.border, borderRadius:'10px', padding:'20px', marginBottom:'16px' }}>
             <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'16px' }}>
@@ -276,7 +273,6 @@ const Sales = () => {
                         {deal.description.slice(0,60)}{deal.description.length>60?'...':''}
                       </div>
                     )}
-                    {/* Boutons de statut cachés pour Viewer et DG */}
                     {!isViewer && !isDg && (
                       <div style={{ display:'flex', gap:'6px', marginTop:'10px', flexWrap:'wrap' }}>
                         {col.key !== 'pending'     && <button onClick={e=>{e.stopPropagation();moveDeal(deal,'pending');}}     style={{ padding:'3px 8px', background:'transparent', border:'0.5px solid '+t.border, borderRadius:'4px', fontSize:'10px', color: t.textMuted, cursor:'pointer' }}>Pending</button>}
@@ -324,7 +320,6 @@ const Sales = () => {
             )}
           </div>
 
-          {/* Boutons Edit/Delete cachés pour Viewer et DG */}
           {!isViewer && !isDg && (
             <div style={{ display:'flex', gap:'8px', marginBottom:'16px' }}>
               <button onClick={() => { setForm({ title:selected.title, client_id:selected.client_id, amount:selected.amount, status:selected.status, description:selected.description||'', deal_date:selected.deal_date||'' }); setEditId(selected.id); setShowForm(true); setSelected(null); }} style={{ flex:1, padding:'8px', background: t.bg, border:'0.5px solid '+t.border, borderRadius:'8px', fontSize:'12px', color: t.textSecond, cursor:'pointer' }}>Edit</button>
@@ -348,7 +343,6 @@ const Sales = () => {
                 </div>
               ))}
             </div>
-            {/* Champ de commentaire caché pour le DG */}
             {!isDg && (
               <div style={{ display:'flex', gap:'8px' }}>
                 <input
