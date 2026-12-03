@@ -24,19 +24,17 @@ router.delete('/:id',   deleteUserCtrl);
 router.post('/create', async (req, res) => {
   try {
     const {
-      name, email, password, role, team_id,
+      name, email, password, role, team_id, client_id,
       status, start_date, end_date,
     } = req.body;
 
     if (!name || !email || !password)
       return res.status(400).json({ message: 'Name, email and password are required.' });
 
-    const validRoles = ['admin', 'manager', 'commercial', 'viewer', 'dg'];
+    const validRoles = ['admin', 'manager', 'commercial', 'viewer', 'dg', 'client'];
     if (!validRoles.includes(role))
       return res.status(400).json({ message: 'Invalid role. Use: ' + validRoles.join(', ') });
 
-    // ✅ Règle métier : viewer = stagiaire → statut "Stage" forcé,
-    //    dates obligatoires, date fin >= date début, durée max 6 mois.
     let finalStatus = null;
     let finalStart  = null;
     let finalEnd    = null;
@@ -44,7 +42,7 @@ router.post('/create', async (req, res) => {
     if (role === 'viewer') {
       if (!start_date || !end_date) {
         return res.status(400).json({
-          message: 'Un stagiaire (viewer) doit avoir une date de début et une date de fin.',
+          message: 'An intern (viewer) must have a start date and an end date.',
         });
       }
 
@@ -52,15 +50,14 @@ router.post('/create', async (req, res) => {
       const end   = new Date(end_date);
 
       if (isNaN(start.getTime()) || isNaN(end.getTime())) {
-        return res.status(400).json({ message: 'Dates invalides.' });
+        return res.status(400).json({ message: 'Invalid dates.' });
       }
       if (end < start) {
         return res.status(400).json({
-          message: 'La date de fin doit être après la date de début.',
+          message: 'The end date must be after the start date.',
         });
       }
 
-      // Calcul de la différence en mois (arrondi au mois supérieur pour être strict)
       const diffMonths =
         (end.getFullYear() - start.getFullYear()) * 12 +
         (end.getMonth() - start.getMonth()) +
@@ -68,15 +65,14 @@ router.post('/create', async (req, res) => {
 
       if (diffMonths > 6) {
         return res.status(400).json({
-          message: 'La durée du stage ne peut pas dépasser 6 mois.',
+          message: 'The internship duration cannot exceed 6 months.',
         });
       }
 
-      finalStatus = 'Stage';
+      finalStatus = 'Internship';
       finalStart  = start_date;
       finalEnd    = end_date;
     } else {
-      // Employé / Manager / Admin / DG : pas de statut stage ni de dates de stage
       finalStatus = status || null;
       finalStart  = null;
       finalEnd    = null;
@@ -85,8 +81,8 @@ router.post('/create', async (req, res) => {
     const hashed = await bcrypt.hash(password, 10);
 
     await sequelize.query(`
-      INSERT INTO users (name, email, password, role, team_id, status, start_date, end_date)
-      VALUES (:name, :email, :hashed, :role, :team_id, :status, :start_date, :end_date)
+      INSERT INTO users (name, email, password, role, team_id, status, start_date, end_date, client_id)
+      VALUES (:name, :email, :hashed, :role, :team_id, :status, :start_date, :end_date, :client_id)
     `, {
       replacements: {
         name,
@@ -97,6 +93,7 @@ router.post('/create', async (req, res) => {
         status: finalStatus,
         start_date: finalStart,
         end_date: finalEnd,
+        client_id: client_id || null,
       },
     });
 

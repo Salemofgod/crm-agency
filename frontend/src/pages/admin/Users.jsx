@@ -9,6 +9,7 @@ const roleStyle = {
   commercial: { background: '#3b2100', color: '#f59e0b' },
   viewer:     { background: '#1e2130', color: '#8892b0' },
   dg:         { background: '#1e3a5f', color: '#60a5fa' },
+  client:     { background: '#064e3b', color: '#34d399' },
   staff:      { background: '#1e3a5f', color: '#60a5fa' },
 };
 
@@ -16,12 +17,13 @@ const roleDesc = {
   admin:      'Full access — manages everything including users',
   manager:    'Manages team clients, deals and can assign tasks',
   commercial: 'Manages own clients and deals only',
-  viewer:     'Stagiaire — read-only access to team data',
-  dg:         'Directeur Général — Vue globale et KPI',
+  viewer:     'Intern — read-only access to team data',
+  dg:         'General Director — Global view and KPI',
+  client:     'Client — Access to their own projects and data',
   staff:      'Full access except user management',
 };
 
-const ROLES = ['admin', 'manager', 'commercial', 'viewer', 'dg'];
+const ROLES = ['admin', 'manager', 'commercial', 'viewer', 'dg', 'client'];
 
 const avatarColors = [
   'linear-gradient(135deg,#6366f1,#8b5cf6)',
@@ -49,7 +51,7 @@ const initials = name => name?.split(' ').map(n => n[0]).join('').slice(0, 2).to
 
 const EMPTY_NEW_USER = {
   name: '', email: '', password: '', role: 'commercial', team_id: '',
-  status: '', start_date: '', end_date: '',
+  status: '', start_date: '', end_date: '', client_id: '',
 };
 
 const Users = () => {
@@ -122,17 +124,21 @@ const Users = () => {
 
     if (newUser.role === 'viewer') {
       if (!newUser.start_date || !newUser.end_date) {
-        return alert('Les dates de début et de fin sont obligatoires pour un stagiaire.');
+        return alert('Start date and end date are required for an intern.');
       }
       const start = new Date(newUser.start_date);
       const end   = new Date(newUser.end_date);
       if (end < start) {
-        return alert('La date de fin doit être après la date de début.');
+        return alert('The end date must be after the start date.');
       }
       const diffMonths = (end.getFullYear() - start.getFullYear()) * 12 + (end.getMonth() - start.getMonth());
       if (diffMonths > 6) {
-        return alert('La durée du stage ne peut pas dépasser 6 mois.');
+        return alert('The internship duration cannot exceed 6 months.');
       }
+    }
+
+    if (newUser.role === 'client' && !newUser.client_id) {
+      return alert('Please select a client profile to link to this account.');
     }
 
     try {
@@ -147,9 +153,10 @@ const Users = () => {
     setNewUser({
       ...newUser,
       role,
-      status: role === 'viewer' ? 'Stage' : '',
+      status: role === 'viewer' ? 'Internship' : '',
       start_date: role === 'viewer' ? newUser.start_date : '',
       end_date:   role === 'viewer' ? newUser.end_date   : '',
+      client_id:  role === 'client' ? newUser.client_id  : '',
     });
   };
 
@@ -197,22 +204,33 @@ const Users = () => {
               <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                 <label style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.05em' }}>Role</label>
                 <select value={newUser.role} onChange={e => handleRoleChange(e.target.value)} style={inp}>
-                  {ROLES.map(r => <option key={r} value={r}>{r === 'viewer' ? 'viewer (Stagiaire)' : (r === 'dg' ? 'dg (Directeur Général)' : r)}</option>)}
+                  {ROLES.map(r => <option key={r} value={r}>{r === 'viewer' ? 'Intern (viewer)' : (r === 'dg' ? 'General Director (dg)' : r)}</option>)}
                 </select>
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                <label style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.05em' }}>Team</label>
-                <select value={newUser.team_id} onChange={e => setNewUser({...newUser,team_id:e.target.value})} style={inp}>
-                  <option value="">No team</option>
-                  {teams.map(tm => <option key={tm.id} value={tm.id}>{tm.name}</option>)}
-                </select>
-              </div>
+
+              {newUser.role === 'client' ? (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                  <label style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.05em' }}>Link to client profile *</label>
+                  <select value={newUser.client_id} onChange={e => setNewUser({...newUser, client_id: e.target.value})} style={inp} required>
+                    <option value="">Select a client</option>
+                    {clients.map(c => <option key={c.id} value={c.id}>{c.name} ({c.company || 'Individual'})</option>)}
+                  </select>
+                </div>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                  <label style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.05em' }}>Team</label>
+                  <select value={newUser.team_id} onChange={e => setNewUser({...newUser,team_id:e.target.value})} style={inp}>
+                    <option value="">No team</option>
+                    {teams.map(tm => <option key={tm.id} value={tm.id}>{tm.name}</option>)}
+                  </select>
+                </div>
+              )}
 
               {newUser.role === 'viewer' && (
                 <>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                     <label style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.05em' }}>Status</label>
-                    <input value="Stage" disabled style={{ ...inp, background: t.border, cursor: 'not-allowed', opacity: 0.7 }} />
+                    <input value="Internship" disabled style={{ ...inp, background: t.border, cursor: 'not-allowed', opacity: 0.7 }} />
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                     <label style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.05em' }}>Start date *</label>
@@ -244,13 +262,13 @@ const Users = () => {
         </div>
 
         {tab === 'kanban' && (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '12px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: '12px' }}>
             {ROLES.map(role => {
               const roleUsers = users.filter(u => u.role === role);
               return (
                 <div key={role} style={{ background: t.surface, border: '0.5px solid ' + t.border, borderRadius: '10px', padding: '14px', minHeight: '200px' }}>
                   <div style={{ marginBottom: '6px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span style={{ ...roleStyle[role], fontSize: '11px', padding: '3px 10px', borderRadius: '20px', fontWeight: '500', textTransform: 'capitalize' }}>{role === 'viewer' ? 'Stagiaire' : (role === 'dg' ? 'DG' : role)}</span>
+                    <span style={{ ...roleStyle[role], fontSize: '11px', padding: '3px 10px', borderRadius: '20px', fontWeight: '500', textTransform: 'capitalize' }}>{role === 'viewer' ? 'Intern' : (role === 'dg' ? 'DG' : role)}</span>
                     <span style={{ fontSize: '11px', color: t.textMuted, background: t.bg, border: '0.5px solid ' + t.border, borderRadius: '20px', padding: '1px 7px' }}>{roleUsers.length}</span>
                   </div>
                   <p style={{ fontSize: '10px', color: t.textMuted, marginBottom: '12px', lineHeight: '1.4' }}>{roleDesc[role]}</p>
@@ -262,7 +280,7 @@ const Users = () => {
                         <form onSubmit={handleUpdate} onClick={e => e.stopPropagation()} style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                           <input value={form.name}    onChange={e => setForm({...form,name:e.target.value})}    style={{ ...inp, fontSize: '12px' }} required placeholder="Name" />
                           <input value={form.email}   onChange={e => setForm({...form,email:e.target.value})}   style={{ ...inp, fontSize: '12px' }} required placeholder="Email" />
-                          <select value={form.role}    onChange={e => setForm({...form,role:e.target.value})}    style={{ ...inp, fontSize: '12px' }}>{ROLES.map(r=><option key={r} value={r}>{r === 'viewer' ? 'viewer (Stagiaire)' : (r === 'dg' ? 'dg (Directeur Général)' : r)}</option>)}</select>
+                          <select value={form.role}    onChange={e => setForm({...form,role:e.target.value})}    style={{ ...inp, fontSize: '12px' }}>{ROLES.map(r=><option key={r} value={r}>{r === 'viewer' ? 'Intern (viewer)' : (r === 'dg' ? 'General Director (dg)' : r)}</option>)}</select>
                           <select value={form.team_id} onChange={e => setForm({...form,team_id:e.target.value})} style={{ ...inp, fontSize: '12px' }}>
                             <option value="">No team</option>
                             {teams.map(tm=><option key={tm.id} value={tm.id}>{tm.name}</option>)}
@@ -333,7 +351,7 @@ const Users = () => {
                             <div style={{ width: '24px', height: '24px', borderRadius: '50%', background: avatarColors[i % avatarColors.length], display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '9px', color: '#fff', fontWeight: '500' }}>{initials(u.name)}</div>
                             <span style={{ fontSize: '12px', color: t.textPrimary }}>{u.name}</span>
                           </div>
-                          <span style={{ ...roleStyle[u.role], fontSize: '10px', padding: '2px 8px', borderRadius: '20px', fontWeight: '500' }}>{u.role === 'viewer' ? 'Stagiaire' : (u.role === 'dg' ? 'DG' : u.role)}</span>
+                          <span style={{ ...roleStyle[u.role], fontSize: '10px', padding: '2px 8px', borderRadius: '20px', fontWeight: '500' }}>{u.role === 'viewer' ? 'Intern' : (u.role === 'dg' ? 'DG' : u.role)}</span>
                         </div>
                       ))}
                       {members.length === 0 && <div style={{ fontSize: '12px', color: t.textMuted, textAlign: 'center', padding: '8px' }}>No members yet</div>}
@@ -360,7 +378,7 @@ const Users = () => {
           </div>
 
           <div style={{ display: 'flex', gap: '8px', marginBottom: '16px', flexWrap: 'wrap' }}>
-            <span style={{ ...roleStyle[selectedUser.role], fontSize: '11px', padding: '3px 10px', borderRadius: '20px', fontWeight: '500', textTransform: 'capitalize' }}>{selectedUser.role === 'viewer' ? 'Stagiaire' : (selectedUser.role === 'dg' ? 'DG' : selectedUser.role)}</span>
+            <span style={{ ...roleStyle[selectedUser.role], fontSize: '11px', padding: '3px 10px', borderRadius: '20px', fontWeight: '500', textTransform: 'capitalize' }}>{selectedUser.role === 'viewer' ? 'Intern' : (selectedUser.role === 'dg' ? 'DG' : selectedUser.role)}</span>
             {selectedUser.team_name && (
               <span style={{ fontSize: '11px', padding: '3px 10px', borderRadius: '20px', fontWeight: '500', background: t.bg, border: '0.5px solid ' + t.border, color: t.textSecond }}>{selectedUser.team_name}</span>
             )}
@@ -369,7 +387,6 @@ const Users = () => {
             )}
           </div>
 
-          {/* ✅ Détails du stage pour un viewer (Traduit en anglais) */}
           {selectedUser.role === 'viewer' && (selectedUser.start_date || selectedUser.end_date) && (
             <div style={{ marginBottom: '16px', padding: '10px 12px', background: t.bg, border: '0.5px solid ' + t.border, borderRadius: '8px' }}>
               <div style={{ fontSize: '11px', fontWeight: '500', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: '8px' }}>
@@ -395,7 +412,7 @@ const Users = () => {
                     <div style={{ fontSize: '12px', fontWeight: '500', color: t.textPrimary }}>{m.name}</div>
                     <div style={{ fontSize: '10px', color: t.textMuted }}>{m.email}</div>
                   </div>
-                  <span style={{ ...roleStyle[m.role], fontSize: '9px', padding: '2px 7px', borderRadius: '20px', fontWeight: '500' }}>{m.role === 'viewer' ? 'Stagiaire' : (m.role === 'dg' ? 'DG' : m.role)}</span>
+                  <span style={{ ...roleStyle[m.role], fontSize: '9px', padding: '2px 7px', borderRadius: '20px', fontWeight: '500' }}>{m.role === 'viewer' ? 'Intern' : (m.role === 'dg' ? 'DG' : m.role)}</span>
                 </div>
               ))}
             </div>
@@ -459,6 +476,10 @@ const Users = () => {
 
           {selectedUser.role === 'dg' && (
             <p style={{ fontSize: '12px', color: t.textMuted }}>General Director — Global view and KPIs.</p>
+          )}
+
+          {selectedUser.role === 'client' && (
+            <p style={{ fontSize: '12px', color: t.textMuted }}>Client — Access to their own projects and data.</p>
           )}
 
           {selectedUser.role === 'viewer' && !selectedUser.start_date && !selectedUser.end_date && (
