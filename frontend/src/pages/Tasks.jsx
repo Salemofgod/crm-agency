@@ -28,7 +28,12 @@ const Tasks = () => {
   const [clients,  setClients]  = useState([]);
   const [loading,  setLoading]  = useState(true);
   const [showForm, setShowForm] = useState(false);
-  const [form, setForm] = useState({ title: '', description: '', status: 'todo', priority: 'medium', due_date: '', client_id: '' });
+  
+  // Ajout de start_date et deadline dans le formulaire initial
+  const [form, setForm] = useState({ 
+    title: '', description: '', status: 'todo', priority: 'medium', 
+    start_date: '', due_date: '', deadline: '', client_id: '' 
+  });
 
   const fetchAll = async () => {
     try {
@@ -46,7 +51,11 @@ const Tasks = () => {
     try {
       await api.post('/tasks', form);
       setShowForm(false);
-      setForm({ title: '', description: '', status: 'todo', priority: 'medium', due_date: '', client_id: '' });
+      // Réinitialisation du formulaire avec les nouveaux champs
+      setForm({ 
+        title: '', description: '', status: 'todo', priority: 'medium', 
+        start_date: '', due_date: '', deadline: '', client_id: '' 
+      });
       fetchAll();
     } catch (err) { alert(err.response?.data?.message || 'Error saving task.'); }
   };
@@ -120,10 +129,22 @@ const Tasks = () => {
                 <option value="high">High</option>
               </select>
             </div>
+
+            {/* NOUVEAUX CHAMPS DE DATE */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+              <label style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.05em' }}>Start date</label>
+              <input value={form.start_date || ''} onChange={e => setForm({...form, start_date: e.target.value})} style={{ padding: '9px 12px', background: t.inputBg, border: '0.5px solid ' + t.border, borderRadius: '8px', fontSize: '13px', color: t.textPrimary, outline: 'none' }} type="date" />
+            </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
               <label style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.05em' }}>Due date</label>
-              <input value={form.due_date} onChange={e => setForm({...form, due_date: e.target.value})} style={{ padding: '9px 12px', background: t.inputBg, border: '0.5px solid ' + t.border, borderRadius: '8px', fontSize: '13px', color: t.textPrimary, outline: 'none' }} type="date" />
+              <input value={form.due_date || ''} onChange={e => setForm({...form, due_date: e.target.value})} style={{ padding: '9px 12px', background: t.inputBg, border: '0.5px solid ' + t.border, borderRadius: '8px', fontSize: '13px', color: t.textPrimary, outline: 'none' }} type="date" />
             </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+              <label style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.05em' }}>Deadline</label>
+              <input value={form.deadline || ''} onChange={e => setForm({...form, deadline: e.target.value})} style={{ padding: '9px 12px', background: t.inputBg, border: '0.5px solid ' + t.border, borderRadius: '8px', fontSize: '13px', color: t.textPrimary, outline: 'none' }} type="date" />
+            </div>
+            {/* FIN NOUVEAUX CHAMPS */}
+
             <div style={{ gridColumn: '1 / -1', display: 'flex', flexDirection: 'column', gap: '6px' }}>
               <label style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.05em' }}>Description</label>
               <input value={form.description} onChange={e => setForm({...form, description: e.target.value})} style={{ padding: '9px 12px', background: t.inputBg, border: '0.5px solid ' + t.border, borderRadius: '8px', fontSize: '13px', color: t.textPrimary, outline: 'none' }} placeholder="Optional description" />
@@ -153,10 +174,18 @@ const Tasks = () => {
                   <div style={{ fontSize: '13px', fontWeight: '500', color: t.textPrimary, marginBottom: '4px' }}>{task.title}</div>
                   {task.description && <div style={{ fontSize: '12px', color: t.textMuted, marginBottom: '6px' }}>{task.description}</div>}
                   {task.client && <div style={{ fontSize: '12px', color: '#6366f1', marginBottom: '8px' }}>{task.client.name}</div>}
+                  
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: isViewer ? '0' : '10px' }}>
                     <span style={{ ...priorityStyle[task.priority], fontSize: '11px', padding: '2px 8px', borderRadius: '20px', fontWeight: '500' }}>{task.priority}</span>
-                    {task.due_date && <span style={{ fontSize: '11px', color: t.textMuted }}>{task.due_date}</span>}
+                    
+                    {/* AFFICHAGE DES 3 DATES */}
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', alignItems: 'flex-end' }}>
+                      {task.start_date && <span style={{ fontSize: '10px', color: t.textMuted }}>Début: {task.start_date}</span>}
+                      {task.due_date && <span style={{ fontSize: '10px', color: t.textMuted }}>Fin: {task.due_date}</span>}
+                      {task.deadline && <span style={{ fontSize: '10px', color: '#f87171' }}>Deadline: {task.deadline}</span>}
+                    </div>
                   </div>
+
                   {!isViewer && (
                     <div style={{ display: 'flex', gap: '8px', borderTop: '0.5px solid ' + t.border, paddingTop: '8px' }}>
                       {col.key !== 'todo'        && <button onClick={() => moveTask(task, col.key === 'in_progress' ? 'todo' : 'in_progress')} style={{ background: 'none', border: 'none', fontSize: '12px', color: t.textSecond, fontWeight: '500', cursor: 'pointer' }}>Back</button>}
