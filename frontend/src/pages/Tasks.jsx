@@ -24,6 +24,7 @@ const Tasks = () => {
   const isViewer = user?.role === 'viewer';
   const isAdmin  = user?.role === 'admin';
   const isDg     = user?.role === 'dg';
+  const isClient = user?.role === 'client'; // Ajout du rôle client
 
   const [tasks,    setTasks]    = useState([]);
   const [clients,  setClients]  = useState([]);
@@ -60,7 +61,7 @@ const Tasks = () => {
   };
 
   const moveTask = async (task, newStatus) => {
-    if (isViewer || isDg) return;
+    if (isViewer || isDg || isClient) return; // Ajout de isClient
     try {
       await api.put('/tasks/' + task.id, {
         ...task,
@@ -89,12 +90,20 @@ const Tasks = () => {
           <h2 style={{ fontSize: '20px', fontWeight: '500', color: t.textPrimary }}>Tasks</h2>
           <p style={{ fontSize: '13px', color: t.textMuted, marginTop: '2px' }}>{tasks.length} total tasks</p>
         </div>
-        {!isViewer && !isDg && (
+        {/* On cache le bouton pour le client */}
+        {!isViewer && !isDg && !isClient && (
           <button style={{ padding: '9px 18px', background: '#6366f1', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '13px', fontWeight: '500', cursor: 'pointer' }} onClick={() => setShowForm(!showForm)}>
             + New task
           </button>
         )}
       </div>
+
+      {/* Message d'information pour le client */}
+      {isClient && (
+        <div style={{ padding: '10px 14px', background: '#1e3a5f', border: '0.5px solid #60a5fa', borderRadius: '8px', marginBottom: '16px', fontSize: '12px', color: '#60a5fa' }}>
+          You have read-only access to your project tasks.
+        </div>
+      )}
 
       {(isViewer || isDg) && (
         <div style={{ padding: '10px 14px', background: '#1e3a5f', border: '0.5px solid #60a5fa', borderRadius: '8px', marginBottom: '16px', fontSize: '12px', color: '#60a5fa' }}>
@@ -102,7 +111,8 @@ const Tasks = () => {
         </div>
       )}
 
-      {showForm && !isViewer && !isDg && (
+      {/* On cache le formulaire pour le client */}
+      {showForm && !isViewer && !isDg && !isClient && (
         <div style={{ background: t.surface, border: '0.5px solid ' + t.border, borderRadius: '10px', padding: '20px', marginBottom: '16px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
             <span style={{ fontSize: '14px', fontWeight: '500', color: t.textPrimary }}>New task</span>
@@ -170,7 +180,7 @@ const Tasks = () => {
                   {task.description && <div style={{ fontSize: '12px', color: t.textMuted, marginBottom: '6px' }}>{task.description}</div>}
                   {task.client && <div style={{ fontSize: '12px', color: '#6366f1', marginBottom: '8px' }}>{task.client.name}</div>}
                   
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: (isViewer || isDg) ? '0' : '10px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: (isViewer || isDg || isClient) ? '0' : '10px' }}>
                     <span style={{ ...priorityStyle[task.priority], fontSize: '11px', padding: '2px 8px', borderRadius: '20px', fontWeight: '500' }}>{task.priority}</span>
                     
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', alignItems: 'flex-end' }}>
@@ -180,7 +190,8 @@ const Tasks = () => {
                     </div>
                   </div>
 
-                  {!isViewer && !isDg && (
+                  {/* On cache les boutons d'action pour le client */}
+                  {!isViewer && !isDg && !isClient && (
                     <div style={{ display: 'flex', gap: '8px', borderTop: '0.5px solid ' + t.border, paddingTop: '8px' }}>
                       {col.key !== 'todo'        && <button onClick={() => moveTask(task, col.key === 'in_progress' ? 'todo' : 'in_progress')} style={{ background: 'none', border: 'none', fontSize: '12px', color: t.textSecond, fontWeight: '500', cursor: 'pointer' }}>Back</button>}
                       {col.key !== 'done'        && <button onClick={() => moveTask(task, col.key === 'todo' ? 'in_progress' : 'done')} style={{ background: 'none', border: 'none', fontSize: '12px', color: '#818cf8', fontWeight: '500', cursor: 'pointer' }}>Next</button>}

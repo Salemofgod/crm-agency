@@ -31,12 +31,13 @@ const Clients = () => {
   const isDg     = user?.role === 'dg';
 
   const [clients,  setClients]  = useState([]);
+  const [users,    setUsers]    = useState([]); // Pour l'attribution
   const [loading,  setLoading]  = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [editId,   setEditId]   = useState(null);
   const [search,   setSearch]   = useState('');
   const [filter,   setFilter]   = useState('all');
-  const [form, setForm] = useState({ name:'', email:'', phone:'', company:'', status:'active', notes:'' });
+  const [form, setForm] = useState({ name:'', email:'', phone:'', company:'', status:'active', notes:'', owner_id:'' });
 
   const fetchClients = async () => {
     try {
@@ -46,10 +47,22 @@ const Clients = () => {
     finally { setLoading(false); }
   };
 
-  useEffect(() => { fetchClients(); }, []);
+  const fetchUsers = async () => {
+    try {
+      const res = await api.get('/admin/users');
+      // On ne garde que les commerciaux, managers et admins pour l'attribution
+      const assignable = res.data.filter(u => ['commercial', 'manager', 'admin'].includes(u.role));
+      setUsers(assignable);
+    } catch (err) { console.error(err); }
+  };
+
+  useEffect(() => { 
+    fetchClients(); 
+    if (!isViewer && !isDg) fetchUsers(); // Seuls ceux qui peuvent éditer ont besoin de la liste
+  }, []);
 
   const resetForm = () => {
-    setForm({ name:'', email:'', phone:'', company:'', status:'active', notes:'' });
+    setForm({ name:'', email:'', phone:'', company:'', status:'active', notes:'', owner_id:'' });
     setEditId(null);
     setShowForm(false);
   };
@@ -65,7 +78,10 @@ const Clients = () => {
   };
 
   const handleEdit = (c) => {
-    setForm({ name:c.name, email:c.email, phone:c.phone||'', company:c.company||'', status:c.status, notes:c.notes||'' });
+    setForm({ 
+      name: c.name, email: c.email, phone: c.phone || '', company: c.company || '', 
+      status: c.status, notes: c.notes || '', owner_id: c.owner_id || '' 
+    });
     setEditId(c.id);
     setShowForm(true);
   };
@@ -159,6 +175,7 @@ const Clients = () => {
                 />
               </div>
             ))}
+            
             <div style={{ display:'flex', flexDirection:'column', gap:'6px' }}>
               <label style={{ fontSize:'11px', color: t.textMuted, textTransform:'uppercase', letterSpacing:'.05em' }}>Status</label>
               <select value={form.status} onChange={e => setForm({...form, status: e.target.value})}
@@ -168,6 +185,17 @@ const Clients = () => {
                 <option value="prospect">Prospect</option>
               </select>
             </div>
+
+            {/* LE NOUVEAU CHAMP D'ATTRIBUTION */}
+            <div style={{ display:'flex', flexDirection:'column', gap:'6px' }}>
+              <label style={{ fontSize:'11px', color: t.textMuted, textTransform:'uppercase', letterSpacing:'.05em' }}>Assign to (Owner)</label>
+              <select value={form.owner_id} onChange={e => setForm({...form, owner_id: e.target.value})}
+                style={{ padding:'9px 12px', background: t.inputBg, border:'0.5px solid '+t.border, borderRadius:'8px', fontSize:'13px', color: t.textPrimary, outline:'none' }}>
+                <option value="">Select a user...</option>
+                {users.map(u => <option key={u.id} value={u.id}>{u.name} ({u.role})</option>)}
+              </select>
+            </div>
+
             <div style={{ display:'flex', flexDirection:'column', gap:'6px' }}>
               <label style={{ fontSize:'11px', color: t.textMuted, textTransform:'uppercase', letterSpacing:'.05em' }}>Notes</label>
               <input value={form.notes} onChange={e => setForm({...form, notes: e.target.value})}

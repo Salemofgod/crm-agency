@@ -66,12 +66,15 @@ const getClientById = async (req, res) => {
 const createClient = async (req, res) => {
   try {
     if (!canWrite(req)) return res.status(403).json({ message: 'You do not have permission to create clients.' });
-    const { name, email, phone, company, address, status, notes } = req.body;
+    // Ajout de owner_id dans la destructuration
+    const { name, email, phone, company, address, status, notes, owner_id } = req.body;
     if (!name || !email) return res.status(400).json({ message: 'Name and email are required.' });
+    
     const client = await Client.create({
       name, email, phone, company, address, status, notes,
       created_by: req.user.id,
-      owner_id:   req.user.id,
+      // On utilise owner_id s'il est fourni, sinon l'utilisateur actuel
+      owner_id:   owner_id || req.user.id,
     });
     res.status(201).json(client);
   } catch (error) {
@@ -87,8 +90,15 @@ const updateClient = async (req, res) => {
     const client = await Client.findByPk(req.params.id);
     if (!client) return res.status(404).json({ message: 'Client not found.' });
     if (!isOwner(req, client)) return res.status(403).json({ message: 'You can only edit your own clients.' });
-    const { name, email, phone, company, address, status, notes } = req.body;
-    await client.update({ name, email, phone, company, address, status, notes });
+    
+    // Ajout de owner_id
+    const { name, email, phone, company, address, status, notes, owner_id } = req.body;
+    
+    await client.update({ 
+      name, email, phone, company, address, status, notes,
+      // On met à jour owner_id si fourni
+      owner_id: owner_id || client.owner_id 
+    });
     res.json(client);
   } catch (error) {
     res.status(500).json({ message: error.message });
