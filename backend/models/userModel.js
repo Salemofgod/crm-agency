@@ -2,7 +2,8 @@ const { sequelize } = require('../config/database');
 
 const getAllUsers = async () => {
   const result = await sequelize.query(`
-    SELECT u.id, u.name, u.email, u.role, u.created_at,
+    SELECT u.id, u.name, u.email, u.role, u.created_at, 
+           u.status, u.start_date, u.end_date,
            t.name AS team_name, t.id AS team_id
     FROM users u
     LEFT JOIN teams t ON u.team_id = t.id
@@ -14,6 +15,7 @@ const getAllUsers = async () => {
 const getUserById = async (id) => {
   const result = await sequelize.query(`
     SELECT u.id, u.name, u.email, u.role, u.team_id,
+           u.status, u.start_date, u.end_date,
            t.name AS team_name
     FROM users u
     LEFT JOIN teams t ON u.team_id = t.id
@@ -22,11 +24,30 @@ const getUserById = async (id) => {
   return result[0] || null;
 };
 
-const updateUser = async (id, { name, email, role, team_id }) => {
+const updateUser = async (id, { name, email, role, team_id, status, start_date, end_date }) => {
   await sequelize.query(`
-    UPDATE users SET name = :name, email = :email, role = :role,
-    team_id = :team_id, updated_at = NOW() WHERE id = :id
-  `, { replacements: { id, name, email, role, team_id: team_id || null } });
+    UPDATE users 
+    SET name = :name, 
+        email = :email, 
+        role = :role,
+        team_id = :team_id, 
+        status = :status,
+        start_date = :start_date,
+        end_date = :end_date,
+        updated_at = NOW() 
+    WHERE id = :id
+  `, { 
+    replacements: { 
+      id, 
+      name, 
+      email, 
+      role, 
+      team_id: team_id || null,
+      status: status || null,
+      start_date: start_date || null,
+      end_date: end_date || null
+    } 
+  });
   return getUserById(id);
 };
 

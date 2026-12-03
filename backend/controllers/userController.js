@@ -21,11 +21,47 @@ const getUser = async (req, res) => {
 
 const updateUserCtrl = async (req, res) => {
   try {
-    const { name, email, role, team_id } = req.body;
+    const { name, email, role, team_id, start_date, end_date } = req.body;
+    
     if (!name || !email || !role) {
       return res.status(400).json({ message: 'Name, email and role are required.' });
     }
-    const updated = await updateUser(req.params.id, { name, email, role, team_id });
+
+    let finalStatus = null;
+    let finalStart = null;
+    let finalEnd = null;
+
+    // Validation pour les stagiaires (viewer)
+    if (role === 'viewer') {
+      if (!start_date || !end_date) {
+        return res.status(400).json({ message: 'Les dates de début et de fin sont obligatoires pour un stagiaire.' });
+      }
+      
+      const start = new Date(start_date);
+      const end = new Date(end_date);
+      
+      if (end < start) {
+        return res.status(400).json({ message: 'La date de fin doit être après la date de début.' });
+      }
+      
+      const diffMonths = (end.getFullYear() - start.getFullYear()) * 12 + (end.getMonth() - start.getMonth());
+      if (diffMonths > 6) {
+        return res.status(400).json({ message: 'La durée du stage ne peut pas dépasser 6 mois.' });
+      }
+      
+      finalStatus = 'Stage';
+      finalStart = start_date;
+      finalEnd = end_date;
+    }
+
+    // On passe les dates au modèle
+    const updated = await updateUser(req.params.id, { 
+      name, email, role, team_id, 
+      status: finalStatus, 
+      start_date: finalStart, 
+      end_date: finalEnd 
+    });
+    
     res.json(updated);
   } catch (err) {
     res.status(500).json({ message: err.message });
