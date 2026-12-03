@@ -31,7 +31,7 @@ router.post('/create', async (req, res) => {
     if (!name || !email || !password)
       return res.status(400).json({ message: 'Name, email and password are required.' });
 
-    const validRoles = ['admin', 'manager', 'commercial', 'viewer'];
+    const validRoles = ['admin', 'manager', 'commercial', 'viewer', 'dg'];
     if (!validRoles.includes(role))
       return res.status(400).json({ message: 'Invalid role. Use: ' + validRoles.join(', ') });
 
@@ -76,7 +76,7 @@ router.post('/create', async (req, res) => {
       finalStart  = start_date;
       finalEnd    = end_date;
     } else {
-      // Employé / Manager / Admin : pas de statut stage ni de dates de stage
+      // Employé / Manager / Admin / DG : pas de statut stage ni de dates de stage
       finalStatus = status || null;
       finalStart  = null;
       finalEnd    = null;
