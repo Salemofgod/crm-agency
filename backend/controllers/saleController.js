@@ -1,11 +1,25 @@
 const { Sale, Client, User } = require('../models');
 
-const canWrite  = (req) => req.user.role !== 'viewer';
+// Les clients, viewers et DG ne peuvent pas créer/modifier
+const canWrite  = (req) => !['viewer', 'client', 'dg'].includes(req.user.role);
 const canDelete = (req) => req.user.role === 'admin';
 
 const getAllSales = async (req, res) => {
   try {
     const role = req.user.role;
+
+    // SI C'EST UN CLIENT, ON NE LUI RENVOIE QUE SES DEALS
+    if (role === 'client') {
+      const sales = await Sale.findAll({
+        where: { client_id: req.user.client_id },
+        include: [
+          { model: Client, as: 'client',  attributes: ['id', 'name', 'company'] },
+          { model: User,   as: 'creator', attributes: ['id', 'name'] },
+        ],
+        order: [['created_at', 'DESC']],
+      });
+      return res.json(sales);
+    }
 
     const allSales = await Sale.findAll({
       include: [
@@ -22,7 +36,6 @@ const getAllSales = async (req, res) => {
     } else if (role === 'manager' || role === 'viewer') {
       result = allSales.filter(s => String(s.creator?.team_id) === String(req.user.team_id));
     }
-    // admin -> sees everything
 
     res.json(result);
   } catch (error) {
@@ -39,6 +52,12 @@ const getSaleById = async (req, res) => {
       ],
     });
     if (!sale) return res.status(404).json({ message: 'Sale not found.' });
+
+    // Un client ne peut voir qu'un deal qui lui appartient
+    if (req.user.role === 'client' && String(sale.client_id) !== String(req.user.client_id)) {
+      return res.status(403).json({ message: 'Access denied.' });
+    }
+
     res.json(sale);
   } catch (error) {
     res.status(500).json({ message: 'Failed to fetch sale.', error: error.message });
@@ -47,7 +66,7 @@ const getSaleById = async (req, res) => {
 
 const createSale = async (req, res) => {
   try {
-    if (!canWrite(req)) return res.status(403).json({ message: 'Viewers cannot create sales.' });
+    if (!canWrite(req)) return res.status(403).json({ message: 'You do not have permission to create sales.' });
     const { title, client_id, amount, status, description, deal_date } = req.body;
     if (!title || !client_id)
       return res.status(400).json({ message: 'Title and client are required.' });
@@ -66,7 +85,7 @@ const createSale = async (req, res) => {
 
 const updateSale = async (req, res) => {
   try {
-    if (!canWrite(req)) return res.status(403).json({ message: 'Viewers cannot edit sales.' });
+    if (!canWrite(req)) return res.status(403).json({ message: 'You do not have permission to edit sales.' });
     const sale = await Sale.findByPk(req.params.id);
     if (!sale) return res.status(404).json({ message: 'Sale not found.' });
 
@@ -108,6 +127,8 @@ const getSalesStats = async (req, res) => {
       allSales = allSales.filter(s => String(s.owner_id) === String(req.user.id));
     } else if (role === 'manager' || role === 'viewer') {
       allSales = allSales.filter(s => String(s.creator?.team_id) === String(req.user.team_id));
+    } else if (role === 'client') {
+      allSales = allSales.filter(s => String(s.client_id) === String(req.user.client_id));
     }
 
     const grouped = {};

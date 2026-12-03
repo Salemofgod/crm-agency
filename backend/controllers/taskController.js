@@ -1,8 +1,23 @@
 const { Task, Client, Sale, User } = require('../models');
 
+const canWrite = (req) => !['viewer', 'client', 'dg'].includes(req.user.role);
+
 const getAllTasks = async (req, res) => {
   try {
     const role = req.user.role;
+
+    // SI C'EST UN CLIENT, ON NE LUI RENVOIE QUE LES TÂCHES DE SES PROJETS
+    if (role === 'client') {
+      const tasks = await Task.findAll({
+        include: [
+          { model: Client, as: 'client', where: { id: req.user.client_id }, attributes: ['id', 'name'] },
+          { model: Sale,   as: 'sale',   attributes: ['id', 'title'] },
+          { model: User,   as: 'assignee', attributes: ['id', 'name'] },
+        ],
+        order: [['due_date', 'ASC']],
+      });
+      return res.json(tasks);
+    }
 
     const allTasks = await Task.findAll({
       include: [
@@ -39,6 +54,12 @@ const getTaskById = async (req, res) => {
       ],
     });
     if (!task) return res.status(404).json({ message: 'Task not found.' });
+
+    // Un client ne peut voir qu'une tâche liée à son client_id
+    if (req.user.role === 'client' && String(task.client_id) !== String(req.user.client_id)) {
+      return res.status(403).json({ message: 'Access denied.' });
+    }
+
     res.json(task);
   } catch (error) {
     res.status(500).json({ message: 'Failed to fetch task.', error: error.message });
@@ -47,10 +68,9 @@ const getTaskById = async (req, res) => {
 
 const createTask = async (req, res) => {
   try {
-    if (req.user.role === 'viewer') {
-      return res.status(403).json({ message: 'Viewers cannot create tasks.' });
+    if (!canWrite(req)) {
+      return res.status(403).json({ message: 'You do not have permission to create tasks.' });
     }
-    // Ajout de start_date et deadline
     const { title, description, status, priority, start_date, due_date, deadline, client_id, sale_id, assigned_to } = req.body;
     
     if (!title) return res.status(400).json({ message: 'Task title is required.' });
@@ -60,9 +80,9 @@ const createTask = async (req, res) => {
       description, 
       status: status || 'todo', 
       priority: priority || 'medium',
-      start_date, // Nouveau champ
+      start_date,
       due_date, 
-      deadline,   // Nouveau champ
+      deadline,
       client_id, 
       sale_id,
       assigned_to: assigned_to || req.user.id,
@@ -76,8 +96,8 @@ const createTask = async (req, res) => {
 
 const updateTask = async (req, res) => {
   try {
-    if (req.user.role === 'viewer') {
-      return res.status(403).json({ message: 'Viewers cannot edit tasks.' });
+    if (!canWrite(req)) {
+      return res.status(403).json({ message: 'You do not have permission to edit tasks.' });
     }
     const task = await Task.findByPk(req.params.id);
     if (!task) return res.status(404).json({ message: 'Task not found.' });
@@ -86,7 +106,6 @@ const updateTask = async (req, res) => {
       return res.status(403).json({ message: 'You can only edit your own tasks.' });
     }
 
-    // Ajout de start_date et deadline
     const { title, description, status, priority, start_date, due_date, deadline, client_id, sale_id, assigned_to } = req.body;
     
     await task.update({ 
@@ -94,9 +113,9 @@ const updateTask = async (req, res) => {
       description, 
       status, 
       priority, 
-      start_date, // Nouveau champ
+      start_date,
       due_date, 
-      deadline,   // Nouveau champ
+      deadline,
       client_id, 
       sale_id, 
       assigned_to 

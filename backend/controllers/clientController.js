@@ -1,6 +1,6 @@
 const { Client, User, Sale } = require('../models');
 
-const canWrite  = (req) => req.user.role !== 'viewer';
+const canWrite  = (req) => req.user.role !== 'viewer' && req.user.role !== 'client';
 const canDelete = (req) => req.user.role === 'admin';
 const isOwner   = (req, record) => {
   if (req.user.role === 'admin' || req.user.role === 'manager') return true;
@@ -10,6 +10,16 @@ const isOwner   = (req, record) => {
 const getAllClients = async (req, res) => {
   try {
     const role = req.user.role;
+    
+    // SI C'EST UN CLIENT, ON NE LUI RENVOIE QUE SA PROPRE FICHE
+    if (role === 'client') {
+      const client = await Client.findOne({ 
+        where: { id: req.user.client_id },
+        include: [{ model: User, as: 'creator', attributes: ['id', 'name', 'team_id'] }]
+      });
+      return res.json(client ? [client] : []);
+    }
+
     let where = {};
     if (role === 'commercial') where = { owner_id: req.user.id };
 
@@ -41,6 +51,12 @@ const getClientById = async (req, res) => {
       ],
     });
     if (!client) return res.status(404).json({ message: 'Client not found.' });
+    
+    // Un client ne peut voir que sa propre fiche
+    if (req.user.role === 'client' && String(client.id) !== String(req.user.client_id)) {
+      return res.status(403).json({ message: 'Access denied.' });
+    }
+    
     res.json(client);
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -49,7 +65,7 @@ const getClientById = async (req, res) => {
 
 const createClient = async (req, res) => {
   try {
-    if (!canWrite(req)) return res.status(403).json({ message: 'Viewers cannot create clients.' });
+    if (!canWrite(req)) return res.status(403).json({ message: 'You do not have permission to create clients.' });
     const { name, email, phone, company, address, status, notes } = req.body;
     if (!name || !email) return res.status(400).json({ message: 'Name and email are required.' });
     const client = await Client.create({
@@ -67,7 +83,7 @@ const createClient = async (req, res) => {
 
 const updateClient = async (req, res) => {
   try {
-    if (!canWrite(req)) return res.status(403).json({ message: 'Viewers cannot edit clients.' });
+    if (!canWrite(req)) return res.status(403).json({ message: 'You do not have permission to edit clients.' });
     const client = await Client.findByPk(req.params.id);
     if (!client) return res.status(404).json({ message: 'Client not found.' });
     if (!isOwner(req, client)) return res.status(403).json({ message: 'You can only edit your own clients.' });
