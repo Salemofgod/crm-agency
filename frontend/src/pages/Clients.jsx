@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import api from '../api/api';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
@@ -25,6 +26,7 @@ const Clients = () => {
   const { user } = useAuth();
   const { dark } = useTheme();
   const t = themes[dark ? 'dark' : 'light'];
+  const navigate = useNavigate(); // <-- NOUVEAU
 
   const isViewer = user?.role === 'viewer';
   const isAdmin  = user?.role === 'admin';
@@ -250,7 +252,11 @@ const Clients = () => {
         {filtered.map((c, i) => {
           const st = statusStyle[c.status] || statusStyle.active;
           return (
-            <div key={c.id} style={{ background: t.surface, border:'0.5px solid '+t.border, borderRadius:'12px', padding:'20px', display:'flex', flexDirection:'column', gap:'10px' }}>
+            <div 
+              key={c.id} 
+              onClick={() => navigate('/clients/' + c.id)} // <-- NOUVEAU
+              style={{ background: t.surface, border:'0.5px solid '+t.border, borderRadius:'12px', padding:'20px', display:'flex', flexDirection:'column', gap:'10px', cursor:'pointer' }} // <-- cursor:pointer
+            >
 
               <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start' }}>
                 <div style={{ width:'44px', height:'44px', borderRadius:'12px', background: avatarColors[i % avatarColors.length], display:'flex', alignItems:'center', justifyContent:'center', fontSize:'14px', fontWeight:'500', color:'#fff' }}>
@@ -299,12 +305,12 @@ const Clients = () => {
                 </span>
                 <div style={{ display:'flex', gap:'10px' }}>
                   {!isViewer && !isDg && (
-                    <button onClick={() => handleEdit(c)} style={{ background:'none', border:'none', fontSize:'12px', color:'#818cf8', fontWeight:'500', cursor:'pointer' }}>
+                    <button onClick={(e) => { e.stopPropagation(); handleEdit(c); }} style={{ background:'none', border:'none', fontSize:'12px', color:'#818cf8', fontWeight:'500', cursor:'pointer' }}>
                       Edit
                     </button>
                   )}
                   {isAdmin && (
-                    <button onClick={() => handleDelete(c.id)} style={{ background:'none', border:'none', fontSize:'12px', color:'#f87171', fontWeight:'500', cursor:'pointer' }}>
+                    <button onClick={(e) => { e.stopPropagation(); handleDelete(c.id); }} style={{ background:'none', border:'none', fontSize:'12px', color:'#f87171', fontWeight:'500', cursor:'pointer' }}>
                       Delete
                     </button>
                   )}

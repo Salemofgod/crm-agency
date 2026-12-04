@@ -11,6 +11,7 @@ import Sidebar   from './components/Sidebar';
 import Login     from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import Clients   from './pages/Clients';
+import ClientDetails from './pages/ClientDetails'; // <-- NOUVEL IMPORT
 import Sales     from './pages/Sales';
 import Tasks     from './pages/Tasks';
 import Users     from './pages/admin/Users';
@@ -154,6 +155,9 @@ const AppRoutes = () => (
       <Route path="/" element={<ProtectedRoute><Layout><HomeRedirect /></Layout></ProtectedRoute>} />
       
       <Route path="/clients" element={<ProtectedRoute><Layout><Clients /></Layout></ProtectedRoute>} />
+      {/* NOUVELLE ROUTE POUR LE DOSSIER CLIENT */}
+      <Route path="/clients/:id" element={<ProtectedRoute><Layout><ClientDetails /></Layout></ProtectedRoute>} />
+      
       <Route path="/sales" element={<ProtectedRoute><Layout><Sales /></Layout></ProtectedRoute>} />
       <Route path="/tasks" element={<ProtectedRoute><Layout><Tasks /></Layout></ProtectedRoute>} />
       <Route path="/admin/users" element={<RoleBasedRoute roles={['admin']}><Layout><Users /></Layout></RoleBasedRoute>} />
