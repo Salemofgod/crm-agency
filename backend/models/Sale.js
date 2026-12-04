@@ -9,6 +9,10 @@ const Sale = sequelize.define('Sale', {
   status:      { type: DataTypes.ENUM('pending', 'won', 'lost', 'in_progress'), defaultValue: 'pending' },
   description: { type: DataTypes.TEXT },
   deal_date:   { type: DataTypes.DATEONLY },
+  
+  // NOUVEAU CHAMP : L'étape du projet (1 à 6)
+  current_step:{ type: DataTypes.INTEGER, defaultValue: 1 },
+
   created_by:  { type: DataTypes.INTEGER },
   owner_id:    { type: DataTypes.INTEGER },
 }, {

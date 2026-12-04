@@ -8,7 +8,6 @@ const getAllSales = async (req, res) => {
   try {
     const role = req.user.role;
 
-    // SI C'EST UN CLIENT, ON NE LUI RENVOIE QUE SES DEALS
     if (role === 'client') {
       const sales = await Sale.findAll({
         where: { client_id: req.user.client_id },
@@ -53,7 +52,6 @@ const getSaleById = async (req, res) => {
     });
     if (!sale) return res.status(404).json({ message: 'Sale not found.' });
 
-    // Un client ne peut voir qu'un deal qui lui appartient
     if (req.user.role === 'client' && String(sale.client_id) !== String(req.user.client_id)) {
       return res.status(403).json({ message: 'Access denied.' });
     }
@@ -67,13 +65,19 @@ const getSaleById = async (req, res) => {
 const createSale = async (req, res) => {
   try {
     if (!canWrite(req)) return res.status(403).json({ message: 'You do not have permission to create sales.' });
-    const { title, client_id, amount, status, description, deal_date } = req.body;
+    
+    // NOUVEAU : On récupère current_step
+    const { title, client_id, amount, status, description, deal_date, current_step } = req.body;
+    
     if (!title || !client_id)
       return res.status(400).json({ message: 'Title and client are required.' });
+    
     const clientExists = await Client.findByPk(client_id);
     if (!clientExists) return res.status(404).json({ message: 'Client not found.' });
+    
     const sale = await Sale.create({
       title, client_id, amount: amount || 0, status: status || 'pending', description, deal_date,
+      current_step: current_step || 1, // <-- NOUVEAU
       owner_id:   req.user.id,
       created_by: req.user.id,
     });
@@ -93,8 +97,13 @@ const updateSale = async (req, res) => {
       return res.status(403).json({ message: 'You can only edit your own sales.' });
     }
 
-    const { title, client_id, amount, status, description, deal_date } = req.body;
-    await sale.update({ title, client_id, amount, status, description, deal_date });
+    // NOUVEAU : On récupère current_step
+    const { title, client_id, amount, status, description, deal_date, current_step } = req.body;
+    
+    await sale.update({ 
+      title, client_id, amount, status, description, deal_date,
+      current_step: current_step !== undefined ? current_step : sale.current_step // <-- NOUVEAU
+    });
     res.json(sale);
   } catch (error) {
     res.status(500).json({ message: 'Failed to update sale.', error: error.message });

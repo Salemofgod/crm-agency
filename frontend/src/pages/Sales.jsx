@@ -18,6 +18,16 @@ const statusStyle = {
   in_progress: { bg:'#1e3a5f', color:'#60a5fa' },
 };
 
+// Les étapes du projet
+const PROJECT_STEPS = [
+  { value: 1, label: '1 - Needs Analysis (IT)' },
+  { value: 2, label: '2 - Market Study (Marketing)' },
+  { value: 3, label: '3 - Prospecting (Commercial)' },
+  { value: 4, label: '4 - Contract (Legal)' },
+  { value: 5, label: '5 - Implementation (IT)' },
+  { value: 6, label: '6 - Closure (DG)' },
+];
+
 const Sales = () => {
   const { user } = useAuth();
   const { dark } = useTheme();
@@ -36,7 +46,11 @@ const Sales = () => {
   const [comments,     setComments]     = useState([]);
   const [newComment,   setNewComment]   = useState('');
   const [filterPeriod, setFilterPeriod] = useState('all');
-  const [form, setForm] = useState({ title:'', client_id:'', amount:'', status:'pending', description:'', deal_date:'' });
+  
+  // Ajout de current_step dans le formulaire initial
+  const [form, setForm] = useState({ 
+    title:'', client_id:'', amount:'', status:'pending', description:'', deal_date:'', current_step: 1 
+  });
 
   const fetchAll = async () => {
     try {
@@ -62,7 +76,7 @@ const Sales = () => {
   const openDeal = (sale) => { setSelected(sale); fetchComments(sale.id); };
 
   const resetForm = () => {
-    setForm({ title:'', client_id:'', amount:'', status:'pending', description:'', deal_date:'' });
+    setForm({ title:'', client_id:'', amount:'', status:'pending', description:'', deal_date:'', current_step: 1 });
     setEditId(null);
     setShowForm(false);
   };
@@ -231,10 +245,16 @@ const Sales = () => {
                 </select>
               </div>
               <div style={{ display:'flex', flexDirection:'column', gap:'6px' }}>
+                <label style={{ fontSize:'11px', color: t.textMuted, textTransform:'uppercase', letterSpacing:'.05em' }}>Project Step</label>
+                <select value={form.current_step} onChange={e=>setForm({...form,current_step: parseInt(e.target.value)})} style={{ padding:'9px 12px', background: t.inputBg, border:'0.5px solid '+t.border, borderRadius:'8px', fontSize:'13px', color: t.textPrimary, outline:'none' }}>
+                  {PROJECT_STEPS.map(step => <option key={step.value} value={step.value}>{step.label}</option>)}
+                </select>
+              </div>
+              <div style={{ display:'flex', flexDirection:'column', gap:'6px' }}>
                 <label style={{ fontSize:'11px', color: t.textMuted, textTransform:'uppercase', letterSpacing:'.05em' }}>Date</label>
                 <input value={form.deal_date} onChange={e=>setForm({...form,deal_date:e.target.value})} style={{ padding:'9px 12px', background: t.inputBg, border:'0.5px solid '+t.border, borderRadius:'8px', fontSize:'13px', color: t.textPrimary, outline:'none' }} type="date" />
               </div>
-              <div style={{ display:'flex', flexDirection:'column', gap:'6px' }}>
+              <div style={{ display:'flex', flexDirection:'column', gap:'6px', gridColumn:'1 / -1' }}>
                 <label style={{ fontSize:'11px', color: t.textMuted, textTransform:'uppercase', letterSpacing:'.05em' }}>Description</label>
                 <input value={form.description} onChange={e=>setForm({...form,description:e.target.value})} style={{ padding:'9px 12px', background: t.inputBg, border:'0.5px solid '+t.border, borderRadius:'8px', fontSize:'13px', color: t.textPrimary, outline:'none' }} placeholder="Brief description..." />
               </div>
@@ -315,6 +335,24 @@ const Sales = () => {
               <span style={{ fontSize:'12px', color: t.textMuted }}>Status</span>
               <span style={{ ...statusStyle[selected.status], fontSize:'11px', padding:'3px 10px', borderRadius:'20px', fontWeight:'500', textTransform:'capitalize' }}>{selected.status.replace('_',' ')}</span>
             </div>
+
+            {/* AJOUT DU MENU DÉROULANT POUR L'ÉTAPE DU PROJET */}
+            <div style={{ display:'flex', flexDirection:'column', gap:'6px', paddingTop:'8px' }}>
+              <span style={{ fontSize:'12px', color: t.textMuted }}>Project Step</span>
+              <select 
+                value={selected.current_step || 1} 
+                onChange={async (e) => {
+                  const newStep = parseInt(e.target.value);
+                  await api.put('/sales/' + selected.id, { ...selected, current_step: newStep });
+                  fetchAll();
+                }}
+                disabled={isViewer || isDg}
+                style={{ width:'100%', padding:'9px 12px', background: t.inputBg, border:'0.5px solid '+t.border, borderRadius:'8px', fontSize:'13px', color: t.textPrimary, outline:'none' }}
+              >
+                {PROJECT_STEPS.map(step => <option key={step.value} value={step.value}>{step.label}</option>)}
+              </select>
+            </div>
+
             {selected.description && (
               <div style={{ fontSize:'12px', color: t.textSecond, lineHeight:'1.5', padding:'8px', background: t.bg, borderRadius:'6px' }}>{selected.description}</div>
             )}
@@ -322,7 +360,7 @@ const Sales = () => {
 
           {!isViewer && !isDg && (
             <div style={{ display:'flex', gap:'8px', marginBottom:'16px' }}>
-              <button onClick={() => { setForm({ title:selected.title, client_id:selected.client_id, amount:selected.amount, status:selected.status, description:selected.description||'', deal_date:selected.deal_date||'' }); setEditId(selected.id); setShowForm(true); setSelected(null); }} style={{ flex:1, padding:'8px', background: t.bg, border:'0.5px solid '+t.border, borderRadius:'8px', fontSize:'12px', color: t.textSecond, cursor:'pointer' }}>Edit</button>
+              <button onClick={() => { setForm({ title:selected.title, client_id:selected.client_id, amount:selected.amount, status:selected.status, description:selected.description||'', deal_date:selected.deal_date||'', current_step: selected.current_step||1 }); setEditId(selected.id); setShowForm(true); setSelected(null); }} style={{ flex:1, padding:'8px', background: t.bg, border:'0.5px solid '+t.border, borderRadius:'8px', fontSize:'12px', color: t.textSecond, cursor:'pointer' }}>Edit</button>
               {isAdmin && (
                 <button onClick={() => handleDelete(selected.id)} style={{ flex:1, padding:'8px', background:'#3b0f0f', border:'none', borderRadius:'8px', fontSize:'12px', color:'#f87171', cursor:'pointer' }}>Delete</button>
               )}
