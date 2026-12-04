@@ -10,8 +10,9 @@ const protect = async (req, res, next) => {
     const token = authHeader.split(' ')[1];
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
+    // J'AI AJOUTÉ "client_id" DANS LA REQUÊTE SQL CI-DESSOUS
     const result = await sequelize.query(
-      'SELECT id, name, email, role, team_id FROM users WHERE id = :id LIMIT 1',
+      'SELECT id, name, email, role, team_id, client_id FROM users WHERE id = :id LIMIT 1',
       { replacements: { id: decoded.id }, type: sequelize.QueryTypes.SELECT }
     );
 
