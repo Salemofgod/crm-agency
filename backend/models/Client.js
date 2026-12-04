@@ -10,6 +10,12 @@ const Client = sequelize.define('Client', {
   address:    { type: DataTypes.TEXT },
   status:     { type: DataTypes.ENUM('active', 'inactive', 'prospect'), defaultValue: 'active' },
   notes:      { type: DataTypes.TEXT },
+  
+  type:       { type: DataTypes.STRING(20), defaultValue: 'individual' },
+  legal_name: { type: DataTypes.STRING(150) },
+  siret:      { type: DataTypes.STRING(20) },
+  vat_number: { type: DataTypes.STRING(30) },
+
   created_by: { type: DataTypes.INTEGER },
   owner_id:   { type: DataTypes.INTEGER },
 }, {

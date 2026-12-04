@@ -31,13 +31,16 @@ const Clients = () => {
   const isDg     = user?.role === 'dg';
 
   const [clients,  setClients]  = useState([]);
-  const [users,    setUsers]    = useState([]); // Pour l'attribution
+  const [users,    setUsers]    = useState([]);
   const [loading,  setLoading]  = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [editId,   setEditId]   = useState(null);
   const [search,   setSearch]   = useState('');
   const [filter,   setFilter]   = useState('all');
-  const [form, setForm] = useState({ name:'', email:'', phone:'', company:'', status:'active', notes:'', owner_id:'' });
+  const [form, setForm] = useState({ 
+    name:'', email:'', phone:'', company:'', status:'active', notes:'', 
+    owner_id:'', type:'individual', legal_name:'', siret:'', vat_number:'' 
+  });
 
   const fetchClients = async () => {
     try {
@@ -50,7 +53,6 @@ const Clients = () => {
   const fetchUsers = async () => {
     try {
       const res = await api.get('/admin/users');
-      // On ne garde que les commerciaux, managers et admins pour l'attribution
       const assignable = res.data.filter(u => ['commercial', 'manager', 'admin'].includes(u.role));
       setUsers(assignable);
     } catch (err) { console.error(err); }
@@ -58,11 +60,14 @@ const Clients = () => {
 
   useEffect(() => { 
     fetchClients(); 
-    if (!isViewer && !isDg) fetchUsers(); // Seuls ceux qui peuvent éditer ont besoin de la liste
+    if (!isViewer && !isDg) fetchUsers();
   }, []);
 
   const resetForm = () => {
-    setForm({ name:'', email:'', phone:'', company:'', status:'active', notes:'', owner_id:'' });
+    setForm({ 
+      name:'', email:'', phone:'', company:'', status:'active', notes:'', 
+      owner_id:'', type:'individual', legal_name:'', siret:'', vat_number:'' 
+    });
     setEditId(null);
     setShowForm(false);
   };
@@ -80,7 +85,9 @@ const Clients = () => {
   const handleEdit = (c) => {
     setForm({ 
       name: c.name, email: c.email, phone: c.phone || '', company: c.company || '', 
-      status: c.status, notes: c.notes || '', owner_id: c.owner_id || '' 
+      status: c.status, notes: c.notes || '', owner_id: c.owner_id || '',
+      type: c.type || 'individual', legal_name: c.legal_name || '', 
+      siret: c.siret || '', vat_number: c.vat_number || ''
     });
     setEditId(c.id);
     setShowForm(true);
@@ -175,6 +182,35 @@ const Clients = () => {
                 />
               </div>
             ))}
+
+            <div style={{ display:'flex', flexDirection:'column', gap:'6px' }}>
+              <label style={{ fontSize:'11px', color: t.textMuted, textTransform:'uppercase', letterSpacing:'.05em' }}>Client Type</label>
+              <select value={form.type} onChange={e => setForm({...form, type: e.target.value})}
+                style={{ padding:'9px 12px', background: t.inputBg, border:'0.5px solid '+t.border, borderRadius:'8px', fontSize:'13px', color: t.textPrimary, outline:'none' }}>
+                <option value="individual">Individual</option>
+                <option value="company">Company</option>
+              </select>
+            </div>
+
+            {form.type === 'company' && (
+              <>
+                <div style={{ display:'flex', flexDirection:'column', gap:'6px' }}>
+                  <label style={{ fontSize:'11px', color: t.textMuted, textTransform:'uppercase', letterSpacing:'.05em' }}>Legal Name</label>
+                  <input value={form.legal_name} onChange={e => setForm({...form, legal_name: e.target.value})}
+                    style={{ padding:'9px 12px', background: t.inputBg, border:'0.5px solid '+t.border, borderRadius:'8px', fontSize:'13px', color: t.textPrimary, outline:'none' }} placeholder="Legal Name..." />
+                </div>
+                <div style={{ display:'flex', flexDirection:'column', gap:'6px' }}>
+                  <label style={{ fontSize:'11px', color: t.textMuted, textTransform:'uppercase', letterSpacing:'.05em' }}>SIRET</label>
+                  <input value={form.siret} onChange={e => setForm({...form, siret: e.target.value})}
+                    style={{ padding:'9px 12px', background: t.inputBg, border:'0.5px solid '+t.border, borderRadius:'8px', fontSize:'13px', color: t.textPrimary, outline:'none' }} placeholder="SIRET..." />
+                </div>
+                <div style={{ display:'flex', flexDirection:'column', gap:'6px' }}>
+                  <label style={{ fontSize:'11px', color: t.textMuted, textTransform:'uppercase', letterSpacing:'.05em' }}>VAT Number</label>
+                  <input value={form.vat_number} onChange={e => setForm({...form, vat_number: e.target.value})}
+                    style={{ padding:'9px 12px', background: t.inputBg, border:'0.5px solid '+t.border, borderRadius:'8px', fontSize:'13px', color: t.textPrimary, outline:'none' }} placeholder="VAT Number..." />
+                </div>
+              </>
+            )}
             
             <div style={{ display:'flex', flexDirection:'column', gap:'6px' }}>
               <label style={{ fontSize:'11px', color: t.textMuted, textTransform:'uppercase', letterSpacing:'.05em' }}>Status</label>
@@ -186,7 +222,6 @@ const Clients = () => {
               </select>
             </div>
 
-            {/* LE NOUVEAU CHAMP D'ATTRIBUTION */}
             <div style={{ display:'flex', flexDirection:'column', gap:'6px' }}>
               <label style={{ fontSize:'11px', color: t.textMuted, textTransform:'uppercase', letterSpacing:'.05em' }}>Assign to (Owner)</label>
               <select value={form.owner_id} onChange={e => setForm({...form, owner_id: e.target.value})}
@@ -228,6 +263,12 @@ const Clients = () => {
 
               <div style={{ fontSize:'15px', fontWeight:'500', color: t.textPrimary }}>{c.name}</div>
               <div style={{ fontSize:'13px', fontWeight:'500', color: '#6366f1' }}>{c.company || '—'}</div>
+              
+              {c.type === 'company' && (
+                <div style={{ fontSize:'11px', color: t.textMuted, fontStyle:'italic' }}>
+                  {c.legal_name} {c.siret ? `— SIRET: ${c.siret}` : ''}
+                </div>
+              )}
 
               <div style={{ display:'flex', flexDirection:'column', gap:'6px' }}>
                 <div style={{ display:'flex', alignItems:'center', gap:'6px', fontSize:'12px', color: t.textMuted }}>
