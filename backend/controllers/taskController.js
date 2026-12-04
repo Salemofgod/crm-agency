@@ -6,19 +6,33 @@ const getAllTasks = async (req, res) => {
   try {
     const role = req.user.role;
 
-    // SI C'EST UN CLIENT, ON NE LUI RENVOIE QUE LES TÂCHES DE SES PROJETS
+    // SI C'EST UN CLIENT
     if (role === 'client') {
+      // 1. On trouve toutes les ventes (sales) de ce client
+      const clientSales = await Sale.findAll({ 
+        where: { client_id: req.user.client_id },
+        attributes: ['id'] 
+      });
+      const saleIds = clientSales.map(s => s.id);
+
+      // 2. On cherche les tâches liées à ces ventes OU directement au client
       const tasks = await Task.findAll({
+        where: {
+          [require('sequelize').Op.or]: [
+            { client_id: req.user.client_id },
+            { sale_id: saleIds.length > 0 ? saleIds : [0] } // évite le crash si pas de vente
+          ]
+        },
         include: [
-          { model: Client, as: 'client', where: { id: req.user.client_id }, attributes: ['id', 'name'] },
           { model: Sale,   as: 'sale',   attributes: ['id', 'title'] },
           { model: User,   as: 'assignee', attributes: ['id', 'name'] },
         ],
-        order: [['due_date', 'ASC']],
+        order: [['created_at', 'DESC']],
       });
       return res.json(tasks);
     }
 
+    // POUR LES AUTRES RÔLES (Admin, Manager, etc.)
     const allTasks = await Task.findAll({
       include: [
         { model: Client, as: 'client',   attributes: ['id', 'name'] },
@@ -26,7 +40,7 @@ const getAllTasks = async (req, res) => {
         { model: User,   as: 'assignee', attributes: ['id', 'name', 'team_id'] },
         { model: User,   as: 'creator',  attributes: ['id', 'name'] },
       ],
-      order: [['due_date', 'ASC']],
+      order: [['created_at', 'DESC']],
     });
 
     let result = allTasks;
@@ -39,6 +53,7 @@ const getAllTasks = async (req, res) => {
 
     res.json(result);
   } catch (error) {
+    console.error("ERREUR TASKS:", error); // <-- Ça affichera l'erreur dans les logs Render
     res.status(500).json({ message: 'Failed to fetch tasks.', error: error.message });
   }
 };
@@ -55,7 +70,6 @@ const getTaskById = async (req, res) => {
     });
     if (!task) return res.status(404).json({ message: 'Task not found.' });
 
-    // Un client ne peut voir qu'une tâche liée à son client_id
     if (req.user.role === 'client' && String(task.client_id) !== String(req.user.client_id)) {
       return res.status(403).json({ message: 'Access denied.' });
     }
