@@ -13,6 +13,9 @@ const Login = () => {
   const passwordRef = useRef();
   const [error,   setError]   = useState('');
   const [loading, setLoading] = useState(false);
+  
+  // NOUVEAU : État pour afficher/masquer le mot de passe
+  const [showPassword, setShowPassword] = useState(false);
 
   if (user) { navigate('/'); return null; }
 
@@ -26,7 +29,6 @@ const Login = () => {
     try {
       await login(email, password);
       
-      // On lit le rôle directement depuis le localStorage pour rediriger immédiatement
       const storedUser = JSON.parse(localStorage.getItem('user'));
       if (storedUser && storedUser.role === 'client') {
         navigate('/my-projects');
@@ -164,23 +166,61 @@ const Login = () => {
             }}>
               Password
             </label>
-            <input
-              ref={passwordRef}
-              type="password"
-              defaultValue=""
-              style={{
-                padding: '10px 14px',
-                background: t.inputBg,
-                border: '0.5px solid ' + t.border,
-                borderRadius: '8px',
-                fontSize: '14px',
-                color: t.textPrimary,
-                outline: 'none',
-              }}
-              placeholder="••••••••"
-              autoComplete="new-password"
-              data-form-type="other"
-            />
+            {/* CONTENEUR POUR L'INPUT ET L'ŒIL */}
+            <div style={{ position: 'relative' }}>
+              <input
+                ref={passwordRef}
+                type={showPassword ? 'text' : 'password'}
+                defaultValue=""
+                style={{
+                  padding: '10px 40px 10px 14px', // Espace à droite pour l'icône
+                  background: t.inputBg,
+                  border: '0.5px solid ' + t.border,
+                  borderRadius: '8px',
+                  fontSize: '14px',
+                  color: t.textPrimary,
+                  outline: 'none',
+                  width: '100%',
+                  boxSizing: 'border-box',
+                }}
+                placeholder="••••••••"
+                autoComplete="new-password"
+                data-form-type="other"
+              />
+              {/* ICÔNE DE L'ŒIL */}
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                style={{
+                  position: 'absolute',
+                  right: '10px',
+                  top: '50%',
+                  transform: 'translateY(-50%)',
+                  background: 'none',
+                  border: 'none',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  padding: '4px',
+                  color: t.textMuted,
+                }}
+              >
+                {showPassword ? (
+                  // Œil barré (mot de passe visible)
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                    <line x1="1" y1="1" x2="23" y2="23"></line>
+                  </svg>
+                ) : (
+                  // Œil ouvert (mot de passe masqué)
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                )}
+              </button>
+            </div>
           </div>
 
           <button
