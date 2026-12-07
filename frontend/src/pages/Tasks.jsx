@@ -16,6 +16,15 @@ const priorityStyle = {
   low:    { background: '#064e3b', color: '#34d399' },
 };
 
+const PROJECT_STEPS = [
+  { value: 1, label: '1 - Needs Analysis (IT)' },
+  { value: 2, label: '2 - Market Study (Marketing)' },
+  { value: 3, label: '3 - Prospecting (Commercial)' },
+  { value: 4, label: '4 - Contract (Legal)' },
+  { value: 5, label: '5 - Implementation (IT)' },
+  { value: 6, label: '6 - Closure (DG)' },
+];
+
 const Tasks = () => {
   const { user } = useAuth();
   const { dark } = useTheme();
@@ -28,13 +37,14 @@ const Tasks = () => {
 
   const [tasks,    setTasks]    = useState([]);
   const [clients,  setClients]  = useState([]);
-  const [sales,    setSales]    = useState([]); // NOUVEAU : Pour stocker les ventes
+  const [sales,    setSales]    = useState([]);
   const [loading,  setLoading]  = useState(true);
   const [showForm, setShowForm] = useState(false);
+  const [editId,   setEditId]   = useState(null);
   
   const [form, setForm] = useState({ 
     title: '', description: '', status: 'todo', priority: 'medium', 
-    start_date: '', due_date: '', deadline: '', client_id: '', sale_id: '' // NOUVEAU : sale_id
+    start_date: '', due_date: '', deadline: '', client_id: '', sale_id: '' 
   });
 
   const fetchAll = async () => {
@@ -42,7 +52,7 @@ const Tasks = () => {
       const [taskRes, clientRes, salesRes] = await Promise.all([
         api.get('/tasks'), 
         api.get('/clients'),
-        api.get('/sales') // NOUVEAU : On récupère les ventes
+        api.get('/sales')
       ]);
       setTasks(taskRes.data);
       setClients(clientRes.data);
@@ -53,17 +63,42 @@ const Tasks = () => {
 
   useEffect(() => { fetchAll(); }, []);
 
+  const resetForm = () => {
+    setForm({ 
+      title: '', description: '', status: 'todo', priority: 'medium', 
+      start_date: '', due_date: '', deadline: '', client_id: '', sale_id: '' 
+    });
+    setEditId(null);
+    setShowForm(false);
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      await api.post('/tasks', form);
-      setShowForm(false);
-      setForm({ 
-        title: '', description: '', status: 'todo', priority: 'medium', 
-        start_date: '', due_date: '', deadline: '', client_id: '', sale_id: '' 
-      });
+      if (editId) {
+        await api.put('/tasks/' + editId, form);
+      } else {
+        await api.post('/tasks', form);
+      }
+      resetForm();
       fetchAll();
     } catch (err) { alert(err.response?.data?.message || 'Error saving task.'); }
+  };
+
+  const handleEdit = (task) => {
+    setForm({
+      title: task.title,
+      description: task.description || '',
+      status: task.status,
+      priority: task.priority,
+      start_date: task.start_date || '',
+      due_date: task.due_date || '',
+      deadline: task.deadline || '',
+      client_id: task.client_id || '',
+      sale_id: task.sale_id || ''
+    });
+    setEditId(task.id);
+    setShowForm(true);
   };
 
   const moveTask = async (task, newStatus) => {
@@ -73,7 +108,7 @@ const Tasks = () => {
         ...task,
         status:      newStatus,
         client_id:   task.client_id,
-        sale_id:     task.sale_id, // On garde le lien
+        sale_id:     task.sale_id,
         assigned_to: task.assigned_to,
       });
       fetchAll();
@@ -87,7 +122,6 @@ const Tasks = () => {
     catch (err) { console.error(err); }
   };
 
-  // NOUVEAU : Filtrer les ventes en fonction du client sélectionné
   const availableSales = form.client_id 
     ? sales.filter(s => String(s.client_id) === String(form.client_id))
     : [];
@@ -102,7 +136,7 @@ const Tasks = () => {
           <p style={{ fontSize: '13px', color: t.textMuted, marginTop: '2px' }}>{tasks.length} total tasks</p>
         </div>
         {!isViewer && !isDg && !isClient && (
-          <button style={{ padding: '9px 18px', background: '#6366f1', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '13px', fontWeight: '500', cursor: 'pointer' }} onClick={() => setShowForm(!showForm)}>
+          <button style={{ padding: '9px 18px', background: '#6366f1', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '13px', fontWeight: '500', cursor: 'pointer' }} onClick={() => { resetForm(); setShowForm(true); }}>
             + New task
           </button>
         )}
@@ -123,8 +157,8 @@ const Tasks = () => {
       {showForm && !isViewer && !isDg && !isClient && (
         <div style={{ background: t.surface, border: '0.5px solid ' + t.border, borderRadius: '10px', padding: '20px', marginBottom: '16px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-            <span style={{ fontSize: '14px', fontWeight: '500', color: t.textPrimary }}>New task</span>
-            <button onClick={() => setShowForm(false)} style={{ background: 'transparent', border: '0.5px solid ' + t.border, borderRadius: '6px', padding: '5px 12px', fontSize: '12px', color: t.textSecond, cursor: 'pointer' }}>Cancel</button>
+            <span style={{ fontSize: '14px', fontWeight: '500', color: t.textPrimary }}>{editId ? 'Edit task' : 'New task'}</span>
+            <button onClick={resetForm} style={{ background: 'transparent', border: '0.5px solid ' + t.border, borderRadius: '6px', padding: '5px 12px', fontSize: '12px', color: t.textSecond, cursor: 'pointer' }}>Cancel</button>
           </div>
           <form onSubmit={handleSubmit} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
@@ -138,8 +172,6 @@ const Tasks = () => {
                 {clients.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
               </select>
             </div>
-
-            {/* NOUVEAU : Le champ Project / Sale */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
               <label style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.05em' }}>Project / Deal</label>
               <select value={form.sale_id} onChange={e => setForm({...form, sale_id: e.target.value})} style={{ padding: '9px 12px', background: t.inputBg, border: '0.5px solid ' + t.border, borderRadius: '8px', fontSize: '13px', color: t.textPrimary, outline: 'none' }} disabled={!form.client_id}>
@@ -147,7 +179,6 @@ const Tasks = () => {
                 {availableSales.map(s => <option key={s.id} value={s.id}>{s.title}</option>)}
               </select>
             </div>
-
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
               <label style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.05em' }}>Priority</label>
               <select value={form.priority} onChange={e => setForm({...form, priority: e.target.value})} style={{ padding: '9px 12px', background: t.inputBg, border: '0.5px solid ' + t.border, borderRadius: '8px', fontSize: '13px', color: t.textPrimary, outline: 'none' }}>
@@ -173,7 +204,7 @@ const Tasks = () => {
               <input value={form.description} onChange={e => setForm({...form, description: e.target.value})} style={{ padding: '9px 12px', background: t.inputBg, border: '0.5px solid ' + t.border, borderRadius: '8px', fontSize: '13px', color: t.textPrimary, outline: 'none' }} placeholder="Optional description" />
             </div>
             <div style={{ gridColumn: '1 / -1' }}>
-              <button type="submit" style={{ padding: '9px 18px', background: '#6366f1', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '13px', fontWeight: '500', cursor: 'pointer' }}>Create task</button>
+              <button type="submit" style={{ padding: '9px 18px', background: '#6366f1', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '13px', fontWeight: '500', cursor: 'pointer' }}>{editId ? 'Save changes' : 'Create task'}</button>
             </div>
           </form>
         </div>
@@ -197,7 +228,6 @@ const Tasks = () => {
                   <div style={{ fontSize: '13px', fontWeight: '500', color: t.textPrimary, marginBottom: '4px' }}>{task.title}</div>
                   {task.description && <div style={{ fontSize: '12px', color: t.textMuted, marginBottom: '6px' }}>{task.description}</div>}
                   
-                  {/* On affiche le client ET le projet (s'ils existent) */}
                   {task.client && <div style={{ fontSize: '12px', color: '#6366f1', marginBottom: '4px' }}>{task.client.name}</div>}
                   {task.sale && <div style={{ fontSize: '11px', color: t.textMuted, marginBottom: '8px', fontStyle: 'italic' }}>Project: {task.sale.title}</div>}
                   
@@ -215,6 +245,7 @@ const Tasks = () => {
                     <div style={{ display: 'flex', gap: '8px', borderTop: '0.5px solid ' + t.border, paddingTop: '8px' }}>
                       {col.key !== 'todo'        && <button onClick={() => moveTask(task, col.key === 'in_progress' ? 'todo' : 'in_progress')} style={{ background: 'none', border: 'none', fontSize: '12px', color: t.textSecond, fontWeight: '500', cursor: 'pointer' }}>Back</button>}
                       {col.key !== 'done'        && <button onClick={() => moveTask(task, col.key === 'todo' ? 'in_progress' : 'done')} style={{ background: 'none', border: 'none', fontSize: '12px', color: '#818cf8', fontWeight: '500', cursor: 'pointer' }}>Next</button>}
+                      <button onClick={() => handleEdit(task)} style={{ background: 'none', border: 'none', fontSize: '12px', color: '#f59e0b', fontWeight: '500', cursor: 'pointer' }}>Edit</button>
                       {isAdmin && <button onClick={() => deleteTask(task.id)} style={{ background: 'none', border: 'none', fontSize: '12px', color: '#f87171', fontWeight: '500', cursor: 'pointer', marginLeft: 'auto' }}>Delete</button>}
                     </div>
                   )}
