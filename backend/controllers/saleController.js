@@ -52,7 +52,6 @@ const createSale = async (req, res) => {
   try {
     if (!canWrite(req)) return res.status(403).json({ message: 'You do not have permission to create sales.' });
     
-    // Ajout des champs deposit
     const { title, client_id, amount, status, description, deal_date, current_step, deposit_amount, deposit_paid } = req.body;
     
     if (!title || !client_id)
@@ -77,11 +76,10 @@ const updateSale = async (req, res) => {
     const sale = await Sale.findByPk(req.params.id);
     if (!sale) return res.status(404).json({ message: 'Sale not found.' });
 
-    // Si c'est le DG, il ne peut modifier QUE l'étape du projet
     if (req.user.role === 'dg') {
       const { current_step } = req.body;
       if (current_step === undefined) {
-        return res.status(403).json({ message: "Le DG ne peut modifier que l'etape du projet." });
+        return res.status(403).json({ message: 'DG can only update project step.' });
       }
       await sale.update({ current_step });
       return res.json(sale);
@@ -91,11 +89,16 @@ const updateSale = async (req, res) => {
 
     const { title, client_id, amount, status, description, deal_date, current_step, deposit_amount, deposit_paid } = req.body;
 
-    // Regle metier : Impossible de passer a 'won' si l'acompte n'est pas paye
-    if (status === 'won' && !deposit_paid && !sale.deposit_paid) {
-      return res.status(400).json({ message: "Un acompte doit etre paye avant de marquer la vente comme gagnee." });
+    // SECURITE : Impossible de passer a 'contract_signed' ou 'won' sans acompte
+    if ((status === 'contract_signed' || status === 'won') && !deposit_paid && !sale.deposit_paid) {
+      return res.status(400).json({ message: "You must record the deposit payment first." });
     }
-    
+
+    // SECURITE : Impossible de passer a 'won' sans contrat signe
+    if (status === 'won' && sale.status !== 'contract_signed' && status !== sale.status) {
+       return res.status(400).json({ message: "The contract must be signed before marking as Won." });
+    }
+
     await sale.update({ 
       title, client_id, amount, status, description, deal_date,
       current_step: current_step !== undefined ? current_step : sale.current_step,
