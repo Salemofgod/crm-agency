@@ -126,18 +126,21 @@ const Sales = () => {
           <title>Service Contract - ${sale.title}</title>
           <style>
             body { font-family: sans-serif; padding: 40px; line-height: 1.6; }
-            h1 { text-align: center; }
-            .header { display: flex; justify-content: space-between; margin-bottom: 40px; }
+            .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px solid #f3f4f6; padding-bottom: 20px; }
+            .logo { width: 80px; height: 80px; border-radius: 12px; object-fit: cover; }
+            h1 { text-align: center; margin-top: 20px; }
             .section { margin-bottom: 20px; }
             .footer { margin-top: 60px; display: flex; justify-content: space-between; }
           </style>
         </head>
         <body>
-          <h1>SERVICE CONTRACT</h1>
-          <div class="header">
-            <div><strong>Agency:</strong> CrmAgency</div>
-            <div><strong>Date:</strong> ${new Date().toLocaleDateString('en-GB')}</div>
+          <div class="header-top">
+            <img src="/logo.png" class="logo" alt="CrmAgency" />
+            <div>
+              <strong>Date:</strong> ${new Date().toLocaleDateString('en-GB')}
+            </div>
           </div>
+          <h1>SERVICE CONTRACT</h1>
           <div class="section">
             <strong>Client:</strong> ${sale.client?.name || 'N/A'}<br>
             <strong>Project:</strong> ${sale.title}<br>
@@ -171,7 +174,9 @@ const Sales = () => {
           <title>Invoice - ${sale.title}</title>
           <style>
             body { font-family: sans-serif; padding: 40px; line-height: 1.6; }
-            h1 { text-align: center; color: #6366f1; }
+            .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px solid #f3f4f6; padding-bottom: 20px; }
+            .logo { width: 80px; height: 80px; border-radius: 12px; object-fit: cover; }
+            h1 { text-align: center; color: #6366f1; margin-top: 20px; }
             .header { display: flex; justify-content: space-between; margin-bottom: 40px; }
             .table { width: 100%; border-collapse: collapse; margin: 20px 0; }
             .table th, .table td { border: 1px solid #ddd; padding: 12px; text-align: left; }
@@ -181,6 +186,14 @@ const Sales = () => {
           </style>
         </head>
         <body>
+          <div class="header-top">
+            <img src="/logo.png" class="logo" alt="CrmAgency" />
+            <div>
+              <strong>Invoice N°:</strong> ${invoiceNumber}<br>
+              <strong>Date:</strong> ${new Date().toLocaleDateString('en-GB')}<br>
+              <strong>Status:</strong> PAID
+            </div>
+          </div>
           <h1>${invoiceTitle}</h1>
           <div class="header">
             <div>
@@ -189,15 +202,10 @@ const Sales = () => {
               contact@crmagency.com
             </div>
             <div style="text-align: right;">
-              <strong>Invoice N°:</strong> ${invoiceNumber}<br>
-              <strong>Date:</strong> ${new Date().toLocaleDateString('en-GB')}<br>
-              <strong>Status:</strong> PAID
+              <strong>Billed to:</strong><br>
+              ${sale.client?.name || 'N/A'}<br>
+              ${sale.client?.email || ''}
             </div>
-          </div>
-          <div>
-            <strong>Billed to:</strong><br>
-            ${sale.client?.name || 'N/A'}<br>
-            ${sale.client?.email || ''}
           </div>
           <table class="table">
             <thead>
@@ -215,8 +223,7 @@ const Sales = () => {
           </table>
           <div class="total">Total: $${invoiceAmount.toLocaleString()}</div>
           <div class="footer">
-            Thank you for your business!<br>
-            This is a computer-generated invoice.
+            Thank you for your business!
           </div>
         </body>
       </html>
