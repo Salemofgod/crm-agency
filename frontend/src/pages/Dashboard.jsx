@@ -29,7 +29,7 @@ const Dashboard = () => {
       setClients(saleStats.data.totalClients);
       setTasks(taskRes.data);
 
-      // Si c'est le DG, on cherche les projets à l'étape 5 pour qu'il les valide
+      // Si c'est le DG, on cherche les projets à l'étape 5
       if (isDg) {
         const toClose = salesRes.data.filter(s => s.current_step === 5);
         setPendingClosures(toClose);
@@ -46,13 +46,13 @@ const Dashboard = () => {
   const handleValidateClosure = async (saleId) => {
     try {
       await api.put('/sales/' + saleId, { current_step: 6 });
-      // On retire le projet de la liste locale après validation
+      // On retire le projet de la liste locale
       setPendingClosures(prev => prev.filter(s => s.id !== saleId));
-      // On rafraichit les stats pour voir le CA mis à jour (si le statut était Won)
+      // On rafraîchit les stats
       fetchData();
     } catch (err) {
       console.error(err);
-      alert('Erreur lors de la clôture du projet.');
+      alert('Error validating closure.');
     }
   };
 
@@ -99,13 +99,11 @@ const Dashboard = () => {
         </div>
       </div>
 
-      {/* ========================================================= */}
-      {/* NOUVEAU : PANNEAU DE VALIDATION POUR LE DG                */}
-      {/* ========================================================= */}
+      {/* PANNEAU DE VALIDATION POUR LE DG */}
       {isDg && pendingClosures.length > 0 && (
         <div style={{ background: '#3b2100', border: '0.5px solid #f59e0b', borderRadius: '12px', padding: '20px', marginBottom: '24px' }}>
           <h3 style={{ fontSize: '16px', fontWeight: '500', color: '#f59e0b', marginBottom: '16px' }}>
-            Projets en attente de validation (Cloture)
+            Pending Closure Validation
           </h3>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             {pendingClosures.map(sale => (
@@ -118,7 +116,7 @@ const Dashboard = () => {
                   onClick={() => handleValidateClosure(sale.id)}
                   style={{ padding: '8px 16px', background: '#f59e0b', color: '#fff', border: 'none', borderRadius: '6px', fontSize: '13px', fontWeight: '500', cursor: 'pointer' }}
                 >
-                  Valider la cloture
+                  Validate Closure
                 </button>
               </div>
             ))}
