@@ -10,8 +10,12 @@ const Sale = sequelize.define('Sale', {
   description: { type: DataTypes.TEXT },
   deal_date:   { type: DataTypes.DATEONLY },
   
-  // NOUVEAU CHAMP : L'étape du projet (1 à 6)
+  // L'étape du projet (1 à 6)
   current_step:{ type: DataTypes.INTEGER, defaultValue: 1 },
+
+  // NOUVEAU : Les champs pour l'acompte
+  deposit_amount: { type: DataTypes.DECIMAL(12, 2), defaultValue: 0 },
+  deposit_paid:   { type: DataTypes.BOOLEAN, defaultValue: false },
 
   created_by:  { type: DataTypes.INTEGER },
   owner_id:    { type: DataTypes.INTEGER },

@@ -52,7 +52,8 @@ const createSale = async (req, res) => {
   try {
     if (!canWrite(req)) return res.status(403).json({ message: 'You do not have permission to create sales.' });
     
-    const { title, client_id, amount, status, description, deal_date, current_step } = req.body;
+    // Ajout des champs deposit
+    const { title, client_id, amount, status, description, deal_date, current_step, deposit_amount, deposit_paid } = req.body;
     
     if (!title || !client_id)
       return res.status(400).json({ message: 'Title and client are required.' });
@@ -60,6 +61,8 @@ const createSale = async (req, res) => {
     const sale = await Sale.create({
       title, client_id, amount: amount || 0, status: status || 'pending', description, deal_date,
       current_step: current_step || 1,
+      deposit_amount: deposit_amount || 0,
+      deposit_paid: deposit_paid || false,
       owner_id:   req.user.id,
       created_by: req.user.id,
     });
@@ -74,10 +77,11 @@ const updateSale = async (req, res) => {
     const sale = await Sale.findByPk(req.params.id);
     if (!sale) return res.status(404).json({ message: 'Sale not found.' });
 
+    // Si c'est le DG, il ne peut modifier QUE l'étape du projet
     if (req.user.role === 'dg') {
       const { current_step } = req.body;
       if (current_step === undefined) {
-        return res.status(403).json({ message: 'Le DG ne peut modifier que l\'etape du projet.' });
+        return res.status(403).json({ message: "Le DG ne peut modifier que l'etape du projet." });
       }
       await sale.update({ current_step });
       return res.json(sale);
@@ -85,11 +89,18 @@ const updateSale = async (req, res) => {
 
     if (!canWrite(req)) return res.status(403).json({ message: 'You do not have permission to edit sales.' });
 
-    const { title, client_id, amount, status, description, deal_date, current_step } = req.body;
+    const { title, client_id, amount, status, description, deal_date, current_step, deposit_amount, deposit_paid } = req.body;
+
+    // Regle metier : Impossible de passer a 'won' si l'acompte n'est pas paye
+    if (status === 'won' && !deposit_paid && !sale.deposit_paid) {
+      return res.status(400).json({ message: "Un acompte doit etre paye avant de marquer la vente comme gagnee." });
+    }
     
     await sale.update({ 
       title, client_id, amount, status, description, deal_date,
-      current_step: current_step !== undefined ? current_step : sale.current_step
+      current_step: current_step !== undefined ? current_step : sale.current_step,
+      deposit_amount: deposit_amount !== undefined ? deposit_amount : sale.deposit_amount,
+      deposit_paid: deposit_paid !== undefined ? deposit_paid : sale.deposit_paid,
     });
     res.json(sale);
   } catch (error) {
