@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { themes } from '../theme';
 
-// Les 6 étapes du projet (libellés techniques + descriptions client-friendly)
+// Les 6 étapes du projet
 const PROJECT_STEPS = [
   { value: 1, short: 'Analysis',       label: '1 - Needs Analysis (IT)',        desc: 'Our team analyzes your needs and requirements.' },
   { value: 2, short: 'Strategy',       label: '2 - Market Study (Marketing)',   desc: 'We study your market and define the strategy.' },
@@ -21,15 +21,19 @@ const statusStyle = {
   in_progress: { bg: '#1e3a5f', color: '#60a5fa', label: 'IN PROGRESS' },
 };
 
-// Petit composant : barre de progression horizontale des 6 étapes
+// Barre de progression horizontale
 const ProgressBar = ({ currentStep, t }) => {
   const step = currentStep || 1;
+  const isFinished = step === 6; // NOUVEAU : Si c'est l'étape 6, le projet est fini
+
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: '4px', marginTop: '10px' }}>
       {PROJECT_STEPS.map((s) => {
-        const done    = s.value < step;
-        const active  = s.value === step;
-        const future  = s.value > step;
+        // NOUVEAU : Si le projet est fini (étape 6), toutes les barres sont vertes
+        const done = isFinished ? true : s.value < step;
+        const active = !isFinished && s.value === step;
+        const future = !isFinished && s.value > step;
+
         return (
           <div
             key={s.value}
@@ -49,17 +53,20 @@ const ProgressBar = ({ currentStep, t }) => {
   );
 };
 
-// Petit composant : timeline verticale des 6 étapes (pour le panneau de droite)
+// Timeline verticale des 6 étapes
 const StepTimeline = ({ currentStep, t }) => {
   const step = currentStep || 1;
+  const isFinished = step === 6; // NOUVEAU : Si c'est l'étape 6, le projet est fini
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
       {PROJECT_STEPS.map((s, i) => {
-        const done   = s.value < step;
-        const active = s.value === step;
+        // NOUVEAU : Si le projet est fini (étape 6), toutes les étapes sont validées
+        const done = isFinished ? true : s.value < step;
+        const active = !isFinished && s.value === step;
+
         return (
           <div key={s.value} style={{ display: 'flex', gap: '10px' }}>
-            {/* Colonne gauche : cercle + ligne */}
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '20px' }}>
               <div
                 style={{
@@ -81,12 +88,11 @@ const StepTimeline = ({ currentStep, t }) => {
                 }} />
               )}
             </div>
-            {/* Colonne droite : texte */}
             <div style={{ paddingBottom: i < PROJECT_STEPS.length - 1 ? '10px' : 0, flex: 1 }}>
               <div style={{
                 fontSize: '12px',
                 fontWeight: active ? '600' : '500',
-                color: active ? '#818cf8' : done ? t.textPrimary : t.textMuted,
+                color: done ? '#34d399' : active ? '#818cf8' : t.textMuted, // Texte en vert si c'est fini
               }}>
                 {s.label}
               </div>
@@ -165,6 +171,8 @@ const ClientPortal = () => {
               const step = sale.current_step || 1;
               const pct  = Math.round((step / 6) * 100);
               const currentStepObj = PROJECT_STEPS.find(s => s.value === step);
+              const isFinished = step === 6; // NOUVEAU
+
               return (
                 <div
                   key={sale.id}
@@ -189,11 +197,11 @@ const ClientPortal = () => {
                   <div style={{ fontSize: '12px', color: t.textMuted }}>Amount: ${parseFloat(sale.amount).toLocaleString()}</div>
                   <div style={{ fontSize: '12px', color: t.textMuted }}>Date: {sale.deal_date ? new Date(sale.deal_date).toLocaleDateString('en-GB') : '—'}</div>
 
-                  {/* === NOUVEAU : Barre de progression + étape actuelle === */}
                   <div style={{ marginTop: '12px', paddingTop: '10px', borderTop: '0.5px solid ' + t.border }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2px' }}>
-                      <span style={{ fontSize: '11px', fontWeight: '500', color: '#818cf8' }}>
-                        Step {step} of 6 — {currentStepObj?.short}
+                      {/* NOUVEAU : Affichage "Finished" si étape 6 */}
+                      <span style={{ fontSize: '11px', fontWeight: '500', color: isFinished ? '#34d399' : '#818cf8' }}>
+                        {isFinished ? 'Project Finished' : `Step ${step} of 6 — ${currentStepObj?.short}`}
                       </span>
                       <span style={{ fontSize: '10px', color: t.textMuted }}>{pct}% complete</span>
                     </div>
@@ -223,7 +231,7 @@ const ClientPortal = () => {
         </div>
       </div>
 
-      {/* Panneau de détails (Commentaires + Timeline des étapes) */}
+      {/* Panneau de détails */}
       {selectedSale && (
         <div style={{ width: '340px', flexShrink: 0, background: t.surface, border: '0.5px solid ' + t.border, borderRadius: '12px', padding: '20px', height: 'fit-content', position: 'sticky', top: '20px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '16px' }}>
@@ -242,7 +250,6 @@ const ClientPortal = () => {
             </div>
           </div>
 
-          {/* === NOUVEAU : Timeline des 6 étapes === */}
           <div style={{ borderTop: '0.5px solid ' + t.border, paddingTop: '16px', marginBottom: '16px' }}>
             <div style={{ fontSize: '11px', fontWeight: '500', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: '12px' }}>
               Project Progress ({Math.round(((selectedSale.current_step || 1) / 6) * 100)}%)
