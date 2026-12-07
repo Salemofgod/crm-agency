@@ -7,7 +7,6 @@ const getAllSales = async (req, res) => {
   try {
     const role = req.user.role;
 
-    // POUR LE CLIENT : On utilise une requête simple sans jointure complexe
     if (role === 'client') {
       const sales = await Sale.findAll({
         where: { client_id: req.user.client_id },
@@ -16,7 +15,6 @@ const getAllSales = async (req, res) => {
       return res.json(sales);
     }
 
-    // POUR LES AUTRES RÔLES
     const allSales = await Sale.findAll({
       include: [
         { model: Client, as: 'client',  attributes: ['id', 'name', 'company'], required: false },
@@ -73,9 +71,19 @@ const createSale = async (req, res) => {
 
 const updateSale = async (req, res) => {
   try {
-    if (!canWrite(req)) return res.status(403).json({ message: 'You do not have permission to edit sales.' });
     const sale = await Sale.findByPk(req.params.id);
     if (!sale) return res.status(404).json({ message: 'Sale not found.' });
+
+    if (req.user.role === 'dg') {
+      const { current_step } = req.body;
+      if (current_step === undefined) {
+        return res.status(403).json({ message: 'Le DG ne peut modifier que l\'etape du projet.' });
+      }
+      await sale.update({ current_step });
+      return res.json(sale);
+    }
+
+    if (!canWrite(req)) return res.status(403).json({ message: 'You do not have permission to edit sales.' });
 
     const { title, client_id, amount, status, description, deal_date, current_step } = req.body;
     

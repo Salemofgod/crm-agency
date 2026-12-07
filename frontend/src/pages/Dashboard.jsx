@@ -13,17 +13,27 @@ const Dashboard = () => {
   const [stats,   setStats]   = useState([]);
   const [clients, setClients] = useState(0);
   const [tasks,   setTasks]   = useState([]);
+  const [pendingClosures, setPendingClosures] = useState([]);
   const [loading, setLoading] = useState(true);
+
+  const isDg = user?.role === 'dg';
 
   const fetchData = async () => {
     try {
-      const [saleStats, taskRes] = await Promise.all([
+      const [saleStats, taskRes, salesRes] = await Promise.all([
         api.get('/sales/stats'),
         api.get('/tasks'),
+        api.get('/sales'), // Nécessaire pour trouver les projets à l'étape 5
       ]);
       setStats(saleStats.data.stats);
       setClients(saleStats.data.totalClients);
       setTasks(taskRes.data);
+
+      // Si c'est le DG, on cherche les projets à l'étape 5 pour qu'il les valide
+      if (isDg) {
+        const toClose = salesRes.data.filter(s => s.current_step === 5);
+        setPendingClosures(toClose);
+      }
     } catch (err) {
       console.error(err);
     } finally {
@@ -31,7 +41,20 @@ const Dashboard = () => {
     }
   };
 
-  useEffect(() => { fetchData(); }, []);
+  useEffect(() => { fetchData(); }, [isDg]);
+
+  const handleValidateClosure = async (saleId) => {
+    try {
+      await api.put('/sales/' + saleId, { current_step: 6 });
+      // On retire le projet de la liste locale après validation
+      setPendingClosures(prev => prev.filter(s => s.id !== saleId));
+      // On rafraichit les stats pour voir le CA mis à jour (si le statut était Won)
+      fetchData();
+    } catch (err) {
+      console.error(err);
+      alert('Erreur lors de la clôture du projet.');
+    }
+  };
 
   const toggleTask = async (task) => {
     const newStatus = task.status === 'done' ? 'todo' : 'done';
@@ -75,6 +98,33 @@ const Dashboard = () => {
           <p style={{ ...s.pageSub, color: t.textMuted }}>Welcome back, {user?.name}</p>
         </div>
       </div>
+
+      {/* ========================================================= */}
+      {/* NOUVEAU : PANNEAU DE VALIDATION POUR LE DG                */}
+      {/* ========================================================= */}
+      {isDg && pendingClosures.length > 0 && (
+        <div style={{ background: '#3b2100', border: '0.5px solid #f59e0b', borderRadius: '12px', padding: '20px', marginBottom: '24px' }}>
+          <h3 style={{ fontSize: '16px', fontWeight: '500', color: '#f59e0b', marginBottom: '16px' }}>
+            Projets en attente de validation (Cloture)
+          </h3>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            {pendingClosures.map(sale => (
+              <div key={sale.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: t.surface, padding: '16px', borderRadius: '8px' }}>
+                <div>
+                  <div style={{ fontSize: '14px', fontWeight: '500', color: t.textPrimary }}>{sale.title}</div>
+                  <div style={{ fontSize: '12px', color: t.textMuted }}>Client: {sale.client?.name || 'N/A'}</div>
+                </div>
+                <button 
+                  onClick={() => handleValidateClosure(sale.id)}
+                  style={{ padding: '8px 16px', background: '#f59e0b', color: '#fff', border: 'none', borderRadius: '6px', fontSize: '13px', fontWeight: '500', cursor: 'pointer' }}
+                >
+                  Valider la cloture
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div style={s.metrics}>
         {[
