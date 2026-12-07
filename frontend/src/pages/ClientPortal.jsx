@@ -4,7 +4,6 @@ import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { themes } from '../theme';
 
-// Les 6 étapes du projet
 const PROJECT_STEPS = [
   { value: 1, short: 'Analysis',       label: '1 - Needs Analysis (IT)',        desc: 'Our team analyzes your needs and requirements.' },
   { value: 2, short: 'Strategy',       label: '2 - Market Study (Marketing)',   desc: 'We study your market and define the strategy.' },
@@ -14,22 +13,14 @@ const PROJECT_STEPS = [
   { value: 6, short: 'Closure',        label: '6 - Closure (DG)',               desc: 'The project is reviewed and officially closed by the DG.' },
 ];
 
-const statusStyle = {
-  won:         { bg: '#064e3b', color: '#34d399', label: 'WON' },
-  lost:        { bg: '#3b0f0f', color: '#f87171', label: 'LOST' },
-  pending:     { bg: '#3b2100', color: '#f59e0b', label: 'PENDING' },
-  in_progress: { bg: '#1e3a5f', color: '#60a5fa', label: 'IN PROGRESS' },
-};
-
-// Barre de progression horizontale
+// Petite barre de progression horizontale
 const ProgressBar = ({ currentStep, t }) => {
   const step = currentStep || 1;
-  const isFinished = step === 6; // NOUVEAU : Si c'est l'étape 6, le projet est fini
+  const isFinished = step === 6;
 
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: '4px', marginTop: '10px' }}>
       {PROJECT_STEPS.map((s) => {
-        // NOUVEAU : Si le projet est fini (étape 6), toutes les barres sont vertes
         const done = isFinished ? true : s.value < step;
         const active = !isFinished && s.value === step;
         const future = !isFinished && s.value > step;
@@ -56,12 +47,11 @@ const ProgressBar = ({ currentStep, t }) => {
 // Timeline verticale des 6 étapes
 const StepTimeline = ({ currentStep, t }) => {
   const step = currentStep || 1;
-  const isFinished = step === 6; // NOUVEAU : Si c'est l'étape 6, le projet est fini
+  const isFinished = step === 6;
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
       {PROJECT_STEPS.map((s, i) => {
-        // NOUVEAU : Si le projet est fini (étape 6), toutes les étapes sont validées
         const done = isFinished ? true : s.value < step;
         const active = !isFinished && s.value === step;
 
@@ -92,7 +82,7 @@ const StepTimeline = ({ currentStep, t }) => {
               <div style={{
                 fontSize: '12px',
                 fontWeight: active ? '600' : '500',
-                color: done ? '#34d399' : active ? '#818cf8' : t.textMuted, // Texte en vert si c'est fini
+                color: done ? '#34d399' : active ? '#818cf8' : t.textMuted,
               }}>
                 {s.label}
               </div>
@@ -159,19 +149,23 @@ const ClientPortal = () => {
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
-
-          {/* Section : Mes Projets (Deals) */}
+          {/* Mes Projets (Deals) */}
           <div style={{ background: t.surface, border: '0.5px solid ' + t.border, borderRadius: '12px', padding: '20px' }}>
             <h3 style={{ fontSize: '16px', fontWeight: '500', color: t.textPrimary, marginBottom: '16px' }}>My Projects</h3>
 
             {sales.length === 0 && <p style={{ fontSize: '13px', color: t.textMuted }}>No active projects yet.</p>}
 
             {sales.map(sale => {
-              const st = statusStyle[sale.status] || statusStyle.pending;
+              // NOUVELLE LOGIQUE : On cache le statut commercial et on affiche l'état d'avancement
               const step = sale.current_step || 1;
-              const pct  = Math.round((step / 6) * 100);
+              const isFinished = step === 6;
+
+              const clientBadge = isFinished
+                ? { bg: '#064e3b', color: '#34d399', label: 'COMPLETED' }
+                : { bg: '#1e3a5f', color: '#60a5fa', label: 'IN PROGRESS' };
+
+              const pct = Math.round((step / 6) * 100);
               const currentStepObj = PROJECT_STEPS.find(s => s.value === step);
-              const isFinished = step === 6; // NOUVEAU
 
               return (
                 <div
@@ -189,8 +183,8 @@ const ClientPortal = () => {
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
                     <span style={{ fontSize: '14px', fontWeight: '500', color: t.textPrimary }}>{sale.title}</span>
-                    <span style={{ fontSize: '11px', padding: '2px 8px', borderRadius: '20px', fontWeight: '500', background: st.bg, color: st.color }}>
-                      {st.label}
+                    <span style={{ fontSize: '11px', padding: '2px 8px', borderRadius: '20px', fontWeight: '500', background: clientBadge.bg, color: clientBadge.color }}>
+                      {clientBadge.label}
                     </span>
                   </div>
 
@@ -199,7 +193,6 @@ const ClientPortal = () => {
 
                   <div style={{ marginTop: '12px', paddingTop: '10px', borderTop: '0.5px solid ' + t.border }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2px' }}>
-                      {/* NOUVEAU : Affichage "Finished" si étape 6 */}
                       <span style={{ fontSize: '11px', fontWeight: '500', color: isFinished ? '#34d399' : '#818cf8' }}>
                         {isFinished ? 'Project Finished' : `Step ${step} of 6 — ${currentStepObj?.short}`}
                       </span>
@@ -212,7 +205,7 @@ const ClientPortal = () => {
             })}
           </div>
 
-          {/* Section : Mes Tâches (Read-only) */}
+          {/* Latest Updates (Tasks) */}
           <div style={{ background: t.surface, border: '0.5px solid ' + t.border, borderRadius: '12px', padding: '20px' }}>
             <h3 style={{ fontSize: '16px', fontWeight: '500', color: t.textPrimary, marginBottom: '16px' }}>Latest Updates</h3>
 
@@ -227,7 +220,6 @@ const ClientPortal = () => {
               </div>
             ))}
           </div>
-
         </div>
       </div>
 
@@ -240,10 +232,6 @@ const ClientPortal = () => {
           </div>
 
           <div style={{ marginBottom: '16px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-              <span style={{ fontSize: '12px', color: t.textMuted }}>Status</span>
-              <span style={{ fontSize: '12px', fontWeight: '500', color: t.textPrimary, textTransform: 'uppercase' }}>{selectedSale.status.replace('_', ' ')}</span>
-            </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
               <span style={{ fontSize: '12px', color: t.textMuted }}>Amount</span>
               <span style={{ fontSize: '12px', fontWeight: '500', color: '#34d399' }}>${parseFloat(selectedSale.amount).toLocaleString()}</span>
