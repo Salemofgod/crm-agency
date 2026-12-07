@@ -5,17 +5,19 @@ import { useTheme } from '../context/ThemeContext';
 import { themes } from '../theme';
 
 const columns = [
-  { key:'pending',     label:'Pending',     color:'#f59e0b' },
-  { key:'in_progress', label:'In Progress', color:'#60a5fa' },
-  { key:'won',         label:'Won',         color:'#34d399' },
-  { key:'lost',        label:'Lost',        color:'#f87171' },
+  { key:'pending',         label:'Pending',         color:'#f59e0b' },
+  { key:'in_progress',     label:'In Progress',     color:'#60a5fa' },
+  { key:'contract_signed', label:'Contract Signed', color:'#c084fc' },
+  { key:'won',             label:'Won',             color:'#34d399' },
+  { key:'lost',            label:'Lost',            color:'#f87171' },
 ];
 
 const statusStyle = {
-  won:         { bg:'#064e3b', color:'#34d399' },
-  lost:        { bg:'#3b0f0f', color:'#f87171' },
-  pending:     { bg:'#3b2100', color:'#f59e0b' },
-  in_progress: { bg:'#1e3a5f', color:'#60a5fa' },
+  won:             { bg:'#064e3b', color:'#34d399' },
+  lost:            { bg:'#3b0f0f', color:'#f87171' },
+  pending:         { bg:'#3b2100', color:'#f59e0b' },
+  in_progress:     { bg:'#1e3a5f', color:'#60a5fa' },
+  contract_signed: { bg:'#3b0764', color:'#c084fc' },
 };
 
 const PROJECT_STEPS = [
@@ -82,7 +84,6 @@ const Sales = () => {
 
   const handleAmountChange = (e) => {
     const newAmount = e.target.value;
-    // Calcul automatique de 30% pour le depot
     const calculatedDeposit = newAmount ? (parseFloat(newAmount) * 0.30).toFixed(2) : 0;
     setForm({ ...form, amount: newAmount, deposit_amount: calculatedDeposit });
   };
@@ -99,9 +100,12 @@ const Sales = () => {
   const moveDeal = async (sale, newStatus) => {
     if (isViewer || isDg) return;
     
-    // Regle metier : Impossible de passer a Won sans acompte paye
-    if (newStatus === 'won' && !sale.deposit_paid) {
-      alert("You must record the deposit payment before marking this deal as 'Won'.");
+    if (newStatus === 'contract_signed' && !sale.deposit_paid) {
+      alert("You must record the deposit payment before signing the contract.");
+      return;
+    }
+    if (newStatus === 'won' && sale.status !== 'contract_signed') {
+      alert("The contract must be signed before marking this deal as 'Won'.");
       return;
     }
 
@@ -111,6 +115,45 @@ const Sales = () => {
     } catch (err) { 
       alert(err.response?.data?.message || 'Error.'); 
     }
+  };
+
+  const handleGenerateContract = (sale) => {
+    const contractWindow = window.open('', '_blank');
+    contractWindow.document.write(`
+      <html>
+        <head>
+          <title>Service Contract - ${sale.title}</title>
+          <style>
+            body { font-family: sans-serif; padding: 40px; line-height: 1.6; }
+            h1 { text-align: center; }
+            .header { display: flex; justify-content: space-between; margin-bottom: 40px; }
+            .section { margin-bottom: 20px; }
+            .footer { margin-top: 60px; display: flex; justify-content: space-between; }
+          </style>
+        </head>
+        <body>
+          <h1>SERVICE CONTRACT</h1>
+          <div class="header">
+            <div><strong>Agency:</strong> CrmAgency</div>
+            <div><strong>Date:</strong> ${new Date().toLocaleDateString('en-GB')}</div>
+          </div>
+          <div class="section">
+            <strong>Client:</strong> ${sale.client?.name || 'N/A'}<br>
+            <strong>Project:</strong> ${sale.title}<br>
+            <strong>Total Amount:</strong> $${parseFloat(sale.amount).toLocaleString()}<br>
+            <strong>Deposit (30%):</strong> $${parseFloat(sale.deposit_amount).toLocaleString()} (Non-refundable)
+          </div>
+          <div class="section">
+            <p>Both parties agree to the terms and conditions of this service contract. The deposit is non-refundable and confirms the start of the project.</p>
+          </div>
+          <div class="footer">
+            <div>Signature (Agency): _________________</div>
+            <div>Signature (Client): _________________</div>
+          </div>
+        </body>
+      </html>
+    `);
+    contractWindow.document.close();
   };
 
   const handleDelete = async (id) => {
@@ -129,7 +172,7 @@ const Sales = () => {
   };
 
   const exportCSV = () => {
-    const headers = ['Title','Client','Amount','Status','Date', 'Deposit Amount (30%)', 'Deposit Paid'];
+    const headers = ['Title','Client','Amount','Status','Date', 'Deposit Amount', 'Deposit Paid'];
     const rows = sales.map(s => {
       const dateFormatted = s.deal_date
         ? new Date(s.deal_date).toLocaleDateString('en-GB').split('/').join('-')
@@ -298,52 +341,49 @@ const Sales = () => {
           </div>
         )}
 
-        <div style={{ display:'grid', gridTemplateColumns:'repeat(4,1fr)', gap:'12px' }}>
+        <div style={{ display:'grid', gridTemplateColumns:'repeat(5,1fr)', gap:'10px' }}>
           {columns.map(col => {
             const colDeals = filteredSales.filter(d => d.status === col.key);
             const colTotal = colDeals.reduce((sum,d) => sum+parseFloat(d.amount||0), 0);
             return (
-              <div key={col.key} style={{ background: t.surface, border:'0.5px solid '+t.border, borderRadius:'10px', padding:'14px', minHeight:'300px' }}>
+              <div key={col.key} style={{ background: t.surface, border:'0.5px solid '+t.border, borderRadius:'10px', padding:'12px', minHeight:'300px' }}>
                 <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'4px' }}>
                   <div style={{ display:'flex', alignItems:'center', gap:'6px' }}>
                     <div style={{ width:'8px', height:'8px', borderRadius:'50%', background: col.color }} />
-                    <span style={{ fontSize:'12px', fontWeight:'500', color: t.textPrimary }}>{col.label}</span>
+                    <span style={{ fontSize:'11px', fontWeight:'500', color: t.textPrimary }}>{col.label}</span>
                   </div>
-                  <span style={{ fontSize:'11px', color: t.textMuted, background: t.bg, borderRadius:'20px', padding:'1px 7px' }}>{colDeals.length}</span>
+                  <span style={{ fontSize:'10px', color: t.textMuted, background: t.bg, borderRadius:'20px', padding:'1px 6px' }}>{colDeals.length}</span>
                 </div>
-                <div style={{ fontSize:'11px', color: t.textMuted, marginBottom:'12px' }}>${colTotal.toLocaleString()}</div>
+                <div style={{ fontSize:'10px', color: t.textMuted, marginBottom:'12px' }}>${colTotal.toLocaleString()}</div>
 
                 {colDeals.map(deal => (
-                  <div key={deal.id} onClick={() => openDeal(deal)} style={{ background: t.bg, border:'0.5px solid '+t.border, borderLeft:'3px solid '+col.color, borderRadius:'8px', padding:'12px', marginBottom:'8px', cursor:'pointer' }}>
-                    <div style={{ fontSize:'13px', fontWeight:'500', color: t.textPrimary, marginBottom:'4px' }}>{deal.title}</div>
-                    <div style={{ fontSize:'12px', color:'#6366f1', marginBottom:'8px' }}>{deal.client?.name}</div>
+                  <div key={deal.id} onClick={() => openDeal(deal)} style={{ background: t.bg, border:'0.5px solid '+t.border, borderLeft:'3px solid '+col.color, borderRadius:'8px', padding:'10px', marginBottom:'8px', cursor:'pointer' }}>
+                    <div style={{ fontSize:'12px', fontWeight:'500', color: t.textPrimary, marginBottom:'4px' }}>{deal.title}</div>
+                    <div style={{ fontSize:'11px', color:'#6366f1', marginBottom:'6px' }}>{deal.client?.name}</div>
                     
-                    <div style={{ fontSize:'11px', color: deal.deposit_paid ? '#34d399' : '#f59e0b', marginBottom:'8px', fontWeight:'500' }}>
+                    <div style={{ fontSize:'10px', color: deal.deposit_paid ? '#34d399' : '#f59e0b', marginBottom:'6px', fontWeight:'500' }}>
                       {deal.deposit_paid ? 'Deposit paid' : 'Deposit pending'}
                     </div>
 
                     <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center' }}>
-                      <span style={{ fontSize:'13px', fontWeight:'500', color: t.textPrimary }}>${parseFloat(deal.amount).toLocaleString()}</span>
-                      {deal.deal_date && <span style={{ fontSize:'10px', color: t.textMuted }}>{new Date(deal.deal_date).toLocaleDateString('en-GB')}</span>}
+                      <span style={{ fontSize:'12px', fontWeight:'500', color: t.textPrimary }}>${parseFloat(deal.amount).toLocaleString()}</span>
+                      {deal.deal_date && <span style={{ fontSize:'9px', color: t.textMuted }}>{new Date(deal.deal_date).toLocaleDateString('en-GB')}</span>}
                     </div>
-                    {deal.description && (
-                      <div style={{ fontSize:'11px', color: t.textMuted, marginTop:'6px', lineHeight:'1.4' }}>
-                        {deal.description.slice(0,60)}{deal.description.length>60?'...':''}
-                      </div>
-                    )}
+                    
                     {!isViewer && !isDg && (
-                      <div style={{ display:'flex', gap:'6px', marginTop:'10px', flexWrap:'wrap' }}>
-                        {col.key !== 'pending'     && <button onClick={e=>{e.stopPropagation();moveDeal(deal,'pending');}}     style={{ padding:'3px 8px', background:'transparent', border:'0.5px solid '+t.border, borderRadius:'4px', fontSize:'10px', color: t.textMuted, cursor:'pointer' }}>Pending</button>}
-                        {col.key !== 'in_progress' && <button onClick={e=>{e.stopPropagation();moveDeal(deal,'in_progress');}} style={{ padding:'3px 8px', background:'transparent', border:'0.5px solid #60a5fa', borderRadius:'4px', fontSize:'10px', color:'#60a5fa', cursor:'pointer' }}>Active</button>}
-                        {col.key !== 'won'         && <button onClick={e=>{e.stopPropagation();moveDeal(deal,'won');}}         style={{ padding:'3px 8px', background:'transparent', border:'0.5px solid #34d399', borderRadius:'4px', fontSize:'10px', color:'#34d399', cursor:'pointer' }}>Won</button>}
-                        {col.key !== 'lost'        && <button onClick={e=>{e.stopPropagation();moveDeal(deal,'lost');}}        style={{ padding:'3px 8px', background:'transparent', border:'0.5px solid #f87171', borderRadius:'4px', fontSize:'10px', color:'#f87171', cursor:'pointer' }}>Lost</button>}
+                      <div style={{ display:'flex', gap:'4px', marginTop:'8px', flexWrap:'wrap' }}>
+                        {col.key !== 'pending'     && <button onClick={e=>{e.stopPropagation();moveDeal(deal,'pending');}}     style={{ padding:'2px 6px', background:'transparent', border:'0.5px solid '+t.border, borderRadius:'4px', fontSize:'9px', color: t.textMuted, cursor:'pointer' }}>Pend</button>}
+                        {col.key !== 'in_progress' && <button onClick={e=>{e.stopPropagation();moveDeal(deal,'in_progress');}} style={{ padding:'2px 6px', background:'transparent', border:'0.5px solid #60a5fa', borderRadius:'4px', fontSize:'9px', color:'#60a5fa', cursor:'pointer' }}>Active</button>}
+                        {col.key !== 'contract_signed' && <button onClick={e=>{e.stopPropagation();moveDeal(deal,'contract_signed');}} style={{ padding:'2px 6px', background:'transparent', border:'0.5px solid #c084fc', borderRadius:'4px', fontSize:'9px', color:'#c084fc', cursor:'pointer' }}>Sign</button>}
+                        {col.key !== 'won'         && <button onClick={e=>{e.stopPropagation();moveDeal(deal,'won');}}         style={{ padding:'2px 6px', background:'transparent', border:'0.5px solid #34d399', borderRadius:'4px', fontSize:'9px', color:'#34d399', cursor:'pointer' }}>Won</button>}
+                        {col.key !== 'lost'        && <button onClick={e=>{e.stopPropagation();moveDeal(deal,'lost');}}        style={{ padding:'2px 6px', background:'transparent', border:'0.5px solid #f87171', borderRadius:'4px', fontSize:'9px', color:'#f87171', cursor:'pointer' }}>Lost</button>}
                       </div>
                     )}
                   </div>
                 ))}
 
                 {colDeals.length === 0 && (
-                  <div style={{ textAlign:'center', padding:'20px', fontSize:'12px', color: t.textMuted, border:'0.5px dashed '+t.border, borderRadius:'8px' }}>Empty</div>
+                  <div style={{ textAlign:'center', padding:'20px', fontSize:'11px', color: t.textMuted, border:'0.5px dashed '+t.border, borderRadius:'8px' }}>Empty</div>
                 )}
               </div>
             );
@@ -395,6 +435,12 @@ const Sales = () => {
               <div style={{ fontSize:'12px', color: t.textSecond, lineHeight:'1.5', padding:'8px', background: t.bg, borderRadius:'6px' }}>{selected.description}</div>
             )}
           </div>
+
+          {selected.status === 'contract_signed' && (
+            <button onClick={() => handleGenerateContract(selected)} style={{ width:'100%', padding:'10px', background:'#c084fc', color:'#fff', border:'none', borderRadius:'8px', fontSize:'13px', fontWeight:'500', cursor:'pointer', marginBottom:'16px' }}>
+              Generate Contract (PDF)
+            </button>
+          )}
 
           {!isViewer && !isDg && (
             <div style={{ display:'flex', gap:'8px', marginBottom:'16px' }}>
