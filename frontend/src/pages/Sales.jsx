@@ -18,7 +18,6 @@ const statusStyle = {
   in_progress: { bg:'#1e3a5f', color:'#60a5fa' },
 };
 
-// Les étapes du projet
 const PROJECT_STEPS = [
   { value: 1, label: '1 - Needs Analysis (IT)' },
   { value: 2, label: '2 - Market Study (Marketing)' },
@@ -47,9 +46,9 @@ const Sales = () => {
   const [newComment,   setNewComment]   = useState('');
   const [filterPeriod, setFilterPeriod] = useState('all');
   
-  // Ajout de current_step dans le formulaire initial
   const [form, setForm] = useState({ 
-    title:'', client_id:'', amount:'', status:'pending', description:'', deal_date:'', current_step: 1 
+    title:'', client_id:'', amount:'', status:'pending', description:'', deal_date:'', current_step: 1,
+    deposit_amount: 0, deposit_paid: false
   });
 
   const fetchAll = async () => {
@@ -76,9 +75,16 @@ const Sales = () => {
   const openDeal = (sale) => { setSelected(sale); fetchComments(sale.id); };
 
   const resetForm = () => {
-    setForm({ title:'', client_id:'', amount:'', status:'pending', description:'', deal_date:'', current_step: 1 });
+    setForm({ title:'', client_id:'', amount:'', status:'pending', description:'', deal_date:'', current_step: 1, deposit_amount: 0, deposit_paid: false });
     setEditId(null);
     setShowForm(false);
+  };
+
+  const handleAmountChange = (e) => {
+    const newAmount = e.target.value;
+    // Calcul automatique de 30% pour le depot
+    const calculatedDeposit = newAmount ? (parseFloat(newAmount) * 0.30).toFixed(2) : 0;
+    setForm({ ...form, amount: newAmount, deposit_amount: calculatedDeposit });
   };
 
   const handleSubmit = async (e) => {
@@ -92,10 +98,19 @@ const Sales = () => {
 
   const moveDeal = async (sale, newStatus) => {
     if (isViewer || isDg) return;
+    
+    // Regle metier : Impossible de passer a Won sans acompte paye
+    if (newStatus === 'won' && !sale.deposit_paid) {
+      alert("You must record the deposit payment before marking this deal as 'Won'.");
+      return;
+    }
+
     try {
       await api.put('/sales/' + sale.id, { ...sale, client_id: sale.client_id, status: newStatus });
       fetchAll();
-    } catch (err) { console.error(err); }
+    } catch (err) { 
+      alert(err.response?.data?.message || 'Error.'); 
+    }
   };
 
   const handleDelete = async (id) => {
@@ -114,7 +129,7 @@ const Sales = () => {
   };
 
   const exportCSV = () => {
-    const headers = ['Title','Client','Amount','Status','Date'];
+    const headers = ['Title','Client','Amount','Status','Date', 'Deposit Amount (30%)', 'Deposit Paid'];
     const rows = sales.map(s => {
       const dateFormatted = s.deal_date
         ? new Date(s.deal_date).toLocaleDateString('en-GB').split('/').join('-')
@@ -125,6 +140,8 @@ const Sales = () => {
         s.amount,
         s.status,
         dateFormatted,
+        s.deposit_amount || 0,
+        s.deposit_paid ? 'Yes' : 'No'
       ];
     });
     const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\r\n');
@@ -234,30 +251,46 @@ const Sales = () => {
                   {clients.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}
                 </select>
               </div>
+              
               <div style={{ display:'flex', flexDirection:'column', gap:'6px' }}>
-                <label style={{ fontSize:'11px', color: t.textMuted, textTransform:'uppercase', letterSpacing:'.05em' }}>Amount ($)</label>
-                <input value={form.amount} onChange={e=>setForm({...form,amount:e.target.value})} style={{ padding:'9px 12px', background: t.inputBg, border:'0.5px solid '+t.border, borderRadius:'8px', fontSize:'13px', color: t.textPrimary, outline:'none' }} type="number" placeholder="5000" />
+                <label style={{ fontSize:'11px', color: t.textMuted, textTransform:'uppercase', letterSpacing:'.05em' }}>Total Amount ($)</label>
+                <input value={form.amount} onChange={handleAmountChange} style={{ padding:'9px 12px', background: t.inputBg, border:'0.5px solid '+t.border, borderRadius:'8px', fontSize:'13px', color: t.textPrimary, outline:'none' }} type="number" placeholder="5000" />
               </div>
+
+              <div style={{ display:'flex', flexDirection:'column', gap:'6px' }}>
+                <label style={{ fontSize:'11px', color: t.textMuted, textTransform:'uppercase', letterSpacing:'.05em' }}>Deposit Amount (30% - Non-refundable)</label>
+                <input value={form.deposit_amount} readOnly style={{ padding:'9px 12px', background: t.bg, border:'0.5px solid '+t.border, borderRadius:'8px', fontSize:'13px', color: '#34d399', outline:'none', cursor:'not-allowed', fontWeight:'500' }} type="number" />
+              </div>
+
+              <div style={{ display:'flex', alignItems:'center', gap:'8px', marginTop:'24px' }}>
+                <input type="checkbox" checked={form.deposit_paid} onChange={e=>setForm({...form,deposit_paid:e.target.checked})} id="deposit_paid" style={{ width:'16px', height:'16px', cursor:'pointer' }} />
+                <label htmlFor="deposit_paid" style={{ fontSize:'13px', color: t.textPrimary, cursor:'pointer' }}>Deposit has been paid</label>
+              </div>
+              
               <div style={{ display:'flex', flexDirection:'column', gap:'6px' }}>
                 <label style={{ fontSize:'11px', color: t.textMuted, textTransform:'uppercase', letterSpacing:'.05em' }}>Status</label>
                 <select value={form.status} onChange={e=>setForm({...form,status:e.target.value})} style={{ padding:'9px 12px', background: t.inputBg, border:'0.5px solid '+t.border, borderRadius:'8px', fontSize:'13px', color: t.textPrimary, outline:'none' }}>
                   {columns.map(c=><option key={c.key} value={c.key}>{c.label}</option>)}
                 </select>
               </div>
+
               <div style={{ display:'flex', flexDirection:'column', gap:'6px' }}>
                 <label style={{ fontSize:'11px', color: t.textMuted, textTransform:'uppercase', letterSpacing:'.05em' }}>Project Step</label>
                 <select value={form.current_step} onChange={e=>setForm({...form,current_step: parseInt(e.target.value)})} style={{ padding:'9px 12px', background: t.inputBg, border:'0.5px solid '+t.border, borderRadius:'8px', fontSize:'13px', color: t.textPrimary, outline:'none' }}>
                   {PROJECT_STEPS.map(step => <option key={step.value} value={step.value}>{step.label}</option>)}
                 </select>
               </div>
+
               <div style={{ display:'flex', flexDirection:'column', gap:'6px' }}>
                 <label style={{ fontSize:'11px', color: t.textMuted, textTransform:'uppercase', letterSpacing:'.05em' }}>Date</label>
                 <input value={form.deal_date} onChange={e=>setForm({...form,deal_date:e.target.value})} style={{ padding:'9px 12px', background: t.inputBg, border:'0.5px solid '+t.border, borderRadius:'8px', fontSize:'13px', color: t.textPrimary, outline:'none' }} type="date" />
               </div>
+
               <div style={{ display:'flex', flexDirection:'column', gap:'6px', gridColumn:'1 / -1' }}>
                 <label style={{ fontSize:'11px', color: t.textMuted, textTransform:'uppercase', letterSpacing:'.05em' }}>Description</label>
                 <input value={form.description} onChange={e=>setForm({...form,description:e.target.value})} style={{ padding:'9px 12px', background: t.inputBg, border:'0.5px solid '+t.border, borderRadius:'8px', fontSize:'13px', color: t.textPrimary, outline:'none' }} placeholder="Brief description..." />
               </div>
+
               <div style={{ gridColumn:'1 / -1' }}>
                 <button type="submit" style={{ padding:'9px 18px', background:'#6366f1', color:'#fff', border:'none', borderRadius:'8px', fontSize:'13px', fontWeight:'500', cursor:'pointer' }}>Save deal</button>
               </div>
@@ -284,6 +317,11 @@ const Sales = () => {
                   <div key={deal.id} onClick={() => openDeal(deal)} style={{ background: t.bg, border:'0.5px solid '+t.border, borderLeft:'3px solid '+col.color, borderRadius:'8px', padding:'12px', marginBottom:'8px', cursor:'pointer' }}>
                     <div style={{ fontSize:'13px', fontWeight:'500', color: t.textPrimary, marginBottom:'4px' }}>{deal.title}</div>
                     <div style={{ fontSize:'12px', color:'#6366f1', marginBottom:'8px' }}>{deal.client?.name}</div>
+                    
+                    <div style={{ fontSize:'11px', color: deal.deposit_paid ? '#34d399' : '#f59e0b', marginBottom:'8px', fontWeight:'500' }}>
+                      {deal.deposit_paid ? 'Deposit paid' : 'Deposit pending'}
+                    </div>
+
                     <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center' }}>
                       <span style={{ fontSize:'13px', fontWeight:'500', color: t.textPrimary }}>${parseFloat(deal.amount).toLocaleString()}</span>
                       {deal.deal_date && <span style={{ fontSize:'10px', color: t.textMuted }}>{new Date(deal.deal_date).toLocaleDateString('en-GB')}</span>}
@@ -314,7 +352,7 @@ const Sales = () => {
       </div>
 
       {selected && (
-        <div style={{ width:'300px', flexShrink:0, background: t.surface, border:'0.5px solid '+t.border, borderRadius:'12px', padding:'20px', height:'fit-content', position:'sticky', top:'20px' }}>
+        <div style={{ width:'320px', flexShrink:0, background: t.surface, border:'0.5px solid '+t.border, borderRadius:'12px', padding:'20px', height:'fit-content', position:'sticky', top:'20px' }}>
           <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom:'16px' }}>
             <h3 style={{ fontSize:'14px', fontWeight:'500', color: t.textPrimary, flex:1, marginRight:'10px' }}>{selected.title}</h3>
             <button onClick={() => setSelected(null)} style={{ background:'none', border:'none', fontSize:'18px', color: t.textMuted, cursor:'pointer', lineHeight:1 }}>×</button>
@@ -324,6 +362,7 @@ const Sales = () => {
             {[
               { label:'Client',  value: selected.client?.name },
               { label:'Amount',  value: '$' + parseFloat(selected.amount).toLocaleString(), color:'#34d399' },
+              { label:'Deposit (30%)', value: selected.deposit_paid ? 'Paid ($'+parseFloat(selected.deposit_amount).toLocaleString()+')' : 'Pending ($'+parseFloat(selected.deposit_amount).toLocaleString()+')', color: selected.deposit_paid ? '#34d399' : '#f59e0b' },
               { label:'Date',    value: selected.deal_date ? new Date(selected.deal_date).toLocaleDateString('en-GB') : '—' },
             ].map((row,i) => (
               <div key={i} style={{ display:'flex', justifyContent:'space-between', alignItems:'center', paddingBottom:'8px', borderBottom:'0.5px solid '+t.border }}>
@@ -336,7 +375,6 @@ const Sales = () => {
               <span style={{ ...statusStyle[selected.status], fontSize:'11px', padding:'3px 10px', borderRadius:'20px', fontWeight:'500', textTransform:'capitalize' }}>{selected.status.replace('_',' ')}</span>
             </div>
 
-            {/* AJOUT DU MENU DÉROULANT POUR L'ÉTAPE DU PROJET */}
             <div style={{ display:'flex', flexDirection:'column', gap:'6px', paddingTop:'8px' }}>
               <span style={{ fontSize:'12px', color: t.textMuted }}>Project Step</span>
               <select 
@@ -360,7 +398,7 @@ const Sales = () => {
 
           {!isViewer && !isDg && (
             <div style={{ display:'flex', gap:'8px', marginBottom:'16px' }}>
-              <button onClick={() => { setForm({ title:selected.title, client_id:selected.client_id, amount:selected.amount, status:selected.status, description:selected.description||'', deal_date:selected.deal_date||'', current_step: selected.current_step||1 }); setEditId(selected.id); setShowForm(true); setSelected(null); }} style={{ flex:1, padding:'8px', background: t.bg, border:'0.5px solid '+t.border, borderRadius:'8px', fontSize:'12px', color: t.textSecond, cursor:'pointer' }}>Edit</button>
+              <button onClick={() => { setForm({ title:selected.title, client_id:selected.client_id, amount:selected.amount, status:selected.status, description:selected.description||'', deal_date:selected.deal_date||'', current_step: selected.current_step||1, deposit_amount: selected.deposit_amount||0, deposit_paid: selected.deposit_paid||false }); setEditId(selected.id); setShowForm(true); setSelected(null); }} style={{ flex:1, padding:'8px', background: t.bg, border:'0.5px solid '+t.border, borderRadius:'8px', fontSize:'12px', color: t.textSecond, cursor:'pointer' }}>Edit</button>
               {isAdmin && (
                 <button onClick={() => handleDelete(selected.id)} style={{ flex:1, padding:'8px', background:'#3b0f0f', border:'none', borderRadius:'8px', fontSize:'12px', color:'#f87171', cursor:'pointer' }}>Delete</button>
               )}
