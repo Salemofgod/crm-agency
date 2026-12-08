@@ -38,10 +38,6 @@ const Sales = () => {
   const isAdmin  = user?.role === 'admin';
   const isDg     = user?.role === 'dg';
   const isCommercial = user?.role === 'commercial';
-  const isManager    = user?.role === 'manager';
-
-  // NOUVEAU : Un utilisateur peut-il modifier l'étape ?
-  const canEditStep = isAdmin || isManager; // Admin et Manager peuvent modifier les étapes 1-5
 
   const [sales,        setSales]        = useState([]);
   const [clients,      setClients]      = useState([]);
@@ -122,118 +118,110 @@ const Sales = () => {
     }
   };
 
-  // GENERATION DU CONTRAT
-  const handleGenerateContract = (sale) => {
-    const contractWindow = window.open('', '_blank');
-    contractWindow.document.write(`
-      <html>
-        <head>
-          <title>Service Contract - ${sale.title}</title>
-          <style>
-            body { font-family: sans-serif; padding: 40px; line-height: 1.6; }
-            .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px solid #f3f4f6; padding-bottom: 20px; }
-            .logo { width: 80px; height: 80px; border-radius: 12px; object-fit: cover; }
-            h1 { text-align: center; margin-top: 20px; }
-            .section { margin-bottom: 20px; }
-            .footer { margin-top: 60px; display: flex; justify-content: space-between; }
-          </style>
-        </head>
-        <body>
-          <div class="header-top">
-            <img src="/logo.png" class="logo" alt="CrmAgency" />
-            <div>
-              <strong>Date:</strong> ${new Date().toLocaleDateString('en-GB')}
-            </div>
-          </div>
-          <h1>SERVICE CONTRACT</h1>
-          <div class="section">
-            <strong>Client:</strong> ${sale.client?.name || 'N/A'}<br>
-            <strong>Project:</strong> ${sale.title}<br>
-            <strong>Total Amount:</strong> $${parseFloat(sale.amount).toLocaleString()}<br>
-            <strong>Deposit (30%):</strong> $${parseFloat(sale.deposit_amount).toLocaleString()} (Non-refundable)
-          </div>
-          <div class="section">
-            <p>Both parties agree to the terms and conditions of this service contract. The deposit is non-refundable and confirms the start of the project.</p>
-          </div>
-          <div class="footer">
-            <div>Signature (Agency): _________________</div>
-            <div>Signature (Client): _________________</div>
-          </div>
-        </body>
-      </html>
-    `);
-    contractWindow.document.close();
-  };
+  // --- FONCTION D'IMPRESSION PDF (avec White Label) ---
+  const printDocument = (sale, type) => {
+    const client = clients.find(c => c.id === sale.client_id);
+    const useWhiteLabel = client?.white_label;
+    
+    const logoUrl = (useWhiteLabel && client?.company_logo) 
+      ? client.company_logo 
+      : window.location.origin + '/logo.png';
+    
+    const agencyName = (useWhiteLabel && client?.company_name) 
+      ? client.company_name 
+      : 'CrmAgency';
+      
+    const agencyStatus = (useWhiteLabel && client?.company_status) 
+      ? client.company_status 
+      : '';
 
-  // GENERATION DE LA FACTURE (DEPOSIT ou FINAL)
-  const handleGenerateInvoice = (sale, type) => {
-    const invoiceWindow = window.open('', '_blank');
+    const isInvoice = type === 'deposit' || type === 'final';
     const isDeposit = type === 'deposit';
-    const invoiceAmount = isDeposit ? parseFloat(sale.deposit_amount) : parseFloat(sale.amount) - parseFloat(sale.deposit_amount);
-    const invoiceTitle = isDeposit ? 'DEPOSIT INVOICE (30%)' : 'FINAL INVOICE (70%)';
-    const invoiceNumber = `INV-${new Date().getFullYear()}-${sale.id}${isDeposit ? '-D' : '-F'}`;
+    const invoiceAmount = isInvoice 
+      ? (isDeposit ? parseFloat(sale.deposit_amount) : parseFloat(sale.amount) - parseFloat(sale.deposit_amount))
+      : 0;
 
-    invoiceWindow.document.write(`
+    const title = type === 'contract' 
+      ? 'SERVICE CONTRACT' 
+      : (isDeposit ? 'DEPOSIT INVOICE (30%)' : 'FINAL INVOICE (70%)');
+      
+    const docNumber = `DOC-${new Date().getFullYear()}-${sale.id}${isDeposit ? '-D' : isInvoice ? '-F' : '-C'}`;
+
+    const win = window.open('', '_blank');
+    win.document.write(`
       <html>
         <head>
-          <title>Invoice - ${sale.title}</title>
+          <title>${title}</title>
           <style>
-            body { font-family: sans-serif; padding: 40px; line-height: 1.6; }
-            .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px solid #f3f4f6; padding-bottom: 20px; }
-            .logo { width: 80px; height: 80px; border-radius: 12px; object-fit: cover; }
-            h1 { text-align: center; color: #6366f1; margin-top: 20px; }
-            .header { display: flex; justify-content: space-between; margin-bottom: 40px; }
+            body { font-family: sans-serif; padding: 40px; line-height: 1.6; color: #333; }
+            .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #f3f4f6; padding-bottom: 20px; margin-bottom: 30px; }
+            .logo { height: 80px; object-fit: contain; }
+            .agency-info { text-align: right; font-size: 12px; }
+            h1 { text-align: center; color: ${isInvoice ? '#6366f1' : '#333'}; margin-bottom: 30px; }
+            .section { margin-bottom: 20px; }
             .table { width: 100%; border-collapse: collapse; margin: 20px 0; }
             .table th, .table td { border: 1px solid #ddd; padding: 12px; text-align: left; }
             .table th { background: #f3f4f6; }
             .total { font-size: 20px; font-weight: bold; text-align: right; margin-top: 20px; }
-            .footer { margin-top: 60px; font-size: 12px; color: #666; text-align: center; }
+            .footer { margin-top: 60px; display: flex; justify-content: space-between; font-size: 12px; color: #666; }
+            .signature { display: flex; justify-content: space-between; margin-top: 60px; }
           </style>
         </head>
         <body>
-          <div class="header-top">
-            <img src="/logo.png" class="logo" alt="CrmAgency" />
-            <div>
-              <strong>Invoice N°:</strong> ${invoiceNumber}<br>
-              <strong>Date:</strong> ${new Date().toLocaleDateString('en-GB')}<br>
-              <strong>Status:</strong> PAID
-            </div>
-          </div>
-          <h1>${invoiceTitle}</h1>
           <div class="header">
-            <div>
-              <strong>CrmAgency</strong><br>
+            <img src="${logoUrl}" class="logo" alt="Logo" />
+            <div class="agency-info">
+              <strong>${agencyName}</strong><br>
+              ${agencyStatus ? agencyStatus + '<br>' : ''}
               123 Business Street<br>
               contact@crmagency.com
             </div>
-            <div style="text-align: right;">
-              <strong>Billed to:</strong><br>
-              ${sale.client?.name || 'N/A'}<br>
-              ${sale.client?.email || ''}
+          </div>
+
+          <h1>${title}</h1>
+          <div style="text-align: right; font-size: 12px; color: #666; margin-bottom: 20px;">N°: ${docNumber}</div>
+
+          <div class="section">
+            <strong>Client:</strong> ${sale.client?.name || 'N/A'}<br>
+            <strong>Project:</strong> ${sale.title}<br>
+            <strong>Date:</strong> ${new Date().toLocaleDateString('en-GB')}<br>
+            ${isInvoice ? `<strong>Total Amount:</strong> $${parseFloat(sale.amount).toLocaleString()}<br>` : ''}
+            ${isInvoice ? `<strong>Deposit (30%):</strong> $${parseFloat(sale.deposit_amount).toLocaleString()}<br>` : ''}
+          </div>
+
+          ${isInvoice ? `
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Description</th>
+                  <th>Amount</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>${sale.title} - ${isDeposit ? 'Deposit (30%)' : 'Final Payment (70%)'}</td>
+                  <td>$${invoiceAmount.toLocaleString()}</td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="total">Total: $${invoiceAmount.toLocaleString()}</div>
+            <div class="footer">
+              <div>Thank you for your business!</div>
             </div>
-          </div>
-          <table class="table">
-            <thead>
-              <tr>
-                <th>Description</th>
-                <th>Amount</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>${sale.title} - ${isDeposit ? 'Deposit (30%)' : 'Final Payment (70%)'}</td>
-                <td>$${invoiceAmount.toLocaleString()}</td>
-              </tr>
-            </tbody>
-          </table>
-          <div class="total">Total: $${invoiceAmount.toLocaleString()}</div>
-          <div class="footer">
-            Thank you for your business!
-          </div>
+          ` : `
+            <div class="section">
+              <p>Both parties agree to the terms and conditions of this service contract. The deposit is non-refundable and confirms the start of the project.</p>
+            </div>
+            <div class="signature">
+              <div>Signature (Agency): _________________</div>
+              <div>Signature (Client): _________________</div>
+            </div>
+          `}
         </body>
       </html>
     `);
-    invoiceWindow.document.close();
+    win.document.close();
+    setTimeout(() => win.print(), 500);
   };
 
   const handleDelete = async (id) => {
@@ -401,11 +389,7 @@ const Sales = () => {
                 <label style={{ fontSize:'11px', color: t.textMuted, textTransform:'uppercase', letterSpacing:'.05em' }}>Project Step</label>
                 <select value={form.current_step} onChange={e=>setForm({...form,current_step: parseInt(e.target.value)})} style={{ padding:'9px 12px', background: t.inputBg, border:'0.5px solid '+t.border, borderRadius:'8px', fontSize:'13px', color: t.textPrimary, outline:'none' }}>
                   {PROJECT_STEPS.map(step => (
-                    <option 
-                      key={step.value} 
-                      value={step.value}
-                      disabled={!isAdmin && step.value === 6}
-                    >
+                    <option key={step.value} value={step.value} disabled={!isAdmin && step.value === 6}>
                       {step.label}
                     </option>
                   ))}
@@ -503,7 +487,6 @@ const Sales = () => {
               <span style={{ ...statusStyle[selected.status], fontSize:'11px', padding:'3px 10px', borderRadius:'20px', fontWeight:'500', textTransform:'capitalize' }}>{selected.status.replace('_',' ')}</span>
             </div>
 
-            {/* MODIFICATION : L'étape 6 est grisée pour les non-admins */}
             <div style={{ display:'flex', flexDirection:'column', gap:'6px', paddingTop:'8px' }}>
               <span style={{ fontSize:'12px', color: t.textMuted }}>Project Step</span>
               <select 
@@ -513,15 +496,11 @@ const Sales = () => {
                   await api.put('/sales/' + selected.id, { ...selected, current_step: newStep });
                   fetchAll();
                 }}
-                disabled={isViewer || isDg || isCommercial} // Le commercial ne peut pas modifier
+                disabled={isViewer || isDg || isCommercial}
                 style={{ width:'100%', padding:'9px 12px', background: t.inputBg, border:'0.5px solid '+t.border, borderRadius:'8px', fontSize:'13px', color: t.textPrimary, outline:'none' }}
               >
                 {PROJECT_STEPS.map(step => (
-                  <option 
-                    key={step.value} 
-                    value={step.value}
-                    disabled={!isAdmin && step.value === 6} // Étape 6 grisée pour non-admins
-                  >
+                  <option key={step.value} value={step.value} disabled={!isAdmin && step.value === 6}>
                     {step.label}
                   </option>
                 ))}
@@ -533,23 +512,23 @@ const Sales = () => {
             )}
           </div>
 
-          {/* BOUTONS DE DOCUMENTS */}
+          {/* BOUTONS DE DOCUMENTS (Impression PDF) */}
           <div style={{ display:'flex', flexDirection:'column', gap:'8px', marginBottom:'16px' }}>
             {selected.status === 'contract_signed' && (
-              <button onClick={() => handleGenerateContract(selected)} style={{ width:'100%', padding:'10px', background:'#c084fc', color:'#fff', border:'none', borderRadius:'8px', fontSize:'13px', fontWeight:'500', cursor:'pointer' }}>
-                Generate Contract
+              <button onClick={() => printDocument(selected, 'contract')} style={{ width:'100%', padding:'10px', background:'#c084fc', color:'#fff', border:'none', borderRadius:'8px', fontSize:'13px', fontWeight:'500', cursor:'pointer' }}>
+                Print Contract PDF
               </button>
             )}
 
             {selected.deposit_paid && (
-              <button onClick={() => handleGenerateInvoice(selected, 'deposit')} style={{ width:'100%', padding:'10px', background:'#60a5fa', color:'#fff', border:'none', borderRadius:'8px', fontSize:'13px', fontWeight:'500', cursor:'pointer' }}>
-                Export Deposit Invoice (30%)
+              <button onClick={() => printDocument(selected, 'deposit')} style={{ width:'100%', padding:'10px', background:'#60a5fa', color:'#fff', border:'none', borderRadius:'8px', fontSize:'13px', fontWeight:'500', cursor:'pointer' }}>
+                Print Deposit Invoice (30%)
               </button>
             )}
 
             {selected.status === 'won' && (
-              <button onClick={() => handleGenerateInvoice(selected, 'final')} style={{ width:'100%', padding:'10px', background:'#34d399', color:'#fff', border:'none', borderRadius:'8px', fontSize:'13px', fontWeight:'500', cursor:'pointer' }}>
-                Export Final Invoice (70%)
+              <button onClick={() => printDocument(selected, 'final')} style={{ width:'100%', padding:'10px', background:'#34d399', color:'#fff', border:'none', borderRadius:'8px', fontSize:'13px', fontWeight:'500', cursor:'pointer' }}>
+                Print Final Invoice (70%)
               </button>
             )}
           </div>
