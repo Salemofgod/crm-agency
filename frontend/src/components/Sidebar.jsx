@@ -45,6 +45,20 @@ const Sidebar = () => {
               <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: 'currentColor', opacity: .6, flexShrink: 0 }} />
               My Projects
             </NavLink>
+
+            {/* NOUVEAU LIEN COMPANY PROFILE */}
+            <NavLink to="/my-settings"
+              style={({ isActive }) => ({
+                display: 'flex', alignItems: 'center', gap: '10px', padding: '9px 10px',
+                fontSize: '13px', borderRadius: '8px', marginBottom: '2px', textDecoration: 'none', transition: 'all .15s',
+                background: isActive ? t.navActive    : 'transparent',
+                color:      isActive ? t.navActiveTxt : t.navTxt,
+                fontWeight: isActive ? '500'          : '400',
+              })}
+            >
+              <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: 'currentColor', opacity: .6, flexShrink: 0 }} />
+              Company Profile
+            </NavLink>
           </>
         ) : (
           <>
