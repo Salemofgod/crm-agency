@@ -8,7 +8,27 @@ const {
   getTeams, createTeamCtrl, deleteTeamCtrl,
 } = require('../controllers/userController');
 const { sequelize } = require('../config/database');
+const { User } = require('../models'); // <-- IMPORT AJOUTÉ
 
+// =========================================================================
+// NOUVELLE ROUTE : Accessible à tous les utilisateurs connectés (sauf client)
+// Doit être AVANT le middleware hasRole('admin')
+// =========================================================================
+router.get('/assignable', protect, async (req, res) => {
+  try {
+    const users = await User.findAll({
+      where: { role: ['commercial', 'manager', 'admin'] },
+      attributes: ['id', 'name', 'role']
+    });
+    res.json(users);
+  } catch (error) {
+    res.status(500).json({ message: 'Failed to fetch assignable users.', error: error.message });
+  }
+});
+
+// =========================================================================
+// À PARTIR D'ICI, TOUTES LES ROUTES SONT RÉSERVÉES À L'ADMIN
+// =========================================================================
 router.use(protect);
 router.use(hasRole('admin'));
 
