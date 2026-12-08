@@ -1,9 +1,17 @@
 const { Client, User, Sale } = require('../models');
 
-const canWrite  = (req) => req.user.role !== 'viewer' && req.user.role !== 'client';
+// canWrite : Autorisé pour admin, manager, commercial, et client (pour son propre profil)
+const canWrite = (req) => {
+  if (req.user.role === 'viewer') return false;
+  return true;
+};
+
 const canDelete = (req) => req.user.role === 'admin';
-const isOwner   = (req, record) => {
+
+// isOwner : Un client ne peut modifier que son propre profil
+const isOwner = (req, record) => {
   if (req.user.role === 'admin' || req.user.role === 'manager') return true;
+  if (req.user.role === 'client') return String(record.id) === String(req.user.client_id);
   return String(record.owner_id) === String(req.user.id);
 };
 
@@ -96,7 +104,6 @@ const updateClient = async (req, res) => {
     if (!client) return res.status(404).json({ message: 'Client not found.' });
     if (!isOwner(req, client)) return res.status(403).json({ message: 'You can only edit your own clients.' });
     
-    // Ajout des champs company profile
     const { 
       name, email, phone, company, address, status, notes, owner_id, type, legal_name, siret, vat_number,
       company_logo, company_name, company_status, white_label
