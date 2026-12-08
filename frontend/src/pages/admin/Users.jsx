@@ -382,9 +382,6 @@ const Users = () => {
             {selectedUser.team_name && (
               <span style={{ fontSize: '11px', padding: '3px 10px', borderRadius: '20px', fontWeight: '500', background: t.bg, border: '0.5px solid ' + t.border, color: t.textSecond }}>{selectedUser.team_name}</span>
             )}
-            {selectedUser.role === 'viewer' && selectedUser.status && (
-              <span style={{ fontSize: '11px', padding: '3px 10px', borderRadius: '20px', fontWeight: '500', background: '#3b2100', color: '#f59e0b' }}>{selectedUser.status}</span>
-            )}
           </div>
 
           {selectedUser.role === 'viewer' && (selectedUser.start_date || selectedUser.end_date) && (
