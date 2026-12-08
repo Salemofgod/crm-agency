@@ -11,11 +11,13 @@ const getAllClients = async (req, res) => {
   try {
     const role = req.user.role;
     
-    // SI C'EST UN CLIENT, ON NE LUI RENVOIE QUE SA PROPRE FICHE
     if (role === 'client') {
       const client = await Client.findOne({ 
         where: { id: req.user.client_id },
-        include: [{ model: User, as: 'creator', attributes: ['id', 'name', 'team_id'] }]
+        include: [
+          { model: User, as: 'creator', attributes: ['id', 'name', 'team_id'] },
+          { model: User, as: 'owner',   attributes: ['id', 'name'] }
+        ]
       });
       return res.json(client ? [client] : []);
     }
@@ -25,7 +27,10 @@ const getAllClients = async (req, res) => {
 
     const clients = await Client.findAll({
       where,
-      include: [{ model: User, as: 'creator', attributes: ['id', 'name', 'team_id'] }],
+      include: [
+        { model: User, as: 'creator', attributes: ['id', 'name', 'team_id'] },
+        { model: User, as: 'owner',   attributes: ['id', 'name'] }
+      ],
       order: [['created_at', 'DESC']],
     });
 
@@ -47,12 +52,12 @@ const getClientById = async (req, res) => {
     const client = await Client.findByPk(req.params.id, {
       include: [
         { model: User, as: 'creator', attributes: ['id', 'name'] },
+        { model: User, as: 'owner',   attributes: ['id', 'name'] },
         { model: Sale, as: 'sales' },
       ],
     });
     if (!client) return res.status(404).json({ message: 'Client not found.' });
     
-    // Un client ne peut voir que sa propre fiche
     if (req.user.role === 'client' && String(client.id) !== String(req.user.client_id)) {
       return res.status(403).json({ message: 'Access denied.' });
     }
@@ -66,7 +71,6 @@ const getClientById = async (req, res) => {
 const createClient = async (req, res) => {
   try {
     if (!canWrite(req)) return res.status(403).json({ message: 'You do not have permission to create clients.' });
-    // Ajout des champs pour les personnes morales
     const { name, email, phone, company, address, status, notes, owner_id, type, legal_name, siret, vat_number } = req.body;
     if (!name || !email) return res.status(400).json({ message: 'Name and email are required.' });
     
@@ -92,7 +96,6 @@ const updateClient = async (req, res) => {
     if (!client) return res.status(404).json({ message: 'Client not found.' });
     if (!isOwner(req, client)) return res.status(403).json({ message: 'You can only edit your own clients.' });
     
-    // Ajout des champs pour les personnes morales
     const { name, email, phone, company, address, status, notes, owner_id, type, legal_name, siret, vat_number } = req.body;
     
     await client.update({ 

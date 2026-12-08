@@ -4,6 +4,7 @@ const Sale   = require('./Sale');
 const Task   = require('./Task');
 
 Client.belongsTo(User,   { foreignKey: 'created_by', as: 'creator' });
+Client.belongsTo(User,   { foreignKey: 'owner_id',   as: 'owner'   }); // <-- AJOUT
 Sale.belongsTo(Client,   { foreignKey: 'client_id',  as: 'client'  });
 Sale.belongsTo(User,     { foreignKey: 'created_by', as: 'creator' });
 Client.hasMany(Sale,     { foreignKey: 'client_id',  as: 'sales'   });

@@ -54,7 +54,7 @@ const Clients = () => {
 
   const fetchUsers = async () => {
     try {
-      const res = await api.get('/admin/users/assignable'); // <-- CORRIGÉ ICI
+      const res = await api.get('/admin/users/assignable');
       setUsers(res.data);
     } catch (err) { console.error(err); }
   };
@@ -283,11 +283,11 @@ const Clients = () => {
                     <span style={{ opacity:.5, width:'14px' }}>T</span>{c.phone}
                   </div>
                 )}
-                {c.creator && (
+                {c.owner && (
                   <div style={{ display:'flex', alignItems:'center', gap:'6px', fontSize:'12px' }}>
                     <span style={{ opacity:.5, width:'14px', color: t.textMuted }}>U</span>
                     <span style={{ color: t.textMuted }}>Owner: </span>
-                    <span style={{ color:'#818cf8', fontWeight:'500' }}>{c.creator.name}</span>
+                    <span style={{ color:'#818cf8', fontWeight:'500' }}>{c.owner.name}</span>
                   </div>
                 )}
                 {c.notes && (
