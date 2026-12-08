@@ -23,7 +23,6 @@ const ClientSettings = () => {
   useEffect(() => {
     const fetchClient = async () => {
       try {
-        // On récupère les infos du client connecté
         const res = await api.get('/clients/' + user.client_id);
         setClient(res.data);
         setForm({
@@ -59,7 +58,7 @@ const ClientSettings = () => {
     if (!file) return;
     const reader = new FileReader();
     reader.onloadend = () => {
-      setForm({ ...form, company_logo: reader.result }); // Stocke le base64
+      setForm({ ...form, company_logo: reader.result });
     };
     reader.readAsDataURL(file);
   };
@@ -82,7 +81,35 @@ const ClientSettings = () => {
             ) : (
               <div style={{ width: '80px', height: '80px', borderRadius: '12px', background: t.bg, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '12px', color: t.textMuted }}>No Logo</div>
             )}
-            <input type="file" accept="image/*" onChange={handleLogoUpload} style={{ fontSize: '13px', color: t.textPrimary }} />
+            
+            {/* Bouton personnalisé pour l'upload */}
+            <div>
+              <input 
+                type="file" 
+                accept="image/*" 
+                onChange={handleLogoUpload} 
+                style={{ display: 'none' }} 
+                id="logo-upload"
+              />
+              <label 
+                htmlFor="logo-upload" 
+                style={{ 
+                  display: 'inline-block',
+                  padding: '8px 16px', 
+                  background: t.bg, 
+                  border: '0.5px solid ' + t.border, 
+                  borderRadius: '8px', 
+                  fontSize: '13px', 
+                  color: t.textSecond, 
+                  cursor: 'pointer' 
+                }}
+              >
+                Upload Logo
+              </label>
+              {form.company_logo && (
+                <p style={{ fontSize: '11px', color: t.textMuted, marginTop: '8px' }}>Logo uploaded</p>
+              )}
+            </div>
           </div>
         </div>
 
