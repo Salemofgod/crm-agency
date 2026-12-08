@@ -96,13 +96,18 @@ const updateClient = async (req, res) => {
     if (!client) return res.status(404).json({ message: 'Client not found.' });
     if (!isOwner(req, client)) return res.status(403).json({ message: 'You can only edit your own clients.' });
     
-    const { name, email, phone, company, address, status, notes, owner_id, type, legal_name, siret, vat_number } = req.body;
+    // Ajout des champs company profile
+    const { 
+      name, email, phone, company, address, status, notes, owner_id, type, legal_name, siret, vat_number,
+      company_logo, company_name, company_status, white_label
+    } = req.body;
     
     await client.update({ 
       name, email, phone, company, address, status, notes,
       type: type || client.type,
       legal_name, siret, vat_number,
-      owner_id: owner_id || client.owner_id 
+      owner_id: owner_id || client.owner_id,
+      company_logo, company_name, company_status, white_label
     });
     res.json(client);
   } catch (error) {
