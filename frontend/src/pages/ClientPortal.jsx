@@ -13,7 +13,6 @@ const PROJECT_STEPS = [
   { value: 6, short: 'Closure',        label: '6 - Closure (DG)',               desc: 'The project is reviewed and officially closed by the DG.' },
 ];
 
-// Petite barre de progression horizontale
 const ProgressBar = ({ currentStep, t }) => {
   const step = currentStep || 1;
   const isFinished = step === 6;
@@ -44,7 +43,6 @@ const ProgressBar = ({ currentStep, t }) => {
   );
 };
 
-// Timeline verticale des 6 étapes
 const StepTimeline = ({ currentStep, t }) => {
   const step = currentStep || 1;
   const isFinished = step === 6;
@@ -138,6 +136,102 @@ const ClientPortal = () => {
     }
   };
 
+  // --- FONCTION D'IMPRESSION PDF (avec White Label) ---
+  const printDocument = (sale, type) => {
+    const useWhiteLabel = user?.white_label;
+    const logoUrl = (useWhiteLabel && user?.company_logo) ? user.company_logo : window.location.origin + '/logo.png';
+    const agencyName = (useWhiteLabel && user?.company_name) ? user.company_name : 'CrmAgency';
+    const agencyStatus = (useWhiteLabel && user?.company_status) ? user.company_status : '';
+
+    const isInvoice = type === 'deposit' || type === 'final';
+    const isDeposit = type === 'deposit';
+    const invoiceAmount = isInvoice 
+      ? (isDeposit ? parseFloat(sale.deposit_amount) : parseFloat(sale.amount) - parseFloat(sale.deposit_amount))
+      : 0;
+
+    const title = type === 'contract' 
+      ? 'SERVICE CONTRACT' 
+      : (isDeposit ? 'DEPOSIT INVOICE (30%)' : 'FINAL INVOICE (70%)');
+      
+    const docNumber = `DOC-${new Date().getFullYear()}-${sale.id}${isDeposit ? '-D' : isInvoice ? '-F' : '-C'}`;
+
+    const win = window.open('', '_blank');
+    win.document.write(`
+      <html>
+        <head>
+          <title>${title}</title>
+          <style>
+            body { font-family: sans-serif; padding: 40px; line-height: 1.6; color: #333; }
+            .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #f3f4f6; padding-bottom: 20px; margin-bottom: 30px; }
+            .logo { height: 80px; object-fit: contain; }
+            .agency-info { text-align: right; font-size: 12px; }
+            h1 { text-align: center; color: ${isInvoice ? '#6366f1' : '#333'}; margin-bottom: 30px; }
+            .section { margin-bottom: 20px; }
+            .table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+            .table th, .table td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+            .table th { background: #f3f4f6; }
+            .total { font-size: 20px; font-weight: bold; text-align: right; margin-top: 20px; }
+            .footer { margin-top: 60px; display: flex; justify-content: space-between; font-size: 12px; color: #666; }
+            .signature { display: flex; justify-content: space-between; margin-top: 60px; }
+          </style>
+        </head>
+        <body>
+          <div class="header">
+            <img src="${logoUrl}" class="logo" alt="Logo" />
+            <div class="agency-info">
+              <strong>${agencyName}</strong><br>
+              ${agencyStatus ? agencyStatus + '<br>' : ''}
+              123 Business Street<br>
+              contact@crmagency.com
+            </div>
+          </div>
+
+          <h1>${title}</h1>
+          <div style="text-align: right; font-size: 12px; color: #666; margin-bottom: 20px;">N°: ${docNumber}</div>
+
+          <div class="section">
+            <strong>Client:</strong> ${sale.client?.name || user.name}<br>
+            <strong>Project:</strong> ${sale.title}<br>
+            <strong>Date:</strong> ${new Date().toLocaleDateString('en-GB')}<br>
+            ${isInvoice ? `<strong>Total Amount:</strong> $${parseFloat(sale.amount).toLocaleString()}<br>` : ''}
+            ${isInvoice ? `<strong>Deposit (30%):</strong> $${parseFloat(sale.deposit_amount).toLocaleString()}<br>` : ''}
+          </div>
+
+          ${isInvoice ? `
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Description</th>
+                  <th>Amount</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>${sale.title} - ${isDeposit ? 'Deposit (30%)' : 'Final Payment (70%)'}</td>
+                  <td>$${invoiceAmount.toLocaleString()}</td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="total">Total: $${invoiceAmount.toLocaleString()}</div>
+            <div class="footer">
+              <div>Thank you for your business!</div>
+            </div>
+          ` : `
+            <div class="section">
+              <p>Both parties agree to the terms and conditions of this service contract. The deposit is non-refundable and confirms the start of the project.</p>
+            </div>
+            <div class="signature">
+              <div>Signature (Agency): _________________</div>
+              <div>Signature (Client): _________________</div>
+            </div>
+          `}
+        </body>
+      </html>
+    `);
+    win.document.close();
+    setTimeout(() => win.print(), 500);
+  };
+
   if (loading) return <p style={{ color: t.textMuted, padding: '20px' }}>Loading your projects...</p>;
 
   return (
@@ -149,21 +243,18 @@ const ClientPortal = () => {
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
-          {/* Mes Projets (Deals) */}
+          {/* Mes Projets */}
           <div style={{ background: t.surface, border: '0.5px solid ' + t.border, borderRadius: '12px', padding: '20px' }}>
             <h3 style={{ fontSize: '16px', fontWeight: '500', color: t.textPrimary, marginBottom: '16px' }}>My Projects</h3>
 
             {sales.length === 0 && <p style={{ fontSize: '13px', color: t.textMuted }}>No active projects yet.</p>}
 
             {sales.map(sale => {
-              // NOUVELLE LOGIQUE : On cache le statut commercial et on affiche l'état d'avancement
               const step = sale.current_step || 1;
               const isFinished = step === 6;
-
               const clientBadge = isFinished
                 ? { bg: '#064e3b', color: '#34d399', label: 'COMPLETED' }
                 : { bg: '#1e3a5f', color: '#60a5fa', label: 'IN PROGRESS' };
-
               const pct = Math.round((step / 6) * 100);
               const currentStepObj = PROJECT_STEPS.find(s => s.value === step);
 
@@ -205,7 +296,7 @@ const ClientPortal = () => {
             })}
           </div>
 
-          {/* Latest Updates (Tasks) */}
+          {/* Latest Updates */}
           <div style={{ background: t.surface, border: '0.5px solid ' + t.border, borderRadius: '12px', padding: '20px' }}>
             <h3 style={{ fontSize: '16px', fontWeight: '500', color: t.textPrimary, marginBottom: '16px' }}>Latest Updates</h3>
 
@@ -236,6 +327,12 @@ const ClientPortal = () => {
               <span style={{ fontSize: '12px', color: t.textMuted }}>Amount</span>
               <span style={{ fontSize: '12px', fontWeight: '500', color: '#34d399' }}>${parseFloat(selectedSale.amount).toLocaleString()}</span>
             </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
+              <span style={{ fontSize: '12px', color: t.textMuted }}>Deposit (30%)</span>
+              <span style={{ fontSize: '12px', fontWeight: '500', color: selectedSale.deposit_paid ? '#34d399' : '#f59e0b' }}>
+                {selectedSale.deposit_paid ? 'Paid' : 'Pending'}
+              </span>
+            </div>
           </div>
 
           <div style={{ borderTop: '0.5px solid ' + t.border, paddingTop: '16px', marginBottom: '16px' }}>
@@ -243,6 +340,27 @@ const ClientPortal = () => {
               Project Progress ({Math.round(((selectedSale.current_step || 1) / 6) * 100)}%)
             </div>
             <StepTimeline currentStep={selectedSale.current_step || 1} t={t} />
+          </div>
+
+          {/* BOUTONS DE DOCUMENTS */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '16px' }}>
+            {selectedSale.status === 'contract_signed' && (
+              <button onClick={() => printDocument(selectedSale, 'contract')} style={{ width: '100%', padding: '10px', background: '#c084fc', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '13px', fontWeight: '500', cursor: 'pointer' }}>
+                Print Contract PDF
+              </button>
+            )}
+
+            {selectedSale.deposit_paid && (
+              <button onClick={() => printDocument(selectedSale, 'deposit')} style={{ width: '100%', padding: '10px', background: '#60a5fa', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '13px', fontWeight: '500', cursor: 'pointer' }}>
+                Print Deposit Invoice (30%)
+              </button>
+            )}
+
+            {selectedSale.status === 'won' && (
+              <button onClick={() => printDocument(selectedSale, 'final')} style={{ width: '100%', padding: '10px', background: '#34d399', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '13px', fontWeight: '500', cursor: 'pointer' }}>
+                Print Final Invoice (70%)
+              </button>
+            )}
           </div>
 
           <div style={{ borderTop: '0.5px solid ' + t.border, paddingTop: '16px' }}>
