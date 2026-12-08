@@ -37,6 +37,11 @@ const Sales = () => {
   const isViewer = user?.role === 'viewer';
   const isAdmin  = user?.role === 'admin';
   const isDg     = user?.role === 'dg';
+  const isCommercial = user?.role === 'commercial';
+  const isManager    = user?.role === 'manager';
+
+  // NOUVEAU : Un utilisateur peut-il modifier l'étape ?
+  const canEditStep = isAdmin || isManager; // Admin et Manager peuvent modifier les étapes 1-5
 
   const [sales,        setSales]        = useState([]);
   const [clients,      setClients]      = useState([]);
@@ -395,7 +400,15 @@ const Sales = () => {
               <div style={{ display:'flex', flexDirection:'column', gap:'6px' }}>
                 <label style={{ fontSize:'11px', color: t.textMuted, textTransform:'uppercase', letterSpacing:'.05em' }}>Project Step</label>
                 <select value={form.current_step} onChange={e=>setForm({...form,current_step: parseInt(e.target.value)})} style={{ padding:'9px 12px', background: t.inputBg, border:'0.5px solid '+t.border, borderRadius:'8px', fontSize:'13px', color: t.textPrimary, outline:'none' }}>
-                  {PROJECT_STEPS.map(step => <option key={step.value} value={step.value}>{step.label}</option>)}
+                  {PROJECT_STEPS.map(step => (
+                    <option 
+                      key={step.value} 
+                      value={step.value}
+                      disabled={!isAdmin && step.value === 6}
+                    >
+                      {step.label}
+                    </option>
+                  ))}
                 </select>
               </div>
 
@@ -490,6 +503,7 @@ const Sales = () => {
               <span style={{ ...statusStyle[selected.status], fontSize:'11px', padding:'3px 10px', borderRadius:'20px', fontWeight:'500', textTransform:'capitalize' }}>{selected.status.replace('_',' ')}</span>
             </div>
 
+            {/* MODIFICATION : L'étape 6 est grisée pour les non-admins */}
             <div style={{ display:'flex', flexDirection:'column', gap:'6px', paddingTop:'8px' }}>
               <span style={{ fontSize:'12px', color: t.textMuted }}>Project Step</span>
               <select 
@@ -499,10 +513,18 @@ const Sales = () => {
                   await api.put('/sales/' + selected.id, { ...selected, current_step: newStep });
                   fetchAll();
                 }}
-                disabled={isViewer || isDg}
+                disabled={isViewer || isDg || isCommercial} // Le commercial ne peut pas modifier
                 style={{ width:'100%', padding:'9px 12px', background: t.inputBg, border:'0.5px solid '+t.border, borderRadius:'8px', fontSize:'13px', color: t.textPrimary, outline:'none' }}
               >
-                {PROJECT_STEPS.map(step => <option key={step.value} value={step.value}>{step.label}</option>)}
+                {PROJECT_STEPS.map(step => (
+                  <option 
+                    key={step.value} 
+                    value={step.value}
+                    disabled={!isAdmin && step.value === 6} // Étape 6 grisée pour non-admins
+                  >
+                    {step.label}
+                  </option>
+                ))}
               </select>
             </div>
 
