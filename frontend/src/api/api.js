@@ -1,5 +1,3 @@
-// On récupère l'URL de Render depuis les variables d'environnement de Vercel
-// Si on est en local (où la variable n'existe pas), on laisse vide pour utiliser le proxy de Vite
 const API_BASE_URL = import.meta.env.VITE_API_URL || '';
 
 const api = {

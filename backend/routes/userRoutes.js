@@ -8,11 +8,11 @@ const {
   getTeams, createTeamCtrl, deleteTeamCtrl,
 } = require('../controllers/userController');
 const { sequelize } = require('../config/database');
-const { User } = require('../models'); // <-- IMPORT AJOUTÉ
+const { User } = require('../models');
 
 // =========================================================================
-// NOUVELLE ROUTE : Accessible à tous les utilisateurs connectés (sauf client)
-// Doit être AVANT le middleware hasRole('admin')
+// 1. ROUTE PUBLIQUE (protégée par token, mais accessible à tous)
+//    DOIT ÊTRE EN PREMIER
 // =========================================================================
 router.get('/assignable', protect, async (req, res) => {
   try {
@@ -27,11 +27,14 @@ router.get('/assignable', protect, async (req, res) => {
 });
 
 // =========================================================================
-// À PARTIR D'ICI, TOUTES LES ROUTES SONT RÉSERVÉES À L'ADMIN
+// 2. MIDDLEWARE ADMIN UNIQUEMENT (pour toutes les routes suivantes)
 // =========================================================================
 router.use(protect);
 router.use(hasRole('admin'));
 
+// =========================================================================
+// 3. ROUTES PROTÉGÉES ADMIN
+// =========================================================================
 router.get('/teams/all',    getTeams);
 router.post('/teams',       createTeamCtrl);
 router.delete('/teams/:id', deleteTeamCtrl);
