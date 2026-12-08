@@ -26,7 +26,7 @@ const Clients = () => {
   const { user } = useAuth();
   const { dark } = useTheme();
   const t = themes[dark ? 'dark' : 'light'];
-  const navigate = useNavigate(); // <-- NOUVEAU
+  const navigate = useNavigate();
 
   const isViewer = user?.role === 'viewer';
   const isAdmin  = user?.role === 'admin';
@@ -54,9 +54,8 @@ const Clients = () => {
 
   const fetchUsers = async () => {
     try {
-      const res = await api.get('/admin/users');
-      const assignable = res.data.filter(u => ['commercial', 'manager', 'admin'].includes(u.role));
-      setUsers(assignable);
+      const res = await api.get('/admin/users/assignable'); // <-- CORRIGÉ ICI
+      setUsers(res.data);
     } catch (err) { console.error(err); }
   };
 
@@ -254,10 +253,9 @@ const Clients = () => {
           return (
             <div 
               key={c.id} 
-              onClick={() => navigate('/clients/' + c.id)} // <-- NOUVEAU
-              style={{ background: t.surface, border:'0.5px solid '+t.border, borderRadius:'12px', padding:'20px', display:'flex', flexDirection:'column', gap:'10px', cursor:'pointer' }} // <-- cursor:pointer
+              onClick={() => navigate('/clients/' + c.id)}
+              style={{ background: t.surface, border:'0.5px solid '+t.border, borderRadius:'12px', padding:'20px', display:'flex', flexDirection:'column', gap:'10px', cursor:'pointer' }}
             >
-
               <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start' }}>
                 <div style={{ width:'44px', height:'44px', borderRadius:'12px', background: avatarColors[i % avatarColors.length], display:'flex', alignItems:'center', justifyContent:'center', fontSize:'14px', fontWeight:'500', color:'#fff' }}>
                   {initials(c.name)}
