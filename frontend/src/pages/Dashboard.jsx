@@ -17,42 +17,49 @@ const Dashboard = () => {
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [pendingClosure, setPendingClosure] = useState([]);
-  const [currency, setCurrency] = useState('USD'); // <-- État pour la devise
+  const [currency, setCurrency] = useState('USD');
+  const [hoveredBar, setHoveredBar] = useState(null); // Pour le tooltip du graphique
 
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const [salesRes, clientsRes, tasksRes] = await Promise.all([
-          api.get('/sales'),
-          api.get('/clients'),
-          api.get('/tasks'),
-        ]);
-        setSales(salesRes.data);
-        setClients(clientsRes.data);
-        setTasks(tasksRes.data);
+  const fetchData = async () => {
+    try {
+      const [salesRes, clientsRes, tasksRes] = await Promise.all([
+        api.get('/sales'),
+        api.get('/clients'),
+        api.get('/tasks'),
+      ]);
+      setSales(salesRes.data);
+      setClients(clientsRes.data);
+      setTasks(tasksRes.data);
 
-        // Seul le DG voit les projets en attente de clôture
-        if (user?.role === 'dg') {
-          const pending = salesRes.data.filter(s => s.current_step === 6 && s.status !== 'won');
-          setPendingClosure(pending);
-        }
-      } catch (err) {
-        console.error(err);
-      } finally {
-        setLoading(false);
+      if (user?.role === 'dg') {
+        const pending = salesRes.data.filter(s => s.current_step === 6 && s.status !== 'won');
+        setPendingClosure(pending);
       }
-    };
-    fetchData();
-  }, [user]);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => { fetchData(); }, [user]);
 
   const handleValidateClosure = async (sale) => {
     try {
       await api.put('/sales/' + sale.id, { ...sale, status: 'won', current_step: 6 });
-      const salesRes = await api.get('/sales');
-      setSales(salesRes.data);
-      setPendingClosure(salesRes.data.filter(s => s.current_step === 6 && s.status !== 'won'));
+      fetchData();
     } catch (err) {
       alert('Error validating closure.');
+    }
+  };
+
+  const toggleTask = async (task) => {
+    try {
+      const newStatus = task.status === 'done' ? 'todo' : 'done';
+      await api.put('/tasks/' + task.id, { ...task, status: newStatus });
+      setTasks(tasks.map(t => t.id === task.id ? { ...t, status: newStatus } : t));
+    } catch (err) {
+      alert('Error updating task status.');
     }
   };
 
@@ -81,11 +88,9 @@ const Dashboard = () => {
           <h2 style={{ fontSize: '20px', fontWeight: '500', color: t.textPrimary }}>Dashboard</h2>
           <p style={{ fontSize: '13px', color: t.textMuted, marginTop: '2px' }}>Welcome back, {user?.name}</p>
         </div>
-        {/* SÉLECTEUR DE DEVISE */}
         <CurrencySelector selected={currency} onChange={setCurrency} t={t} />
       </div>
 
-      {/* BANDEAU PENDING CLOSURE - UNIQUEMENT POUR LE DG */}
       {user?.role === 'dg' && pendingClosure.length > 0 && (
         <div style={{ background: '#3b2100', border: '0.5px solid #f59e0b', borderRadius: '10px', padding: '16px', marginBottom: '20px' }}>
           <div style={{ fontSize: '14px', fontWeight: '500', color: '#f59e0b', marginBottom: '12px' }}>Pending Closure Validation</div>
@@ -133,18 +138,50 @@ const Dashboard = () => {
         </div>
       </div>
 
-      {/* GRAPHIQUE SEUL SUR TOUTE LA LARGEUR */}
-      <div style={{ background: t.surface, border: '0.5px solid ' + t.border, borderRadius: '10px', padding: '20px' }}>
-        <div style={{ fontSize: '11px', fontWeight: '500', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: '20px' }}>REVENUE — LAST 6 MONTHS</div>
-        <div style={{ display: 'flex', alignItems: 'flex-end', gap: '8px', height: '200px' }}>
-          {monthlyRevenue.map((val, i) => {
-            const height = (val / maxRevenue) * 100;
-            return (
-              <div key={i} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
-                <div style={{ width: '100%', height: '160px', display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
-                  <div style={{ width: '80%', height: height + '%', background: '#6366f1', borderRadius: '4px 4px 0 0', minHeight: '4px', transition: 'all .3s' }} title={convertCurrency(val, currency)} />
+      <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '16px' }}>
+        <div style={{ background: t.surface, border: '0.5px solid ' + t.border, borderRadius: '10px', padding: '20px', position: 'relative' }}>
+          <div style={{ fontSize: '11px', fontWeight: '500', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: '20px' }}>REVENUE — LAST 6 MONTHS</div>
+          <div style={{ display: 'flex', alignItems: 'flex-end', gap: '8px', height: '200px' }}>
+            {monthlyRevenue.map((val, i) => {
+              const height = (val / maxRevenue) * 100;
+              return (
+                <div key={i} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px', position: 'relative' }}>
+                  <div 
+                    style={{ width: '100%', height: '160px', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', cursor: 'pointer' }}
+                    onMouseEnter={() => setHoveredBar(i)}
+                    onMouseLeave={() => setHoveredBar(null)}
+                  >
+                    <div style={{ width: '80%', height: height + '%', background: hoveredBar === i ? '#818cf8' : '#6366f1', borderRadius: '4px 4px 0 0', minHeight: '4px', transition: 'all .2s' }} />
+                  </div>
+                  <div style={{ fontSize: '10px', color: t.textMuted }}>{months[i]}</div>
+                  
+                  {hoveredBar === i && (
+                    <div style={{ position: 'absolute', top: '20px', left: '50%', transform: 'translateX(-50%)', background: t.bg, border: '0.5px solid ' + t.border, padding: '4px 8px', borderRadius: '6px', fontSize: '11px', color: t.textPrimary, fontWeight: '500', zIndex: 10, whiteSpace: 'nowrap', boxShadow: '0 4px 12px rgba(0,0,0,0.2)' }}>
+                      {convertCurrency(val, currency)}
+                    </div>
+                  )}
                 </div>
-                <div style={{ fontSize: '10px', color: t.textMuted }}>{months[i]}</div>
+              );
+            })}
+          </div>
+        </div>
+
+        <div style={{ background: t.surface, border: '0.5px solid ' + t.border, borderRadius: '10px', padding: '20px' }}>
+          <div style={{ fontSize: '11px', fontWeight: '500', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: '16px' }}>RECENT DEALS</div>
+          {['lost', 'won', 'pending', 'in_progress'].map(status => {
+            const count = sales.filter(s => s.status === status).length;
+            const total = sales.filter(s => s.status === status).reduce((sum, s) => sum + parseFloat(s.amount || 0), 0);
+            const colors = { lost: '#f87171', won: '#34d399', pending: '#f59e0b', in_progress: '#60a5fa' };
+            return (
+              <div key={status} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0', borderBottom: '0.5px solid ' + t.border }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: colors[status] }} />
+                  <span style={{ fontSize: '13px', color: t.textPrimary, textTransform: 'capitalize' }}>{status.replace('_', ' ')}</span>
+                </div>
+                <div style={{ textAlign: 'right' }}>
+                  <div style={{ fontSize: '13px', fontWeight: '500', color: status === 'won' ? '#34d399' : t.textPrimary }}>{convertCurrency(total, currency)}</div>
+                  <div style={{ fontSize: '10px', color: t.textMuted }}>{count} deals</div>
+                </div>
               </div>
             );
           })}
@@ -156,8 +193,15 @@ const Dashboard = () => {
         {tasks.filter(t => t.status !== 'done').slice(0, 5).map(task => (
           <div key={task.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0', borderBottom: '0.5px solid ' + t.border }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <input type="checkbox" checked={task.status === 'done'} readOnly style={{ width: '16px', height: '16px' }} />
-              <span style={{ fontSize: '13px', color: t.textPrimary }}>{task.title}</span>
+              <input 
+                type="checkbox" 
+                checked={task.status === 'done'} 
+                onChange={() => toggleTask(task)}
+                style={{ width: '16px', height: '16px', cursor: 'pointer' }} 
+              />
+              <span style={{ fontSize: '13px', color: t.textPrimary, textDecoration: task.status === 'done' ? 'line-through' : 'none', opacity: task.status === 'done' ? 0.6 : 1 }}>
+                {task.title}
+              </span>
             </div>
             <span style={{ fontSize: '11px', color: t.textMuted }}>{task.client?.name || '—'}</span>
           </div>
