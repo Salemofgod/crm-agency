@@ -107,6 +107,7 @@ const ClientPortal = () => {
   const [loading, setLoading] = useState(true);
   const [selectedSale, setSelectedSale] = useState(null);
   const [comments, setComments] = useState([]);
+  const [screenshots, setScreenshots] = useState([]); // <-- NOUVEAU
 
   useEffect(() => {
     const fetchData = async () => {
@@ -134,11 +135,16 @@ const ClientPortal = () => {
     } catch (err) {
       setComments([]);
     }
+    // Fetch screenshots
+    try {
+      const ssRes = await api.get('/screenshots/' + sale.id);
+      setScreenshots(ssRes.data);
+    } catch (err) {
+      setScreenshots([]);
+    }
   };
 
-  // --- FONCTION D'IMPRESSION PDF (avec White Label) ---
   const printDocument = async (sale, type) => {
-    // On récupère les infos du client depuis l'API
     let clientData = null;
     try {
       const res = await api.get('/clients/' + user.client_id);
@@ -373,6 +379,20 @@ const ClientPortal = () => {
               </button>
             )}
           </div>
+
+          {/* SCREENSHOTS */}
+          {screenshots.length > 0 && (
+            <div style={{ borderTop: '0.5px solid ' + t.border, paddingTop: '16px', marginBottom: '16px' }}>
+              <div style={{ fontSize: '11px', fontWeight: '500', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: '12px' }}>Screenshots</div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px' }}>
+                {screenshots.map(ss => (
+                  <a key={ss.id} href={ss.image_url} target="_blank" rel="noopener noreferrer">
+                    <img src={ss.image_url} alt="Screenshot" style={{ width: '100%', height: '60px', objectFit: 'cover', borderRadius: '6px', border: '0.5px solid ' + t.border }} />
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
 
           <div style={{ borderTop: '0.5px solid ' + t.border, paddingTop: '16px' }}>
             <div style={{ fontSize: '11px', fontWeight: '500', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: '12px' }}>Comments from the agency</div>

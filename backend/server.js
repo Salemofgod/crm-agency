@@ -9,6 +9,7 @@ const clientRoutes = require('./routes/clients');
 const saleRoutes   = require('./routes/sales');
 const taskRoutes   = require('./routes/tasks');
 const userRoutes   = require('./routes/userRoutes');
+const screenshotRoutes = require('./routes/screenshots'); // <-- NOUVEAU
 
 const app  = express();
 const PORT = process.env.PORT || 5000;
@@ -35,6 +36,7 @@ app.use('/api/clients',     clientRoutes);
 app.use('/api/sales',       saleRoutes);
 app.use('/api/tasks',       taskRoutes);
 app.use('/api/admin/users', userRoutes);
+app.use('/api/screenshots', screenshotRoutes); // <-- NOUVEAU
 
 // Route de test
 app.get('/api/health', (req, res) => {

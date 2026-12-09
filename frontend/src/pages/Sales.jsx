@@ -48,6 +48,7 @@ const Sales = () => {
   const [comments,     setComments]     = useState([]);
   const [newComment,   setNewComment]   = useState('');
   const [filterPeriod, setFilterPeriod] = useState('all');
+  const [screenshots,  setScreenshots]  = useState([]); // <-- NOUVEAU
   
   const [form, setForm] = useState({ 
     title:'', client_id:'', amount:'', status:'pending', description:'', deal_date:'', current_step: 1,
@@ -75,7 +76,18 @@ const Sales = () => {
     } catch { setComments([]); }
   };
 
-  const openDeal = (sale) => { setSelected(sale); fetchComments(sale.id); };
+  const fetchScreenshots = async (saleId) => {
+    try {
+      const res = await api.get('/screenshots/' + saleId);
+      setScreenshots(res.data);
+    } catch (err) { console.error(err); }
+  };
+
+  const openDeal = (sale) => { 
+    setSelected(sale); 
+    fetchComments(sale.id); 
+    fetchScreenshots(sale.id);
+  };
 
   const resetForm = () => {
     setForm({ title:'', client_id:'', amount:'', status:'pending', description:'', deal_date:'', current_step: 1, deposit_amount: 0, deposit_paid: false });
@@ -118,7 +130,6 @@ const Sales = () => {
     }
   };
 
-  // --- FONCTION D'IMPRESSION PDF (avec White Label) ---
   const printDocument = (sale, type) => {
     const client = clients.find(c => c.id === sale.client_id);
     const useWhiteLabel = client?.white_label;
@@ -226,6 +237,32 @@ const Sales = () => {
     `);
     win.document.close();
     setTimeout(() => win.print(), 500);
+  };
+
+  const handleUploadScreenshot = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onloadend = async () => {
+      try {
+        await api.post('/screenshots/' + selected.id, {
+          image_url: reader.result,
+          description: 'Screenshot',
+        });
+        fetchScreenshots(selected.id);
+      } catch (err) {
+        alert('Error uploading screenshot.');
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleDeleteScreenshot = async (id) => {
+    if (!window.confirm('Delete this screenshot?')) return;
+    try {
+      await api.delete('/screenshots/' + id);
+      fetchScreenshots(selected.id);
+    } catch (err) { console.error(err); }
   };
 
   const handleDelete = async (id) => {
@@ -533,6 +570,29 @@ const Sales = () => {
               <button onClick={() => printDocument(selected, 'final')} style={{ width:'100%', padding:'10px', background:'#34d399', color:'#fff', border:'none', borderRadius:'8px', fontSize:'13px', fontWeight:'500', cursor:'pointer' }}>
                 Print Final Invoice (70%)
               </button>
+            )}
+          </div>
+
+          {/* SCREENSHOTS */}
+          <div style={{ borderTop:'0.5px solid '+t.border, paddingTop:'16px', marginBottom:'16px' }}>
+            <div style={{ fontSize:'11px', fontWeight:'500', color: t.textMuted, textTransform:'uppercase', letterSpacing:'.06em', marginBottom:'12px' }}>Screenshots</div>
+            
+            <div style={{ display:'grid', gridTemplateColumns:'repeat(3, 1fr)', gap:'8px', marginBottom:'12px' }}>
+              {screenshots.map(ss => (
+                <div key={ss.id} style={{ position:'relative' }}>
+                  <img src={ss.image_url} alt="Screenshot" style={{ width:'100%', height:'60px', objectFit:'cover', borderRadius:'6px', border:'0.5px solid '+t.border }} />
+                  {isAdmin && (
+                    <button onClick={() => handleDeleteScreenshot(ss.id)} style={{ position:'absolute', top:'-6px', right:'-6px', background:'#f87171', color:'#fff', border:'none', borderRadius:'50%', width:'18px', height:'18px', fontSize:'10px', cursor:'pointer' }}>×</button>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            {!isViewer && !isDg && (
+              <div>
+                <input type="file" accept="image/*" onChange={handleUploadScreenshot} style={{ display:'none' }} id="screenshot-upload" />
+                <label htmlFor="screenshot-upload" style={{ display:'inline-block', padding:'6px 12px', background: t.bg, border:'0.5px solid '+t.border, borderRadius:'6px', fontSize:'11px', color: t.textSecond, cursor:'pointer' }}>Upload Screenshot</label>
+              </div>
             )}
           </div>
 
