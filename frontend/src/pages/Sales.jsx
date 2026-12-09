@@ -3,7 +3,8 @@ import api from '../api/api';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { themes } from '../theme';
-import { convertCurrency, CurrencySelector } from '../utils/currency';
+import { convertCurrency } from '../utils/currency';
+import CurrencySelector from '../components/CurrencySelector';
 
 const columns = [
   { key:'pending',         label:'Pending',         color:'#f59e0b' },
@@ -50,7 +51,7 @@ const Sales = () => {
   const [newComment,   setNewComment]   = useState('');
   const [filterPeriod, setFilterPeriod] = useState('all');
   const [screenshots,  setScreenshots]  = useState([]);
-  const [currency,     setCurrency]     = useState('USD'); // <-- ÉTAT POUR LA DEVISE
+  const [currency,     setCurrency]     = useState('USD');
   
   const [form, setForm] = useState({ 
     title:'', client_id:'', amount:'', status:'pending', description:'', deal_date:'', current_step: 1,

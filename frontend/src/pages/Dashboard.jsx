@@ -4,7 +4,8 @@ import api from '../api/api';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { themes } from '../theme';
-import { convertCurrency, CurrencySelector } from '../utils/currency';
+import { convertCurrency } from '../utils/currency';
+import CurrencySelector from '../components/CurrencySelector';
 
 const Dashboard = () => {
   const { user } = useAuth();
@@ -18,7 +19,7 @@ const Dashboard = () => {
   const [loading, setLoading] = useState(true);
   const [pendingClosure, setPendingClosure] = useState([]);
   const [currency, setCurrency] = useState('USD');
-  const [hoveredBar, setHoveredBar] = useState(null); // Pour le tooltip du graphique
+  const [hoveredBar, setHoveredBar] = useState(null);
 
   const fetchData = async () => {
     try {
