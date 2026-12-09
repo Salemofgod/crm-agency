@@ -33,6 +33,7 @@ const Sidebar = () => {
         {isClient ? (
           <>
             <div style={{ fontSize: '10px', color: t.textMuted, fontWeight: '600', letterSpacing: '.08em', padding: '8px 10px 6px', textTransform: 'uppercase' }}>Client Portal</div>
+            
             <NavLink to="/my-projects"
               style={({ isActive }) => ({
                 display: 'flex', alignItems: 'center', gap: '10px', padding: '9px 10px',
@@ -46,7 +47,20 @@ const Sidebar = () => {
               My Projects
             </NavLink>
 
-            {/* NOUVEAU LIEN COMPANY PROFILE */}
+            {/* NOUVEAU LIEN MY INVOICES */}
+            <NavLink to="/my-invoices"
+              style={({ isActive }) => ({
+                display: 'flex', alignItems: 'center', gap: '10px', padding: '9px 10px',
+                fontSize: '13px', borderRadius: '8px', marginBottom: '2px', textDecoration: 'none', transition: 'all .15s',
+                background: isActive ? t.navActive    : 'transparent',
+                color:      isActive ? t.navActiveTxt : t.navTxt,
+                fontWeight: isActive ? '500'          : '400',
+              })}
+            >
+              <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: 'currentColor', opacity: .6, flexShrink: 0 }} />
+              My Invoices
+            </NavLink>
+
             <NavLink to="/my-settings"
               style={({ isActive }) => ({
                 display: 'flex', alignItems: 'center', gap: '10px', padding: '9px 10px',

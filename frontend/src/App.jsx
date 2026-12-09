@@ -16,7 +16,8 @@ import Sales     from './pages/Sales';
 import Tasks     from './pages/Tasks';
 import Users     from './pages/admin/Users';
 import ClientPortal from './pages/ClientPortal';
-import ClientSettings from './pages/ClientSettings'; // <-- NOUVEL IMPORT
+import ClientSettings from './pages/ClientSettings';
+import ClientInvoices from './pages/ClientInvoices'; // <-- NOUVEAU
 
 const Topbar = () => {
   const { user, logout } = useAuth();
@@ -164,6 +165,7 @@ const AppRoutes = () => (
       
       <Route path="/my-projects" element={<RoleBasedRoute roles={['client']}><Layout><ClientPortal /></Layout></RoleBasedRoute>} />
       <Route path="/my-settings" element={<RoleBasedRoute roles={['client']}><Layout><ClientSettings /></Layout></RoleBasedRoute>} />
+      <Route path="/my-invoices" element={<RoleBasedRoute roles={['client']}><Layout><ClientInvoices /></Layout></RoleBasedRoute>} /> {/* <-- NOUVEAU */}
       
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
