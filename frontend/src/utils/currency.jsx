@@ -31,3 +31,9 @@ export const convertCurrency = (amountInUSD, targetCurrency = 'USD') => {
   }
   return SYMBOLS[targetCurrency] + converted.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 };
+
+// NOUVEAU : Convertit un montant d'une devise vers USD
+export const convertToUSD = (amount, fromCurrency = 'USD') => {
+  const rate = RATES[fromCurrency] || 1;
+  return parseFloat(amount) / rate;
+};

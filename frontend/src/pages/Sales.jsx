@@ -3,7 +3,7 @@ import api from '../api/api';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { themes } from '../theme';
-import { convertCurrency } from '../utils/currency.jsx'; // <-- AJOUTÉ .jsx
+import { convertCurrency, convertToUSD, RATES } from '../utils/currency.jsx';
 import CurrencySelector from '../components/CurrencySelector';
 
 const columns = [
@@ -107,10 +107,24 @@ const Sales = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      if (editId) { await api.put('/sales/' + editId, form); }
-      else        { await api.post('/sales', form); }
-      resetForm(); fetchAll();
-    } catch (err) { alert(err.response?.data?.message || 'Error.'); }
+      // Convertir le montant saisi vers USD avant l'envoi
+      const amountInUSD = convertToUSD(form.amount, currency);
+      const depositInUSD = amountInUSD * 0.30;
+      
+      const payload = {
+        ...form,
+        amount: amountInUSD,
+        deposit_amount: depositInUSD,
+      };
+
+      if (editId) { await api.put('/sales/' + editId, payload); }
+      else        { await api.post('/sales', payload); }
+      
+      resetForm(); 
+      fetchAll();
+    } catch (err) { 
+      alert(err.response?.data?.message || 'Error.'); 
+    }
   };
 
   const moveDeal = async (sale, newStatus) => {
@@ -415,7 +429,7 @@ const Sales = () => {
               </div>
               
               <div style={{ display:'flex', flexDirection:'column', gap:'6px' }}>
-                <label style={{ fontSize:'11px', color: t.textMuted, textTransform:'uppercase', letterSpacing:'.05em' }}>Total Amount ($)</label>
+                <label style={{ fontSize:'11px', color: t.textMuted, textTransform:'uppercase', letterSpacing:'.05em' }}>Total Amount ({currency})</label>
                 <input value={form.amount} onChange={handleAmountChange} style={{ padding:'9px 12px', background: t.inputBg, border:'0.5px solid '+t.border, borderRadius:'8px', fontSize:'13px', color: t.textPrimary, outline:'none' }} type="number" placeholder="5000" />
               </div>
 
@@ -613,7 +627,26 @@ const Sales = () => {
 
           {!isViewer && !isDg && (
             <div style={{ display:'flex', gap:'8px', marginBottom:'16px' }}>
-              <button onClick={() => { setForm({ title:selected.title, client_id:selected.client_id, amount:selected.amount, status:selected.status, description:selected.description||'', deal_date:selected.deal_date||'', current_step: selected.current_step||1, deposit_amount: selected.deposit_amount||0, deposit_paid: selected.deposit_paid||false }); setEditId(selected.id); setShowForm(true); setSelected(null); }} style={{ flex:1, padding:'8px', background: t.bg, border:'0.5px solid '+t.border, borderRadius:'8px', fontSize:'12px', color: t.textSecond, cursor:'pointer' }}>Edit</button>
+              <button onClick={() => { 
+                // Convertir le montant USD vers la devise sélectionnée pour l'affichage
+                const displayAmount = (parseFloat(selected.amount) * RATES[currency]).toFixed(2);
+                const displayDeposit = (parseFloat(selected.deposit_amount) * RATES[currency]).toFixed(2);
+                
+                setForm({ 
+                  title: selected.title, 
+                  client_id: selected.client_id, 
+                  amount: displayAmount, 
+                  status: selected.status, 
+                  description: selected.description||'', 
+                  deal_date: selected.deal_date||'', 
+                  current_step: selected.current_step||1, 
+                  deposit_amount: displayDeposit, 
+                  deposit_paid: selected.deposit_paid||false 
+                }); 
+                setEditId(selected.id); 
+                setShowForm(true); 
+                setSelected(null); 
+              }} style={{ flex:1, padding:'8px', background: t.bg, border:'0.5px solid '+t.border, borderRadius:'8px', fontSize:'12px', color: t.textSecond, cursor:'pointer' }}>Edit</button>
               {isAdmin && (
                 <button onClick={() => handleDelete(selected.id)} style={{ flex:1, padding:'8px', background:'#3b0f0f', border:'none', borderRadius:'8px', fontSize:'12px', color:'#f87171', cursor:'pointer' }}>Delete</button>
               )}
