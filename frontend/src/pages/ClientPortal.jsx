@@ -136,15 +136,25 @@ const ClientPortal = () => {
     }
   };
 
-  const printDocument = (sale, type) => {
-    const useWhiteLabel = user?.white_label;
-    const logoUrl = (useWhiteLabel && user?.company_logo) ? user.company_logo : window.location.origin + '/logo.png';
-    const agencyName = (useWhiteLabel && user?.company_name) ? user.company_name : 'CrmAgency';
-    const agencyStatus = (useWhiteLabel && user?.company_status) ? user.company_status : '';
-    const agencyAddress = (useWhiteLabel && user?.company_address) ? user.company_address : '123 Business Street';
-    const agencyEmail = (useWhiteLabel && user?.company_email) ? user.company_email : 'contact@crmagency.com';
-    const agencyPhone = (useWhiteLabel && user?.company_phone) ? user.company_phone : '';
-    const agencyWebsite = (useWhiteLabel && user?.company_website) ? user.company_website : '';
+  // --- FONCTION D'IMPRESSION PDF (avec White Label) ---
+  const printDocument = async (sale, type) => {
+    // On récupère les infos du client depuis l'API
+    let clientData = null;
+    try {
+      const res = await api.get('/clients/' + user.client_id);
+      clientData = res.data;
+    } catch (err) {
+      console.error(err);
+    }
+
+    const useWhiteLabel = clientData?.white_label;
+    const logoUrl = (useWhiteLabel && clientData?.company_logo) ? clientData.company_logo : window.location.origin + '/logo.png';
+    const agencyName = (useWhiteLabel && clientData?.company_name) ? clientData.company_name : 'CrmAgency';
+    const agencyStatus = (useWhiteLabel && clientData?.company_status) ? clientData.company_status : '';
+    const agencyAddress = (useWhiteLabel && clientData?.company_address) ? clientData.company_address : '123 Business Street';
+    const agencyEmail = (useWhiteLabel && clientData?.company_email) ? clientData.company_email : 'contact@crmagency.com';
+    const agencyPhone = (useWhiteLabel && clientData?.company_phone) ? clientData.company_phone : '';
+    const agencyWebsite = (useWhiteLabel && clientData?.company_website) ? clientData.company_website : '';
 
     const isInvoice = type === 'deposit' || type === 'final';
     const isDeposit = type === 'deposit';
