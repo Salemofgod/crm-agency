@@ -136,12 +136,15 @@ const ClientPortal = () => {
     }
   };
 
-  // --- FONCTION D'IMPRESSION PDF (avec White Label) ---
   const printDocument = (sale, type) => {
     const useWhiteLabel = user?.white_label;
     const logoUrl = (useWhiteLabel && user?.company_logo) ? user.company_logo : window.location.origin + '/logo.png';
     const agencyName = (useWhiteLabel && user?.company_name) ? user.company_name : 'CrmAgency';
     const agencyStatus = (useWhiteLabel && user?.company_status) ? user.company_status : '';
+    const agencyAddress = (useWhiteLabel && user?.company_address) ? user.company_address : '123 Business Street';
+    const agencyEmail = (useWhiteLabel && user?.company_email) ? user.company_email : 'contact@crmagency.com';
+    const agencyPhone = (useWhiteLabel && user?.company_phone) ? user.company_phone : '';
+    const agencyWebsite = (useWhiteLabel && user?.company_website) ? user.company_website : '';
 
     const isInvoice = type === 'deposit' || type === 'final';
     const isDeposit = type === 'deposit';
@@ -181,8 +184,10 @@ const ClientPortal = () => {
             <div class="agency-info">
               <strong>${agencyName}</strong><br>
               ${agencyStatus ? agencyStatus + '<br>' : ''}
-              123 Business Street<br>
-              contact@crmagency.com
+              ${agencyAddress}<br>
+              ${agencyEmail}<br>
+              ${agencyPhone ? agencyPhone + '<br>' : ''}
+              ${agencyWebsite ? agencyWebsite : ''}
             </div>
           </div>
 
@@ -243,7 +248,6 @@ const ClientPortal = () => {
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
-          {/* Mes Projets */}
           <div style={{ background: t.surface, border: '0.5px solid ' + t.border, borderRadius: '12px', padding: '20px' }}>
             <h3 style={{ fontSize: '16px', fontWeight: '500', color: t.textPrimary, marginBottom: '16px' }}>My Projects</h3>
 
@@ -296,7 +300,6 @@ const ClientPortal = () => {
             })}
           </div>
 
-          {/* Latest Updates */}
           <div style={{ background: t.surface, border: '0.5px solid ' + t.border, borderRadius: '12px', padding: '20px' }}>
             <h3 style={{ fontSize: '16px', fontWeight: '500', color: t.textPrimary, marginBottom: '16px' }}>Latest Updates</h3>
 
@@ -314,7 +317,6 @@ const ClientPortal = () => {
         </div>
       </div>
 
-      {/* Panneau de détails */}
       {selectedSale && (
         <div style={{ width: '340px', flexShrink: 0, background: t.surface, border: '0.5px solid ' + t.border, borderRadius: '12px', padding: '20px', height: 'fit-content', position: 'sticky', top: '20px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '16px' }}>
@@ -342,7 +344,6 @@ const ClientPortal = () => {
             <StepTimeline currentStep={selectedSale.current_step || 1} t={t} />
           </div>
 
-          {/* BOUTONS DE DOCUMENTS */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '16px' }}>
             {selectedSale.status === 'contract_signed' && (
               <button onClick={() => printDocument(selectedSale, 'contract')} style={{ width: '100%', padding: '10px', background: '#c084fc', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '13px', fontWeight: '500', cursor: 'pointer' }}>

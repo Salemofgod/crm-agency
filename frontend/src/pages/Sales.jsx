@@ -131,9 +131,11 @@ const Sales = () => {
       ? client.company_name 
       : 'CrmAgency';
       
-    const agencyStatus = (useWhiteLabel && client?.company_status) 
-      ? client.company_status 
-      : '';
+    const agencyStatus = (useWhiteLabel && client?.company_status) ? client.company_status : '';
+    const agencyAddress = (useWhiteLabel && client?.company_address) ? client.company_address : '123 Business Street';
+    const agencyEmail = (useWhiteLabel && client?.company_email) ? client.company_email : 'contact@crmagency.com';
+    const agencyPhone = (useWhiteLabel && client?.company_phone) ? client.company_phone : '';
+    const agencyWebsite = (useWhiteLabel && client?.company_website) ? client.company_website : '';
 
     const isInvoice = type === 'deposit' || type === 'final';
     const isDeposit = type === 'deposit';
@@ -173,8 +175,10 @@ const Sales = () => {
             <div class="agency-info">
               <strong>${agencyName}</strong><br>
               ${agencyStatus ? agencyStatus + '<br>' : ''}
-              123 Business Street<br>
-              contact@crmagency.com
+              ${agencyAddress}<br>
+              ${agencyEmail}<br>
+              ${agencyPhone ? agencyPhone + '<br>' : ''}
+              ${agencyWebsite ? agencyWebsite : ''}
             </div>
           </div>
 
@@ -512,7 +516,6 @@ const Sales = () => {
             )}
           </div>
 
-          {/* BOUTONS DE DOCUMENTS (Impression PDF) */}
           <div style={{ display:'flex', flexDirection:'column', gap:'8px', marginBottom:'16px' }}>
             {selected.status === 'contract_signed' && (
               <button onClick={() => printDocument(selected, 'contract')} style={{ width:'100%', padding:'10px', background:'#c084fc', color:'#fff', border:'none', borderRadius:'8px', fontSize:'13px', fontWeight:'500', cursor:'pointer' }}>
