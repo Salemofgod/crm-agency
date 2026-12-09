@@ -4,7 +4,7 @@ import api from '../api/api';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { themes } from '../theme';
-import { convertCurrency } from '../utils/currency.jsx'; // <-- AJOUTÉ .jsx
+import { convertCurrency } from '../utils/currency';
 import CurrencySelector from '../components/CurrencySelector';
 
 const Dashboard = () => {
@@ -70,17 +70,36 @@ const Dashboard = () => {
   const dealsWon = sales.filter(s => s.status === 'won').length;
   const openTasks = tasks.filter(t => t.status !== 'done').length;
 
-  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  const monthlyRevenue = months.map((m, i) => {
+  // Calcul des 6 derniers mois (en partant du mois actuel)
+  const today = new Date();
+  const last6Months = [];
+  for (let i = 5; i >= 0; i--) {
+    const d = new Date(today.getFullYear(), today.getMonth() - i, 1);
+    last6Months.push({
+      label: d.toLocaleString('en-US', { month: 'short' }),
+      month: d.getMonth(),
+      year: d.getFullYear(),
+    });
+  }
+
+  const monthlyRevenue = last6Months.map(m => {
     const monthSales = sales.filter(s => {
       if (s.status !== 'won' || !s.deal_date) return false;
       const d = new Date(s.deal_date);
-      return d.getMonth() === i;
+      return d.getMonth() === m.month && d.getFullYear() === m.year;
     });
     return monthSales.reduce((sum, s) => sum + parseFloat(s.amount || 0), 0);
   });
 
   const maxRevenue = Math.max(...monthlyRevenue, 1);
+
+  // Couleurs des priorités
+  const priorityColors = {
+    low: { bg: '#1e2130', color: '#8892b0' },
+    medium: { bg: '#3b2100', color: '#f59e0b' },
+    high: { bg: '#3b0f0f', color: '#f87171' },
+    done: { bg: '#064e3b', color: '#34d399' },
+  };
 
   return (
     <div>
@@ -154,7 +173,7 @@ const Dashboard = () => {
                   >
                     <div style={{ width: '80%', height: height + '%', background: hoveredBar === i ? '#818cf8' : '#6366f1', borderRadius: '4px 4px 0 0', minHeight: '4px', transition: 'all .2s' }} />
                   </div>
-                  <div style={{ fontSize: '10px', color: t.textMuted }}>{months[i]}</div>
+                  <div style={{ fontSize: '10px', color: t.textMuted }}>{last6Months[i].label}</div>
                   
                   {hoveredBar === i && (
                     <div style={{ position: 'absolute', top: '20px', left: '50%', transform: 'translateX(-50%)', background: t.bg, border: '0.5px solid ' + t.border, padding: '4px 8px', borderRadius: '6px', fontSize: '11px', color: t.textPrimary, fontWeight: '500', zIndex: 10, whiteSpace: 'nowrap', boxShadow: '0 4px 12px rgba(0,0,0,0.2)' }}>
@@ -189,24 +208,37 @@ const Dashboard = () => {
         </div>
       </div>
 
+      {/* UPCOMING TASKS AVEC PRIORITÉ ET CLIC */}
       <div style={{ background: t.surface, border: '0.5px solid ' + t.border, borderRadius: '10px', padding: '20px', marginTop: '16px' }}>
         <div style={{ fontSize: '11px', fontWeight: '500', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: '16px' }}>UPCOMING TASKS</div>
-        {tasks.filter(t => t.status !== 'done').slice(0, 5).map(task => (
-          <div key={task.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0', borderBottom: '0.5px solid ' + t.border }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <input 
-                type="checkbox" 
-                checked={task.status === 'done'} 
-                onChange={() => toggleTask(task)}
-                style={{ width: '16px', height: '16px', cursor: 'pointer' }} 
-              />
-              <span style={{ fontSize: '13px', color: t.textPrimary, textDecoration: task.status === 'done' ? 'line-through' : 'none', opacity: task.status === 'done' ? 0.6 : 1 }}>
-                {task.title}
-              </span>
+        {tasks.filter(t => t.status !== 'done').slice(0, 5).map(task => {
+          const prio = priorityColors[task.priority] || priorityColors.medium;
+          return (
+            <div key={task.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0', borderBottom: '0.5px solid ' + t.border }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <input 
+                  type="checkbox" 
+                  checked={task.status === 'done'} 
+                  onChange={() => toggleTask(task)}
+                  style={{ width: '16px', height: '16px', cursor: 'pointer' }} 
+                />
+                <span style={{ fontSize: '13px', color: t.textPrimary, textDecoration: task.status === 'done' ? 'line-through' : 'none', opacity: task.status === 'done' ? 0.6 : 1 }}>
+                  {task.title}
+                </span>
+              </div>
+              <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                <span style={{ fontSize: '10px', padding: '2px 8px', borderRadius: '20px', fontWeight: '500', background: prio.bg, color: prio.color, textTransform: 'capitalize' }}>
+                  {task.priority}
+                </span>
+                {task.status === 'done' && (
+                  <span style={{ fontSize: '10px', padding: '2px 8px', borderRadius: '20px', fontWeight: '500', background: '#064e3b', color: '#34d399' }}>
+                    Done
+                  </span>
+                )}
+              </div>
             </div>
-            <span style={{ fontSize: '11px', color: t.textMuted }}>{task.client?.name || '—'}</span>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );
