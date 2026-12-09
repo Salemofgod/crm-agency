@@ -107,7 +107,7 @@ const ClientPortal = () => {
   const [loading, setLoading] = useState(true);
   const [selectedSale, setSelectedSale] = useState(null);
   const [comments, setComments] = useState([]);
-  const [screenshots, setScreenshots] = useState([]); // <-- NOUVEAU
+  const [screenshots, setScreenshots] = useState([]);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -135,7 +135,6 @@ const ClientPortal = () => {
     } catch (err) {
       setComments([]);
     }
-    // Fetch screenshots
     try {
       const ssRes = await api.get('/screenshots/' + sale.id);
       setScreenshots(ssRes.data);
@@ -380,15 +379,26 @@ const ClientPortal = () => {
             )}
           </div>
 
-          {/* SCREENSHOTS */}
+          {/* SCREENSHOTS - CORRIGÉ */}
           {screenshots.length > 0 && (
             <div style={{ borderTop: '0.5px solid ' + t.border, paddingTop: '16px', marginBottom: '16px' }}>
               <div style={{ fontSize: '11px', fontWeight: '500', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: '12px' }}>Screenshots</div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px' }}>
                 {screenshots.map(ss => (
-                  <a key={ss.id} href={ss.image_url} target="_blank" rel="noopener noreferrer">
-                    <img src={ss.image_url} alt="Screenshot" style={{ width: '100%', height: '60px', objectFit: 'cover', borderRadius: '6px', border: '0.5px solid ' + t.border }} />
-                  </a>
+                  <div 
+                    key={ss.id} 
+                    onClick={() => {
+                      const win = window.open();
+                      win.document.write(`<img src="${ss.image_url}" style="max-width: 100%; max-height: 100vh; display: block; margin: auto;" />`);
+                    }}
+                    style={{ cursor: 'pointer' }}
+                  >
+                    <img 
+                      src={ss.image_url} 
+                      alt="Screenshot" 
+                      style={{ width: '100%', height: '60px', objectFit: 'cover', borderRadius: '6px', border: '0.5px solid ' + t.border }} 
+                    />
+                  </div>
                 ))}
               </div>
             </div>
