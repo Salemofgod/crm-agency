@@ -3,6 +3,7 @@ import api from '../api/api';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { themes } from '../theme';
+import { getMultiCurrency, convertCurrency } from '../utils/currency';
 
 const columns = [
   { key:'pending',         label:'Pending',         color:'#f59e0b' },
@@ -48,7 +49,7 @@ const Sales = () => {
   const [comments,     setComments]     = useState([]);
   const [newComment,   setNewComment]   = useState('');
   const [filterPeriod, setFilterPeriod] = useState('all');
-  const [screenshots,  setScreenshots]  = useState([]); // <-- NOUVEAU
+  const [screenshots,  setScreenshots]  = useState([]);
   
   const [form, setForm] = useState({ 
     title:'', client_id:'', amount:'', status:'pending', description:'', deal_date:'', current_step: 1,
@@ -200,8 +201,8 @@ const Sales = () => {
             <strong>Client:</strong> ${sale.client?.name || 'N/A'}<br>
             <strong>Project:</strong> ${sale.title}<br>
             <strong>Date:</strong> ${new Date().toLocaleDateString('en-GB')}<br>
-            ${isInvoice ? `<strong>Total Amount:</strong> $${parseFloat(sale.amount).toLocaleString()}<br>` : ''}
-            ${isInvoice ? `<strong>Deposit (30%):</strong> $${parseFloat(sale.deposit_amount).toLocaleString()}<br>` : ''}
+            ${isInvoice ? `<strong>Total Amount:</strong> ${convertCurrency(sale.amount, 'USD')} / ${convertCurrency(sale.amount, 'EUR')} / ${convertCurrency(sale.amount, 'XAF')} / ${convertCurrency(sale.amount, 'RUB')} / ${convertCurrency(sale.amount, 'CNY')}<br>` : ''}
+            ${isInvoice ? `<strong>Deposit (30%):</strong> ${convertCurrency(sale.deposit_amount, 'USD')}<br>` : ''}
           </div>
 
           ${isInvoice ? `
@@ -215,11 +216,11 @@ const Sales = () => {
               <tbody>
                 <tr>
                   <td>${sale.title} - ${isDeposit ? 'Deposit (30%)' : 'Final Payment (70%)'}</td>
-                  <td>$${invoiceAmount.toLocaleString()}</td>
+                  <td>${convertCurrency(invoiceAmount, 'USD')} / ${convertCurrency(invoiceAmount, 'EUR')} / ${convertCurrency(invoiceAmount, 'XAF')} / ${convertCurrency(invoiceAmount, 'RUB')} / ${convertCurrency(invoiceAmount, 'CNY')}</td>
                 </tr>
               </tbody>
             </table>
-            <div class="total">Total: $${invoiceAmount.toLocaleString()}</div>
+            <div class="total">Total: ${convertCurrency(invoiceAmount, 'USD')} / ${convertCurrency(invoiceAmount, 'EUR')} / ${convertCurrency(invoiceAmount, 'XAF')} / ${convertCurrency(invoiceAmount, 'RUB')} / ${convertCurrency(invoiceAmount, 'CNY')}</div>
             <div class="footer">
               <div>Thank you for your business!</div>
             </div>
@@ -354,17 +355,35 @@ const Sales = () => {
         </div>
 
         <div style={{ display:'grid', gridTemplateColumns:'repeat(3,1fr)', gap:'10px', marginBottom:'16px' }}>
-          {[
-            { label:'Revenue',  value:'$'+totalRevenue.toLocaleString(), accent:'#34d399' },
-            { label:'Pipeline', value:'$'+pipeline.toLocaleString(),     accent:'#60a5fa' },
-            { label:'Win rate', value:winRate+'%',                       accent:'#6366f1' },
-          ].map((m,i) => (
-            <div key={i} style={{ background: t.surface, border:'0.5px solid '+t.border, borderRadius:'10px', padding:'14px', position:'relative', overflow:'hidden' }}>
-              <div style={{ position:'absolute', top:0, left:0, width:'3px', height:'100%', background: m.accent }} />
-              <div style={{ fontSize:'11px', color: t.textMuted, textTransform:'uppercase', letterSpacing:'.06em', marginBottom:'4px' }}>{m.label}</div>
-              <div style={{ fontSize:'18px', fontWeight:'500', color: t.textPrimary }}>{m.value}</div>
+          <div style={{ background: t.surface, border:'0.5px solid '+t.border, borderRadius:'10px', padding:'14px', position:'relative', overflow:'hidden' }}>
+            <div style={{ position:'absolute', top:0, left:0, width:'3px', height:'100%', background:'#34d399' }} />
+            <div style={{ fontSize:'11px', color: t.textMuted, textTransform:'uppercase', letterSpacing:'.06em', marginBottom:'4px' }}>Revenue</div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+              <div style={{ fontSize: '16px', fontWeight: '500', color: t.textPrimary }}>{getMultiCurrency(totalRevenue).USD}</div>
+              <div style={{ fontSize: '11px', color: t.textMuted }}>{getMultiCurrency(totalRevenue).EUR}</div>
+              <div style={{ fontSize: '11px', color: t.textMuted }}>{getMultiCurrency(totalRevenue).XAF}</div>
+              <div style={{ fontSize: '11px', color: t.textMuted }}>{getMultiCurrency(totalRevenue).RUB}</div>
+              <div style={{ fontSize: '11px', color: t.textMuted }}>{getMultiCurrency(totalRevenue).CNY}</div>
             </div>
-          ))}
+          </div>
+
+          <div style={{ background: t.surface, border:'0.5px solid '+t.border, borderRadius:'10px', padding:'14px', position:'relative', overflow:'hidden' }}>
+            <div style={{ position:'absolute', top:0, left:0, width:'3px', height:'100%', background:'#60a5fa' }} />
+            <div style={{ fontSize:'11px', color: t.textMuted, textTransform:'uppercase', letterSpacing:'.06em', marginBottom:'4px' }}>Pipeline</div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+              <div style={{ fontSize: '16px', fontWeight: '500', color: t.textPrimary }}>{getMultiCurrency(pipeline).USD}</div>
+              <div style={{ fontSize: '11px', color: t.textMuted }}>{getMultiCurrency(pipeline).EUR}</div>
+              <div style={{ fontSize: '11px', color: t.textMuted }}>{getMultiCurrency(pipeline).XAF}</div>
+              <div style={{ fontSize: '11px', color: t.textMuted }}>{getMultiCurrency(pipeline).RUB}</div>
+              <div style={{ fontSize: '11px', color: t.textMuted }}>{getMultiCurrency(pipeline).CNY}</div>
+            </div>
+          </div>
+
+          <div style={{ background: t.surface, border:'0.5px solid '+t.border, borderRadius:'10px', padding:'14px', position:'relative', overflow:'hidden' }}>
+            <div style={{ position:'absolute', top:0, left:0, width:'3px', height:'100%', background:'#6366f1' }} />
+            <div style={{ fontSize:'11px', color: t.textMuted, textTransform:'uppercase', letterSpacing:'.06em', marginBottom:'4px' }}>Win rate</div>
+            <div style={{ fontSize:'18px', fontWeight:'500', color: t.textPrimary }}>{winRate}%</div>
+          </div>
         </div>
 
         <div style={{ display:'flex', gap:'8px', marginBottom:'14px', alignItems:'center' }}>
@@ -467,7 +486,7 @@ const Sales = () => {
                   </div>
                   <span style={{ fontSize:'10px', color: t.textMuted, background: t.bg, borderRadius:'20px', padding:'1px 6px' }}>{colDeals.length}</span>
                 </div>
-                <div style={{ fontSize:'10px', color: t.textMuted, marginBottom:'12px' }}>${colTotal.toLocaleString()}</div>
+                <div style={{ fontSize:'10px', color: t.textMuted, marginBottom:'12px' }}>{getMultiCurrency(colTotal).USD}</div>
 
                 {colDeals.map(deal => (
                   <div key={deal.id} onClick={() => openDeal(deal)} style={{ background: t.bg, border:'0.5px solid '+t.border, borderLeft:'3px solid '+col.color, borderRadius:'8px', padding:'10px', marginBottom:'8px', cursor:'pointer' }}>
@@ -478,10 +497,15 @@ const Sales = () => {
                       {deal.deposit_paid ? 'Deposit paid' : 'Deposit pending'}
                     </div>
 
-                    <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center' }}>
-                      <span style={{ fontSize:'12px', fontWeight:'500', color: t.textPrimary }}>${parseFloat(deal.amount).toLocaleString()}</span>
-                      {deal.deal_date && <span style={{ fontSize:'9px', color: t.textMuted }}>{new Date(deal.deal_date).toLocaleDateString('en-GB')}</span>}
+                    <div style={{ display:'flex', flexDirection:'column', gap:'2px' }}>
+                      <span style={{ fontSize:'12px', fontWeight:'500', color: t.textPrimary }}>{convertCurrency(deal.amount, 'USD')}</span>
+                      <span style={{ fontSize:'10px', color: t.textMuted }}>{convertCurrency(deal.amount, 'EUR')}</span>
+                      <span style={{ fontSize:'10px', color: t.textMuted }}>{convertCurrency(deal.amount, 'XAF')}</span>
+                      <span style={{ fontSize:'10px', color: t.textMuted }}>{convertCurrency(deal.amount, 'RUB')}</span>
+                      <span style={{ fontSize:'10px', color: t.textMuted }}>{convertCurrency(deal.amount, 'CNY')}</span>
                     </div>
+
+                    {deal.deal_date && <span style={{ fontSize:'9px', color: t.textMuted }}>{new Date(deal.deal_date).toLocaleDateString('en-GB')}</span>}
                     
                     {!isViewer && !isDg && (
                       <div style={{ display:'flex', gap:'4px', marginTop:'8px', flexWrap:'wrap' }}>
@@ -512,17 +536,26 @@ const Sales = () => {
           </div>
 
           <div style={{ display:'flex', flexDirection:'column', gap:'8px', marginBottom:'16px' }}>
-            {[
-              { label:'Client',  value: selected.client?.name },
-              { label:'Amount',  value: '$' + parseFloat(selected.amount).toLocaleString(), color:'#34d399' },
-              { label:'Deposit (30%)', value: selected.deposit_paid ? 'Paid ($'+parseFloat(selected.deposit_amount).toLocaleString()+')' : 'Pending ($'+parseFloat(selected.deposit_amount).toLocaleString()+')', color: selected.deposit_paid ? '#34d399' : '#f59e0b' },
-              { label:'Date',    value: selected.deal_date ? new Date(selected.deal_date).toLocaleDateString('en-GB') : '—' },
-            ].map((row,i) => (
-              <div key={i} style={{ display:'flex', justifyContent:'space-between', alignItems:'center', paddingBottom:'8px', borderBottom:'0.5px solid '+t.border }}>
-                <span style={{ fontSize:'12px', color: t.textMuted }}>{row.label}</span>
-                <span style={{ fontSize:'13px', color: row.color || t.textPrimary, fontWeight: row.color ? '500' : '400' }}>{row.value}</span>
+            <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', paddingBottom:'8px', borderBottom:'0.5px solid '+t.border }}>
+              <span style={{ fontSize:'12px', color: t.textMuted }}>Client</span>
+              <span style={{ fontSize:'13px', color: t.textPrimary }}>{selected.client?.name}</span>
+            </div>
+            <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', paddingBottom:'8px', borderBottom:'0.5px solid '+t.border }}>
+              <span style={{ fontSize:'12px', color: t.textMuted }}>Amount</span>
+              <div style={{ textAlign:'right' }}>
+                <div style={{ fontSize:'12px', fontWeight:'500', color:'#34d399' }}>{convertCurrency(selected.amount, 'USD')}</div>
+                <div style={{ fontSize:'11px', color: t.textMuted }}>{convertCurrency(selected.amount, 'EUR')}</div>
+                <div style={{ fontSize:'11px', color: t.textMuted }}>{convertCurrency(selected.amount, 'XAF')}</div>
+                <div style={{ fontSize:'11px', color: t.textMuted }}>{convertCurrency(selected.amount, 'RUB')}</div>
+                <div style={{ fontSize:'11px', color: t.textMuted }}>{convertCurrency(selected.amount, 'CNY')}</div>
               </div>
-            ))}
+            </div>
+            <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', paddingBottom:'8px', borderBottom:'0.5px solid '+t.border }}>
+              <span style={{ fontSize:'12px', color: t.textMuted }}>Deposit (30%)</span>
+              <span style={{ fontSize:'12px', fontWeight:'500', color: selected.deposit_paid ? '#34d399' : '#f59e0b' }}>
+                {selected.deposit_paid ? 'Paid' : 'Pending'}
+              </span>
+            </div>
             <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', paddingBottom:'8px', borderBottom:'0.5px solid '+t.border }}>
               <span style={{ fontSize:'12px', color: t.textMuted }}>Status</span>
               <span style={{ ...statusStyle[selected.status], fontSize:'11px', padding:'3px 10px', borderRadius:'20px', fontWeight:'500', textTransform:'capitalize' }}>{selected.status.replace('_',' ')}</span>
@@ -573,7 +606,6 @@ const Sales = () => {
             )}
           </div>
 
-          {/* SCREENSHOTS */}
           <div style={{ borderTop:'0.5px solid '+t.border, paddingTop:'16px', marginBottom:'16px' }}>
             <div style={{ fontSize:'11px', fontWeight:'500', color: t.textMuted, textTransform:'uppercase', letterSpacing:'.06em', marginBottom:'12px' }}>Screenshots</div>
             

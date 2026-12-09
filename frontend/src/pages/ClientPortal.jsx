@@ -3,6 +3,7 @@ import api from '../api/api';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { themes } from '../theme';
+import { getMultiCurrency, convertCurrency } from '../utils/currency';
 
 const PROJECT_STEPS = [
   { value: 1, short: 'Analysis',       label: '1 - Needs Analysis (IT)',        desc: 'Our team analyzes your needs and requirements.' },
@@ -108,7 +109,7 @@ const ClientPortal = () => {
   const [selectedSale, setSelectedSale] = useState(null);
   const [comments, setComments] = useState([]);
   const [screenshots, setScreenshots] = useState([]);
-  const [previewImage, setPreviewImage] = useState(null); // <-- NOUVEAU : pour le modal
+  const [previewImage, setPreviewImage] = useState(null);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -214,8 +215,8 @@ const ClientPortal = () => {
             <strong>Client:</strong> ${sale.client?.name || user.name}<br>
             <strong>Project:</strong> ${sale.title}<br>
             <strong>Date:</strong> ${new Date().toLocaleDateString('en-GB')}<br>
-            ${isInvoice ? `<strong>Total Amount:</strong> $${parseFloat(sale.amount).toLocaleString()}<br>` : ''}
-            ${isInvoice ? `<strong>Deposit (30%):</strong> $${parseFloat(sale.deposit_amount).toLocaleString()}<br>` : ''}
+            ${isInvoice ? `<strong>Total Amount:</strong> ${convertCurrency(sale.amount, 'USD')} / ${convertCurrency(sale.amount, 'EUR')} / ${convertCurrency(sale.amount, 'XAF')} / ${convertCurrency(sale.amount, 'RUB')} / ${convertCurrency(sale.amount, 'CNY')}<br>` : ''}
+            ${isInvoice ? `<strong>Deposit (30%):</strong> ${convertCurrency(sale.deposit_amount, 'USD')}<br>` : ''}
           </div>
 
           ${isInvoice ? `
@@ -229,11 +230,11 @@ const ClientPortal = () => {
               <tbody>
                 <tr>
                   <td>${sale.title} - ${isDeposit ? 'Deposit (30%)' : 'Final Payment (70%)'}</td>
-                  <td>$${invoiceAmount.toLocaleString()}</td>
+                  <td>${convertCurrency(invoiceAmount, 'USD')} / ${convertCurrency(invoiceAmount, 'EUR')} / ${convertCurrency(invoiceAmount, 'XAF')} / ${convertCurrency(invoiceAmount, 'RUB')} / ${convertCurrency(invoiceAmount, 'CNY')}</td>
                 </tr>
               </tbody>
             </table>
-            <div class="total">Total: $${invoiceAmount.toLocaleString()}</div>
+            <div class="total">Total: ${convertCurrency(invoiceAmount, 'USD')} / ${convertCurrency(invoiceAmount, 'EUR')} / ${convertCurrency(invoiceAmount, 'XAF')} / ${convertCurrency(invoiceAmount, 'RUB')} / ${convertCurrency(invoiceAmount, 'CNY')}</div>
             <div class="footer">
               <div>Thank you for your business!</div>
             </div>
@@ -257,7 +258,6 @@ const ClientPortal = () => {
 
   return (
     <div style={{ display: 'flex', gap: '20px' }}>
-      {/* MODAL POUR AFFICHER L'IMAGE EN GRAND */}
       {previewImage && (
         <div 
           onClick={() => setPreviewImage(null)}
@@ -319,7 +319,15 @@ const ClientPortal = () => {
                     </span>
                   </div>
 
-                  <div style={{ fontSize: '12px', color: t.textMuted }}>Amount: ${parseFloat(sale.amount).toLocaleString()}</div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', marginBottom: '4px' }}>
+                    <span style={{ fontSize: '12px', color: t.textMuted }}>Amount:</span>
+                    <span style={{ fontSize: '11px', color: t.textMuted }}>{convertCurrency(sale.amount, 'USD')}</span>
+                    <span style={{ fontSize: '11px', color: t.textMuted }}>{convertCurrency(sale.amount, 'EUR')}</span>
+                    <span style={{ fontSize: '11px', color: t.textMuted }}>{convertCurrency(sale.amount, 'XAF')}</span>
+                    <span style={{ fontSize: '11px', color: t.textMuted }}>{convertCurrency(sale.amount, 'RUB')}</span>
+                    <span style={{ fontSize: '11px', color: t.textMuted }}>{convertCurrency(sale.amount, 'CNY')}</span>
+                  </div>
+
                   <div style={{ fontSize: '12px', color: t.textMuted }}>Date: {sale.deal_date ? new Date(sale.deal_date).toLocaleDateString('en-GB') : '—'}</div>
 
                   <div style={{ marginTop: '12px', paddingTop: '10px', borderTop: '0.5px solid ' + t.border }}>
@@ -361,9 +369,15 @@ const ClientPortal = () => {
           </div>
 
           <div style={{ marginBottom: '16px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '8px' }}>
               <span style={{ fontSize: '12px', color: t.textMuted }}>Amount</span>
-              <span style={{ fontSize: '12px', fontWeight: '500', color: '#34d399' }}>${parseFloat(selectedSale.amount).toLocaleString()}</span>
+              <div style={{ textAlign: 'right' }}>
+                <div style={{ fontSize: '12px', fontWeight: '500', color: '#34d399' }}>{convertCurrency(selectedSale.amount, 'USD')}</div>
+                <div style={{ fontSize: '11px', color: t.textMuted }}>{convertCurrency(selectedSale.amount, 'EUR')}</div>
+                <div style={{ fontSize: '11px', color: t.textMuted }}>{convertCurrency(selectedSale.amount, 'XAF')}</div>
+                <div style={{ fontSize: '11px', color: t.textMuted }}>{convertCurrency(selectedSale.amount, 'RUB')}</div>
+                <div style={{ fontSize: '11px', color: t.textMuted }}>{convertCurrency(selectedSale.amount, 'CNY')}</div>
+              </div>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
               <span style={{ fontSize: '12px', color: t.textMuted }}>Deposit (30%)</span>
@@ -400,7 +414,6 @@ const ClientPortal = () => {
             )}
           </div>
 
-          {/* SCREENSHOTS AVEC MODAL */}
           {screenshots.length > 0 && (
             <div style={{ borderTop: '0.5px solid ' + t.border, paddingTop: '16px', marginBottom: '16px' }}>
               <div style={{ fontSize: '11px', fontWeight: '500', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: '12px' }}>Screenshots</div>
