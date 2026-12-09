@@ -3,7 +3,7 @@ import api from '../api/api';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { themes } from '../theme';
-import { getMultiCurrency, convertCurrency } from '../utils/currency';
+import { convertCurrency, CurrencySelector } from '../utils/currency';
 
 const columns = [
   { key:'pending',         label:'Pending',         color:'#f59e0b' },
@@ -50,6 +50,7 @@ const Sales = () => {
   const [newComment,   setNewComment]   = useState('');
   const [filterPeriod, setFilterPeriod] = useState('all');
   const [screenshots,  setScreenshots]  = useState([]);
+  const [currency,     setCurrency]     = useState('USD'); // <-- ÉTAT POUR LA DEVISE
   
   const [form, setForm] = useState({ 
     title:'', client_id:'', amount:'', status:'pending', description:'', deal_date:'', current_step: 1,
@@ -201,8 +202,8 @@ const Sales = () => {
             <strong>Client:</strong> ${sale.client?.name || 'N/A'}<br>
             <strong>Project:</strong> ${sale.title}<br>
             <strong>Date:</strong> ${new Date().toLocaleDateString('en-GB')}<br>
-            ${isInvoice ? `<strong>Total Amount:</strong> ${convertCurrency(sale.amount, 'USD')} / ${convertCurrency(sale.amount, 'EUR')} / ${convertCurrency(sale.amount, 'XAF')} / ${convertCurrency(sale.amount, 'RUB')} / ${convertCurrency(sale.amount, 'CNY')}<br>` : ''}
-            ${isInvoice ? `<strong>Deposit (30%):</strong> ${convertCurrency(sale.deposit_amount, 'USD')}<br>` : ''}
+            ${isInvoice ? `<strong>Total Amount:</strong> ${convertCurrency(sale.amount, currency)}<br>` : ''}
+            ${isInvoice ? `<strong>Deposit (30%):</strong> ${convertCurrency(sale.deposit_amount, currency)}<br>` : ''}
           </div>
 
           ${isInvoice ? `
@@ -216,11 +217,11 @@ const Sales = () => {
               <tbody>
                 <tr>
                   <td>${sale.title} - ${isDeposit ? 'Deposit (30%)' : 'Final Payment (70%)'}</td>
-                  <td>${convertCurrency(invoiceAmount, 'USD')} / ${convertCurrency(invoiceAmount, 'EUR')} / ${convertCurrency(invoiceAmount, 'XAF')} / ${convertCurrency(invoiceAmount, 'RUB')} / ${convertCurrency(invoiceAmount, 'CNY')}</td>
+                  <td>${convertCurrency(invoiceAmount, currency)}</td>
                 </tr>
               </tbody>
             </table>
-            <div class="total">Total: ${convertCurrency(invoiceAmount, 'USD')} / ${convertCurrency(invoiceAmount, 'EUR')} / ${convertCurrency(invoiceAmount, 'XAF')} / ${convertCurrency(invoiceAmount, 'RUB')} / ${convertCurrency(invoiceAmount, 'CNY')}</div>
+            <div class="total">Total: ${convertCurrency(invoiceAmount, currency)}</div>
             <div class="footer">
               <div>Thank you for your business!</div>
             </div>
@@ -342,7 +343,8 @@ const Sales = () => {
             <h2 style={{ fontSize:'20px', fontWeight:'500', color: t.textPrimary }}>Sales</h2>
             <p style={{ fontSize:'13px', color: t.textMuted, marginTop:'2px' }}>{sales.length} total deals</p>
           </div>
-          <div style={{ display:'flex', gap:'8px' }}>
+          <div style={{ display:'flex', gap:'8px', alignItems: 'center' }}>
+            <CurrencySelector selected={currency} onChange={setCurrency} t={t} />
             <button onClick={exportCSV} style={{ padding:'9px 14px', background: t.surface, border:'0.5px solid '+t.border, borderRadius:'8px', fontSize:'13px', color: t.textSecond, cursor:'pointer' }}>
               Export CSV
             </button>
@@ -358,25 +360,13 @@ const Sales = () => {
           <div style={{ background: t.surface, border:'0.5px solid '+t.border, borderRadius:'10px', padding:'14px', position:'relative', overflow:'hidden' }}>
             <div style={{ position:'absolute', top:0, left:0, width:'3px', height:'100%', background:'#34d399' }} />
             <div style={{ fontSize:'11px', color: t.textMuted, textTransform:'uppercase', letterSpacing:'.06em', marginBottom:'4px' }}>Revenue</div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-              <div style={{ fontSize: '16px', fontWeight: '500', color: t.textPrimary }}>{getMultiCurrency(totalRevenue).USD}</div>
-              <div style={{ fontSize: '11px', color: t.textMuted }}>{getMultiCurrency(totalRevenue).EUR}</div>
-              <div style={{ fontSize: '11px', color: t.textMuted }}>{getMultiCurrency(totalRevenue).XAF}</div>
-              <div style={{ fontSize: '11px', color: t.textMuted }}>{getMultiCurrency(totalRevenue).RUB}</div>
-              <div style={{ fontSize: '11px', color: t.textMuted }}>{getMultiCurrency(totalRevenue).CNY}</div>
-            </div>
+            <div style={{ fontSize: '18px', fontWeight: '500', color: t.textPrimary }}>{convertCurrency(totalRevenue, currency)}</div>
           </div>
 
           <div style={{ background: t.surface, border:'0.5px solid '+t.border, borderRadius:'10px', padding:'14px', position:'relative', overflow:'hidden' }}>
             <div style={{ position:'absolute', top:0, left:0, width:'3px', height:'100%', background:'#60a5fa' }} />
             <div style={{ fontSize:'11px', color: t.textMuted, textTransform:'uppercase', letterSpacing:'.06em', marginBottom:'4px' }}>Pipeline</div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-              <div style={{ fontSize: '16px', fontWeight: '500', color: t.textPrimary }}>{getMultiCurrency(pipeline).USD}</div>
-              <div style={{ fontSize: '11px', color: t.textMuted }}>{getMultiCurrency(pipeline).EUR}</div>
-              <div style={{ fontSize: '11px', color: t.textMuted }}>{getMultiCurrency(pipeline).XAF}</div>
-              <div style={{ fontSize: '11px', color: t.textMuted }}>{getMultiCurrency(pipeline).RUB}</div>
-              <div style={{ fontSize: '11px', color: t.textMuted }}>{getMultiCurrency(pipeline).CNY}</div>
-            </div>
+            <div style={{ fontSize: '18px', fontWeight: '500', color: t.textPrimary }}>{convertCurrency(pipeline, currency)}</div>
           </div>
 
           <div style={{ background: t.surface, border:'0.5px solid '+t.border, borderRadius:'10px', padding:'14px', position:'relative', overflow:'hidden' }}>
@@ -486,7 +476,7 @@ const Sales = () => {
                   </div>
                   <span style={{ fontSize:'10px', color: t.textMuted, background: t.bg, borderRadius:'20px', padding:'1px 6px' }}>{colDeals.length}</span>
                 </div>
-                <div style={{ fontSize:'10px', color: t.textMuted, marginBottom:'12px' }}>{getMultiCurrency(colTotal).USD}</div>
+                <div style={{ fontSize:'10px', color: t.textMuted, marginBottom:'12px' }}>{convertCurrency(colTotal, currency)}</div>
 
                 {colDeals.map(deal => (
                   <div key={deal.id} onClick={() => openDeal(deal)} style={{ background: t.bg, border:'0.5px solid '+t.border, borderLeft:'3px solid '+col.color, borderRadius:'8px', padding:'10px', marginBottom:'8px', cursor:'pointer' }}>
@@ -497,12 +487,8 @@ const Sales = () => {
                       {deal.deposit_paid ? 'Deposit paid' : 'Deposit pending'}
                     </div>
 
-                    <div style={{ display:'flex', flexDirection:'column', gap:'2px' }}>
-                      <span style={{ fontSize:'12px', fontWeight:'500', color: t.textPrimary }}>{convertCurrency(deal.amount, 'USD')}</span>
-                      <span style={{ fontSize:'10px', color: t.textMuted }}>{convertCurrency(deal.amount, 'EUR')}</span>
-                      <span style={{ fontSize:'10px', color: t.textMuted }}>{convertCurrency(deal.amount, 'XAF')}</span>
-                      <span style={{ fontSize:'10px', color: t.textMuted }}>{convertCurrency(deal.amount, 'RUB')}</span>
-                      <span style={{ fontSize:'10px', color: t.textMuted }}>{convertCurrency(deal.amount, 'CNY')}</span>
+                    <div style={{ fontSize:'12px', fontWeight:'500', color: t.textPrimary }}>
+                      {convertCurrency(deal.amount, currency)}
                     </div>
 
                     {deal.deal_date && <span style={{ fontSize:'9px', color: t.textMuted }}>{new Date(deal.deal_date).toLocaleDateString('en-GB')}</span>}
@@ -543,11 +529,7 @@ const Sales = () => {
             <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', paddingBottom:'8px', borderBottom:'0.5px solid '+t.border }}>
               <span style={{ fontSize:'12px', color: t.textMuted }}>Amount</span>
               <div style={{ textAlign:'right' }}>
-                <div style={{ fontSize:'12px', fontWeight:'500', color:'#34d399' }}>{convertCurrency(selected.amount, 'USD')}</div>
-                <div style={{ fontSize:'11px', color: t.textMuted }}>{convertCurrency(selected.amount, 'EUR')}</div>
-                <div style={{ fontSize:'11px', color: t.textMuted }}>{convertCurrency(selected.amount, 'XAF')}</div>
-                <div style={{ fontSize:'11px', color: t.textMuted }}>{convertCurrency(selected.amount, 'RUB')}</div>
-                <div style={{ fontSize:'11px', color: t.textMuted }}>{convertCurrency(selected.amount, 'CNY')}</div>
+                <div style={{ fontSize:'12px', fontWeight:'500', color:'#34d399' }}>{convertCurrency(selected.amount, currency)}</div>
               </div>
             </div>
             <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', paddingBottom:'8px', borderBottom:'0.5px solid '+t.border }}>

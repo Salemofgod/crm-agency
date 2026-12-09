@@ -4,7 +4,7 @@ import api from '../api/api';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { themes } from '../theme';
-import { getMultiCurrency } from '../utils/currency';
+import { convertCurrency, CurrencySelector } from '../utils/currency';
 
 const Dashboard = () => {
   const { user } = useAuth();
@@ -17,6 +17,7 @@ const Dashboard = () => {
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [pendingClosure, setPendingClosure] = useState([]);
+  const [currency, setCurrency] = useState('USD'); // <-- État pour la devise
 
   useEffect(() => {
     const fetchData = async () => {
@@ -30,7 +31,8 @@ const Dashboard = () => {
         setClients(clientsRes.data);
         setTasks(tasksRes.data);
 
-        if (user?.role === 'dg' || user?.role === 'admin') {
+        // Seul le DG voit les projets en attente de clôture
+        if (user?.role === 'dg') {
           const pending = salesRes.data.filter(s => s.current_step === 6 && s.status !== 'won');
           setPendingClosure(pending);
         }
@@ -74,12 +76,17 @@ const Dashboard = () => {
 
   return (
     <div>
-      <div style={{ marginBottom: '24px' }}>
-        <h2 style={{ fontSize: '20px', fontWeight: '500', color: t.textPrimary }}>Dashboard</h2>
-        <p style={{ fontSize: '13px', color: t.textMuted, marginTop: '2px' }}>Welcome back, {user?.name}</p>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
+        <div>
+          <h2 style={{ fontSize: '20px', fontWeight: '500', color: t.textPrimary }}>Dashboard</h2>
+          <p style={{ fontSize: '13px', color: t.textMuted, marginTop: '2px' }}>Welcome back, {user?.name}</p>
+        </div>
+        {/* SÉLECTEUR DE DEVISE */}
+        <CurrencySelector selected={currency} onChange={setCurrency} t={t} />
       </div>
 
-      {pendingClosure.length > 0 && (
+      {/* BANDEAU PENDING CLOSURE - UNIQUEMENT POUR LE DG */}
+      {user?.role === 'dg' && pendingClosure.length > 0 && (
         <div style={{ background: '#3b2100', border: '0.5px solid #f59e0b', borderRadius: '10px', padding: '16px', marginBottom: '20px' }}>
           <div style={{ fontSize: '14px', fontWeight: '500', color: '#f59e0b', marginBottom: '12px' }}>Pending Closure Validation</div>
           {pendingClosure.map(sale => (
@@ -107,13 +114,7 @@ const Dashboard = () => {
         <div style={{ background: t.surface, border: '0.5px solid ' + t.border, borderRadius: '10px', padding: '16px', position: 'relative', overflow: 'hidden' }}>
           <div style={{ position: 'absolute', top: 0, left: 0, width: '3px', height: '100%', background: '#34d399' }} />
           <div style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: '8px' }}>REVENUE (WON)</div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-            <div style={{ fontSize: '16px', fontWeight: '500', color: t.textPrimary }}>{getMultiCurrency(totalRevenue).USD}</div>
-            <div style={{ fontSize: '11px', color: t.textMuted }}>{getMultiCurrency(totalRevenue).EUR}</div>
-            <div style={{ fontSize: '11px', color: t.textMuted }}>{getMultiCurrency(totalRevenue).XAF}</div>
-            <div style={{ fontSize: '11px', color: t.textMuted }}>{getMultiCurrency(totalRevenue).RUB}</div>
-            <div style={{ fontSize: '11px', color: t.textMuted }}>{getMultiCurrency(totalRevenue).CNY}</div>
-          </div>
+          <div style={{ fontSize: '18px', fontWeight: '500', color: t.textPrimary }}>{convertCurrency(totalRevenue, currency)}</div>
           <div style={{ fontSize: '11px', color: '#34d399', marginTop: '4px' }}>+8% vs last month</div>
         </div>
 
@@ -132,39 +133,18 @@ const Dashboard = () => {
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '16px' }}>
-        <div style={{ background: t.surface, border: '0.5px solid ' + t.border, borderRadius: '10px', padding: '20px' }}>
-          <div style={{ fontSize: '11px', fontWeight: '500', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: '20px' }}>REVENUE — LAST 6 MONTHS</div>
-          <div style={{ display: 'flex', alignItems: 'flex-end', gap: '8px', height: '200px' }}>
-            {monthlyRevenue.map((val, i) => {
-              const height = (val / maxRevenue) * 100;
-              return (
-                <div key={i} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
-                  <div style={{ width: '100%', height: '160px', display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
-                    <div style={{ width: '80%', height: height + '%', background: '#6366f1', borderRadius: '4px 4px 0 0', minHeight: '4px', transition: 'all .3s' }} title={`$${val.toLocaleString()}`} />
-                  </div>
-                  <div style={{ fontSize: '10px', color: t.textMuted }}>{months[i]}</div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
-        <div style={{ background: t.surface, border: '0.5px solid ' + t.border, borderRadius: '10px', padding: '20px' }}>
-          <div style={{ fontSize: '11px', fontWeight: '500', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: '16px' }}>RECENT DEALS</div>
-          {['pending', 'in_progress', 'won', 'lost'].map(status => {
-            const count = sales.filter(s => s.status === status).length;
-            const total = sales.filter(s => s.status === status).reduce((sum, s) => sum + parseFloat(s.amount || 0), 0);
+      {/* GRAPHIQUE SEUL SUR TOUTE LA LARGEUR */}
+      <div style={{ background: t.surface, border: '0.5px solid ' + t.border, borderRadius: '10px', padding: '20px' }}>
+        <div style={{ fontSize: '11px', fontWeight: '500', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: '20px' }}>REVENUE — LAST 6 MONTHS</div>
+        <div style={{ display: 'flex', alignItems: 'flex-end', gap: '8px', height: '200px' }}>
+          {monthlyRevenue.map((val, i) => {
+            const height = (val / maxRevenue) * 100;
             return (
-              <div key={status} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0', borderBottom: '0.5px solid ' + t.border }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: status === 'won' ? '#34d399' : status === 'lost' ? '#f87171' : status === 'pending' ? '#f59e0b' : '#60a5fa' }} />
-                  <span style={{ fontSize: '13px', color: t.textPrimary, textTransform: 'capitalize' }}>{status.replace('_', ' ')}</span>
+              <div key={i} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
+                <div style={{ width: '100%', height: '160px', display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
+                  <div style={{ width: '80%', height: height + '%', background: '#6366f1', borderRadius: '4px 4px 0 0', minHeight: '4px', transition: 'all .3s' }} title={convertCurrency(val, currency)} />
                 </div>
-                <div style={{ textAlign: 'right' }}>
-                  <div style={{ fontSize: '13px', fontWeight: '500', color: status === 'won' ? '#34d399' : t.textPrimary }}>{getMultiCurrency(total).USD}</div>
-                  <div style={{ fontSize: '10px', color: t.textMuted }}>{count} deals</div>
-                </div>
+                <div style={{ fontSize: '10px', color: t.textMuted }}>{months[i]}</div>
               </div>
             );
           })}
