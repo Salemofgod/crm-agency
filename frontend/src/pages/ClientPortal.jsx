@@ -108,6 +108,7 @@ const ClientPortal = () => {
   const [selectedSale, setSelectedSale] = useState(null);
   const [comments, setComments] = useState([]);
   const [screenshots, setScreenshots] = useState([]);
+  const [previewImage, setPreviewImage] = useState(null); // <-- NOUVEAU : pour le modal
 
   useEffect(() => {
     const fetchData = async () => {
@@ -256,6 +257,26 @@ const ClientPortal = () => {
 
   return (
     <div style={{ display: 'flex', gap: '20px' }}>
+      {/* MODAL POUR AFFICHER L'IMAGE EN GRAND */}
+      {previewImage && (
+        <div 
+          onClick={() => setPreviewImage(null)}
+          style={{
+            position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh',
+            background: 'rgba(0,0,0,0.8)', zIndex: 9999, display: 'flex',
+            alignItems: 'center', justifyContent: 'center', cursor: 'pointer'
+          }}
+        >
+          <img src={previewImage} alt="Preview" style={{ maxWidth: '90%', maxHeight: '90%', objectFit: 'contain', borderRadius: '8px' }} />
+          <button 
+            onClick={() => setPreviewImage(null)}
+            style={{ position: 'absolute', top: '20px', right: '20px', background: '#fff', border: 'none', borderRadius: '50%', width: '40px', height: '40px', fontSize: '20px', cursor: 'pointer', fontWeight: 'bold' }}
+          >
+            ×
+          </button>
+        </div>
+      )}
+
       <div style={{ flex: 1 }}>
         <div style={{ marginBottom: '24px' }}>
           <h2 style={{ fontSize: '24px', fontWeight: '500', color: t.textPrimary }}>Welcome, {user.name}</h2>
@@ -379,7 +400,7 @@ const ClientPortal = () => {
             )}
           </div>
 
-          {/* SCREENSHOTS - CORRIGÉ */}
+          {/* SCREENSHOTS AVEC MODAL */}
           {screenshots.length > 0 && (
             <div style={{ borderTop: '0.5px solid ' + t.border, paddingTop: '16px', marginBottom: '16px' }}>
               <div style={{ fontSize: '11px', fontWeight: '500', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: '12px' }}>Screenshots</div>
@@ -387,16 +408,15 @@ const ClientPortal = () => {
                 {screenshots.map(ss => (
                   <div 
                     key={ss.id} 
-                    onClick={() => {
-                      const win = window.open();
-                      win.document.write(`<img src="${ss.image_url}" style="max-width: 100%; max-height: 100vh; display: block; margin: auto;" />`);
-                    }}
+                    onClick={() => setPreviewImage(ss.image_url)}
                     style={{ cursor: 'pointer' }}
                   >
                     <img 
                       src={ss.image_url} 
                       alt="Screenshot" 
-                      style={{ width: '100%', height: '60px', objectFit: 'cover', borderRadius: '6px', border: '0.5px solid ' + t.border }} 
+                      style={{ width: '100%', height: '60px', objectFit: 'cover', borderRadius: '6px', border: '0.5px solid ' + t.border, transition: 'transform .2s' }} 
+                      onMouseOver={e => e.currentTarget.style.transform = 'scale(1.05)'}
+                      onMouseOut={e => e.currentTarget.style.transform = 'scale(1)'}
                     />
                   </div>
                 ))}
