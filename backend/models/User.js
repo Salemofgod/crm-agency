@@ -8,6 +8,16 @@ const User = sequelize.define('User', {
   password: { type: DataTypes.STRING(255), allowNull: false },
   role:     { type: DataTypes.STRING(20), defaultValue: 'commercial' },
   team_id:  { type: DataTypes.INTEGER, allowNull: true },
+  
+  // Nouveaux champs pour les rôles Client, Stagiaire, DG
+  client_id:  { type: DataTypes.INTEGER, allowNull: true },
+  status:     { type: DataTypes.STRING(50), allowNull: true },
+  start_date: { type: DataTypes.DATEONLY, allowNull: true },
+  end_date:   { type: DataTypes.DATEONLY, allowNull: true },
+
+  // Nouveau champ pour l'avatar
+  avatar:     { type: DataTypes.TEXT, allowNull: true },
+
 }, {
   tableName: 'users',
   timestamps: true,
