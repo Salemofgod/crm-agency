@@ -4,7 +4,7 @@ import api from '../api/api';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { themes } from '../theme';
-import { convertCurrency } from '../utils/currency';
+import { convertCurrency } from '../utils/currency.jsx'; // <-- AJOUTÉ .jsx
 import CurrencySelector from '../components/CurrencySelector';
 
 const Dashboard = () => {

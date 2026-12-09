@@ -1,4 +1,4 @@
-// Fixed exchange rates (Base: 1 USD)
+// Taux de change fixes (Base: 1 USD)
 export const RATES = {
   USD: 1,
   EUR: 0.92,

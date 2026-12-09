@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { SYMBOLS } from '../utils/currency';
+import { SYMBOLS } from '../utils/currency.jsx'; // <-- Import avec .jsx
 
 const CurrencySelector = ({ selected, onChange, t }) => {
   const [open, setOpen] = useState(false);
