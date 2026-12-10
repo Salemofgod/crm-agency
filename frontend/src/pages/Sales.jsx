@@ -354,12 +354,12 @@ const Sales = () => {
                     </div>
                     {deal.deal_date && <span style={{ fontSize:'9px', color: t.textMuted }}>{new Date(deal.deal_date).toLocaleDateString('en-GB')}</span>}
                     {!isViewer && !isDg && (
-                      <div style={{ display:'flex', gap:'4px', marginTop:'8px', flexWrap:'wrap' }}>
-                        {col.key !== 'pending'     && <button onClick={e=>{e.stopPropagation();moveDeal(deal,'pending');}}     style={{ padding:'2px 6px', background:'transparent', border:'0.5px solid '+t.border, borderRadius:'4px', fontSize:'9px', color: t.textMuted, cursor:'pointer' }}>Pend</button>}
-                        {col.key !== 'in_progress' && <button onClick={e=>{e.stopPropagation();moveDeal(deal,'in_progress');}} style={{ padding:'2px 6px', background:'transparent', border:'0.5px solid #60a5fa', borderRadius:'4px', fontSize:'9px', color:'#60a5fa', cursor:'pointer' }}>Active</button>}
-                        {col.key !== 'contract_signed' && <button onClick={e=>{e.stopPropagation();moveDeal(deal,'contract_signed');}} style={{ padding:'2px 6px', background:'transparent', border:'0.5px solid #c084fc', borderRadius:'4px', fontSize:'9px', color:'#c084fc', cursor:'pointer' }}>Sign</button>}
-                        {col.key !== 'won'         && <button onClick={e=>{e.stopPropagation();moveDeal(deal,'won');}}         style={{ padding:'2px 6px', background:'transparent', border:'0.5px solid #34d399', borderRadius:'4px', fontSize:'9px', color:'#34d399', cursor:'pointer' }}>Won</button>}
-                        {col.key !== 'lost'        && <button onClick={e=>{e.stopPropagation();moveDeal(deal,'lost');}}        style={{ padding:'2px 6px', background:'transparent', border:'0.5px solid #f87171', borderRadius:'4px', fontSize:'9px', color:'#f87171', cursor:'pointer' }}>Lost</button>}
+                      <div style={{ display:'flex', gap:'6px', marginTop:'10px', flexWrap:'wrap' }}>
+                        {col.key !== 'pending'     && <button onClick={e=>{e.stopPropagation();moveDeal(deal,'pending');}}     style={{ padding:'5px 10px', background:'transparent', border:'0.5px solid '+t.border, borderRadius:'6px', fontSize:'12px', color: t.textMuted, cursor:'pointer' }}>Pend</button>}
+                        {col.key !== 'in_progress' && <button onClick={e=>{e.stopPropagation();moveDeal(deal,'in_progress');}} style={{ padding:'5px 10px', background:'transparent', border:'0.5px solid #60a5fa', borderRadius:'6px', fontSize:'12px', color:'#60a5fa', cursor:'pointer' }}>Active</button>}
+                        {col.key !== 'contract_signed' && <button onClick={e=>{e.stopPropagation();moveDeal(deal,'contract_signed');}} style={{ padding:'5px 10px', background:'transparent', border:'0.5px solid #c084fc', borderRadius:'6px', fontSize:'12px', color:'#c084fc', cursor:'pointer' }}>Sign</button>}
+                        {col.key !== 'won'         && <button onClick={e=>{e.stopPropagation();moveDeal(deal,'won');}}         style={{ padding:'5px 10px', background:'transparent', border:'0.5px solid #34d399', borderRadius:'6px', fontSize:'12px', color:'#34d399', cursor:'pointer' }}>Won</button>}
+                        {col.key !== 'lost'        && <button onClick={e=>{e.stopPropagation();moveDeal(deal,'lost');}}        style={{ padding:'5px 10px', background:'transparent', border:'0.5px solid #f87171', borderRadius:'6px', fontSize:'12px', color:'#f87171', cursor:'pointer' }}>Lost</button>}
                       </div>
                     )}
                   </div>
@@ -407,18 +407,18 @@ const Sales = () => {
             )}
           </div>
 
-          <div style={{ display:'flex', flexDirection:'column', gap:'8px', marginBottom:'16px' }}>
+          <div style={{ display:'flex', flexDirection:'column', gap:'10px', marginBottom:'16px' }}>
             {selected.status === 'contract_signed' && (
-              <button onClick={() => printDocument(selected, 'contract')} style={{ width:'100%', padding:'10px', background:'#c084fc', color:'#fff', border:'none', borderRadius:'8px', fontSize:'13px', fontWeight:'500', cursor:'pointer' }}>Print Contract PDF</button>
+              <button onClick={() => printDocument(selected, 'contract')} style={{ width:'100%', padding:'14px', background:'#c084fc', color:'#fff', border:'none', borderRadius:'8px', fontSize:'15px', fontWeight:'500', cursor:'pointer' }}>Print Contract PDF</button>
             )}
             {selected.deposit_paid && (
-              <button onClick={() => printDocument(selected, 'deposit')} style={{ width:'100%', padding:'10px', background:'#60a5fa', color:'#fff', border:'none', borderRadius:'8px', fontSize:'13px', fontWeight:'500', cursor:'pointer' }}>Print Deposit Invoice (30%)</button>
+              <button onClick={() => printDocument(selected, 'deposit')} style={{ width:'100%', padding:'14px', background:'#60a5fa', color:'#fff', border:'none', borderRadius:'8px', fontSize:'15px', fontWeight:'500', cursor:'pointer' }}>Print Deposit Invoice (30%)</button>
             )}
             {selected.status === 'won' && (
-              <button onClick={() => printDocument(selected, 'final')} style={{ width:'100%', padding:'10px', background:'#34d399', color:'#fff', border:'none', borderRadius:'8px', fontSize:'13px', fontWeight:'500', cursor:'pointer' }}>Print Final Invoice (70%)</button>
+              <button onClick={() => printDocument(selected, 'final')} style={{ width:'100%', padding:'14px', background:'#34d399', color:'#fff', border:'none', borderRadius:'8px', fontSize:'15px', fontWeight:'500', cursor:'pointer' }}>Print Final Invoice (70%)</button>
             )}
             {selected.status === 'won' && (
-              <button onClick={() => cancelContract(selected)} style={{ width:'100%', padding:'10px', background:'#f87171', color:'#fff', border:'none', borderRadius:'8px', fontSize:'13px', fontWeight:'500', cursor:'pointer' }}>Cancel Contract</button>
+              <button onClick={() => cancelContract(selected)} style={{ width:'100%', padding:'14px', background:'#f87171', color:'#fff', border:'none', borderRadius:'8px', fontSize:'15px', fontWeight:'500', cursor:'pointer' }}>Cancel Contract</button>
             )}
           </div>
 
