@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { ThemeProvider, useTheme } from './context/ThemeContext';
+import { LanguageProvider, useLanguage } from './context/LanguageContext'; // <-- NOUVEAU
 import { themes } from './theme';
 import { useAuth } from './context/AuthContext';
 import { useState, useEffect } from 'react';
@@ -17,11 +18,13 @@ import Tasks     from './pages/Tasks';
 import Users     from './pages/admin/Users';
 import ClientPortal from './pages/ClientPortal';
 import ClientSettings from './pages/ClientSettings';
-import ClientInvoices from './pages/ClientInvoices'; // <-- NOUVEAU
+import ClientInvoices from './pages/ClientInvoices';
+import Expenses from './pages/Expenses'; // <-- NOUVEAU
 
 const Topbar = () => {
   const { user, logout } = useAuth();
   const { dark, toggle } = useTheme();
+  const { lang, setLang, t: tr } = useLanguage(); // <-- NOUVEAU
   const t = themes[dark ? 'dark' : 'light'];
   const [notifs,     setNotifs]     = useState([]);
   const [showNotifs, setShowNotifs] = useState(false);
@@ -66,17 +69,25 @@ const Topbar = () => {
   return (
     <div style={{ height: '56px', background: t.surface, borderBottom: '0.5px solid ' + t.border, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 28px', position: 'sticky', top: 0, zIndex: 50 }}>
       <div style={{ fontSize: '13px', color: t.textMuted }}>
-        Welcome back, <span style={{ color: t.textPrimary, fontWeight: '500' }}>{user?.name}</span>
+        {tr('welcome')}, <span style={{ color: t.textPrimary, fontWeight: '500' }}>{user?.name}</span>
       </div>
 
       <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+        {/* NOUVEAU : Bouton de langue */}
+        <button 
+          onClick={() => setLang(lang === 'en' ? 'fr' : 'en')} 
+          style={{ background: t.bg, border: '0.5px solid ' + t.border, borderRadius: '8px', padding: '6px 10px', fontSize: '12px', cursor: 'pointer', color: t.textSecond }}
+        >
+          {lang === 'en' ? '🇫🇷 FR' : '🇬🇧 EN'}
+        </button>
+
         <button onClick={toggle} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '16px', color: t.textSecond, padding: '4px' }}>
           {dark ? 'Light' : 'Dark'}
         </button>
 
         <div style={{ position: 'relative' }}>
           <button onClick={() => { setShowNotifs(!showNotifs); setShowUser(false); }} style={{ background: t.bg, border: '0.5px solid ' + t.border, borderRadius: '8px', cursor: 'pointer', padding: '6px 10px', display: 'flex', alignItems: 'center', gap: '6px', color: t.textSecond, fontSize: '12px' }}>
-            Notifications
+            {tr('notifications')}
             {notifs.length > 0 && (
               <span style={{ background: '#f87171', color: '#fff', fontSize: '10px', fontWeight: '700', padding: '1px 6px', borderRadius: '20px' }}>
                 {notifs.length}
@@ -85,8 +96,8 @@ const Topbar = () => {
           </button>
           {showNotifs && (
             <div style={{ position: 'absolute', top: '42px', right: '0', width: '300px', background: t.surface, border: '0.5px solid ' + t.border, borderRadius: '10px', padding: '12px', zIndex: 100, boxShadow: '0 8px 24px rgba(0,0,0,0.15)' }}>
-              <div style={{ fontSize: '11px', fontWeight: '600', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: '10px' }}>Notifications</div>
-              {notifs.length === 0 && <p style={{ fontSize: '12px', color: t.textMuted, textAlign: 'center', padding: '12px' }}>No alerts</p>}
+              <div style={{ fontSize: '11px', fontWeight: '600', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: '10px' }}>{tr('notifications')}</div>
+              {notifs.length === 0 && <p style={{ fontSize: '12px', color: t.textMuted, textAlign: 'center', padding: '12px' }}>{tr('noAlerts')}</p>}
               {notifs.map((n, i) => (
                 <div key={i} style={{ padding: '8px 10px', borderRadius: '6px', marginBottom: '6px', fontSize: '12px', lineHeight: '1.4', background: n.type === 'error' ? '#3b0f0f' : '#3b2100', color: n.type === 'error' ? '#f87171' : '#f59e0b' }}>
                   {n.message}
@@ -115,7 +126,7 @@ const Topbar = () => {
                 <div style={{ fontSize: '11px', color: '#818cf8', textTransform: 'capitalize', marginTop: '2px' }}>{user?.role}</div>
               </div>
               <button onClick={logout} style={{ width: '100%', padding: '8px 12px', background: 'transparent', border: 'none', borderRadius: '6px', fontSize: '13px', color: '#f87171', cursor: 'pointer', textAlign: 'left' }}>
-                Logout
+                {tr('logout')}
               </button>
             </div>
           )}
@@ -161,11 +172,12 @@ const AppRoutes = () => (
       
       <Route path="/sales" element={<ProtectedRoute><Layout><Sales /></Layout></ProtectedRoute>} />
       <Route path="/tasks" element={<ProtectedRoute><Layout><Tasks /></Layout></ProtectedRoute>} />
+      <Route path="/expenses" element={<ProtectedRoute><Layout><Expenses /></Layout></ProtectedRoute>} /> {/* <-- NOUVEAU */}
       <Route path="/admin/users" element={<RoleBasedRoute roles={['admin']}><Layout><Users /></Layout></RoleBasedRoute>} />
       
       <Route path="/my-projects" element={<RoleBasedRoute roles={['client']}><Layout><ClientPortal /></Layout></RoleBasedRoute>} />
       <Route path="/my-settings" element={<RoleBasedRoute roles={['client']}><Layout><ClientSettings /></Layout></RoleBasedRoute>} />
-      <Route path="/my-invoices" element={<RoleBasedRoute roles={['client']}><Layout><ClientInvoices /></Layout></RoleBasedRoute>} /> {/* <-- NOUVEAU */}
+      <Route path="/my-invoices" element={<RoleBasedRoute roles={['client']}><Layout><ClientInvoices /></Layout></RoleBasedRoute>} />
       
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
@@ -175,7 +187,9 @@ const AppRoutes = () => (
 const App = () => (
   <ThemeProvider>
     <AuthProvider>
-      <AppRoutes />
+      <LanguageProvider> {/* <-- NOUVEAU */}
+        <AppRoutes />
+      </LanguageProvider>
     </AuthProvider>
   </ThemeProvider>
 );
