@@ -101,6 +101,7 @@ const Sales = () => {
     } catch (err) { alert(err.response?.data?.message || 'Error.'); }
   };
 
+  // FONCTION POUR ANNULER LE CONTRAT
   const cancelContract = async (sale) => {
     if (!window.confirm('Cancel this contract? This action is irreversible.')) return;
     try {
