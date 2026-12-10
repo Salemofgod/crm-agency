@@ -2,11 +2,13 @@ import { useEffect, useState } from 'react';
 import api from '../api/api';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
+import { useLanguage } from '../context/LanguageContext';
 import { themes } from '../theme';
 
 const ClientSettings = () => {
   const { user } = useAuth();
   const { dark } = useTheme();
+  const { t: tr } = useLanguage();
   const t = themes[dark ? 'dark' : 'light'];
 
   const [client, setClient] = useState(null);
@@ -75,14 +77,14 @@ const ClientSettings = () => {
 
   return (
     <div style={{ maxWidth: '600px', margin: '0 auto' }}>
-      <h2 style={{ fontSize: '24px', fontWeight: '500', color: t.textPrimary, marginBottom: '8px' }}>Company Profile</h2>
+      <h2 style={{ fontSize: '24px', fontWeight: '500', color: t.textPrimary, marginBottom: '8px' }}>{tr('companyProfileTitle')}</h2>
       <p style={{ fontSize: '14px', color: t.textMuted, marginBottom: '24px' }}>Customize your brand information.</p>
 
       <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
         
         {/* LOGO */}
         <div style={{ background: t.surface, border: '0.5px solid ' + t.border, borderRadius: '12px', padding: '20px' }}>
-          <label style={{ fontSize: '12px', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.05em', marginBottom: '12px', display: 'block' }}>Company Logo</label>
+          <label style={{ fontSize: '12px', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.05em', marginBottom: '12px', display: 'block' }}>{tr('logo')}</label>
           <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
             {form.company_logo ? (
               <img src={form.company_logo} alt="Logo" style={{ width: '80px', height: '80px', borderRadius: '12px', objectFit: 'cover', background: t.bg }} />
@@ -91,7 +93,7 @@ const ClientSettings = () => {
             )}
             <div>
               <input type="file" accept="image/*" onChange={handleLogoUpload} style={{ display: 'none' }} id="logo-upload" />
-              <label htmlFor="logo-upload" style={{ display: 'inline-block', padding: '8px 16px', background: t.bg, border: '0.5px solid ' + t.border, borderRadius: '8px', fontSize: '13px', color: t.textSecond, cursor: 'pointer' }}>Upload Logo</label>
+              <label htmlFor="logo-upload" style={{ display: 'inline-block', padding: '8px 16px', background: t.bg, border: '0.5px solid ' + t.border, borderRadius: '8px', fontSize: '13px', color: t.textSecond, cursor: 'pointer' }}>{tr('uploadScreenshot')}</label>
               {form.company_logo && <p style={{ fontSize: '11px', color: t.textMuted, marginTop: '8px' }}>Logo uploaded</p>}
             </div>
           </div>
@@ -100,12 +102,12 @@ const ClientSettings = () => {
         {/* INFOS ENTREPRISE */}
         <div style={{ background: t.surface, border: '0.5px solid ' + t.border, borderRadius: '12px', padding: '20px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-            <label style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase' }}>Company Name</label>
+            <label style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase' }}>{tr('companyName')}</label>
             <input value={form.company_name} onChange={e => setForm({ ...form, company_name: e.target.value })} style={{ padding: '9px 12px', background: t.inputBg, border: '0.5px solid ' + t.border, borderRadius: '8px', fontSize: '13px', color: t.textPrimary, outline: 'none' }} />
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-            <label style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase' }}>Company Status</label>
+            <label style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase' }}>{tr('companyStatus')}</label>
             <select value={form.company_status} onChange={e => setForm({ ...form, company_status: e.target.value })} style={{ padding: '9px 12px', background: t.inputBg, border: '0.5px solid ' + t.border, borderRadius: '8px', fontSize: '13px', color: t.textPrimary, outline: 'none' }}>
               <option value="SARL">SARL</option>
               <option value="SARLU">SARLU</option>
@@ -118,22 +120,22 @@ const ClientSettings = () => {
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-            <label style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase' }}>Company Address</label>
+            <label style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase' }}>{tr('companyAddress')}</label>
             <input value={form.company_address} onChange={e => setForm({ ...form, company_address: e.target.value })} style={{ padding: '9px 12px', background: t.inputBg, border: '0.5px solid ' + t.border, borderRadius: '8px', fontSize: '13px', color: t.textPrimary, outline: 'none' }} placeholder="123 Main Street, City" />
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-            <label style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase' }}>Company Email</label>
+            <label style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase' }}>{tr('companyEmail')}</label>
             <input value={form.company_email} onChange={e => setForm({ ...form, company_email: e.target.value })} style={{ padding: '9px 12px', background: t.inputBg, border: '0.5px solid ' + t.border, borderRadius: '8px', fontSize: '13px', color: t.textPrimary, outline: 'none' }} placeholder="contact@company.com" />
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-            <label style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase' }}>Company Phone</label>
+            <label style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase' }}>{tr('companyPhone')}</label>
             <input value={form.company_phone} onChange={e => setForm({ ...form, company_phone: e.target.value })} style={{ padding: '9px 12px', background: t.inputBg, border: '0.5px solid ' + t.border, borderRadius: '8px', fontSize: '13px', color: t.textPrimary, outline: 'none' }} placeholder="+33 6 12 34 56 78" />
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-            <label style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase' }}>Company Website</label>
+            <label style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase' }}>{tr('companyWebsite')}</label>
             <input value={form.company_website} onChange={e => setForm({ ...form, company_website: e.target.value })} style={{ padding: '9px 12px', background: t.inputBg, border: '0.5px solid ' + t.border, borderRadius: '8px', fontSize: '13px', color: t.textPrimary, outline: 'none' }} placeholder="https://www.company.com" />
           </div>
         </div>
@@ -143,13 +145,13 @@ const ClientSettings = () => {
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             <input type="checkbox" id="white_label" checked={form.white_label} onChange={e => setForm({ ...form, white_label: e.target.checked })} style={{ width: '18px', height: '18px', cursor: 'pointer' }} />
             <label htmlFor="white_label" style={{ fontSize: '14px', color: t.textPrimary, cursor: 'pointer' }}>
-              Enable White Label (use my logo on invoices and contracts)
+              {tr('whiteLabel')}
             </label>
           </div>
         </div>
 
         <button type="submit" disabled={saving} style={{ padding: '12px', background: '#6366f1', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '14px', fontWeight: '500', cursor: 'pointer', opacity: saving ? 0.7 : 1 }}>
-          {saving ? 'Saving...' : 'Save Profile'}
+          {saving ? 'Saving...' : tr('saveProfile')}
         </button>
       </form>
     </div>
