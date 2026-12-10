@@ -1,7 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { ThemeProvider, useTheme } from './context/ThemeContext';
-import { LanguageProvider, useLanguage } from './context/LanguageContext'; // <-- NOUVEAU
+import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { themes } from './theme';
 import { useAuth } from './context/AuthContext';
 import { useState, useEffect } from 'react';
@@ -19,12 +19,12 @@ import Users     from './pages/admin/Users';
 import ClientPortal from './pages/ClientPortal';
 import ClientSettings from './pages/ClientSettings';
 import ClientInvoices from './pages/ClientInvoices';
-import Expenses from './pages/Expenses'; // <-- NOUVEAU
+import Expenses from './pages/Expenses';
 
 const Topbar = () => {
   const { user, logout } = useAuth();
   const { dark, toggle } = useTheme();
-  const { lang, setLang, t: tr } = useLanguage(); // <-- NOUVEAU
+  const { lang, setLang, t: tr } = useLanguage();
   const t = themes[dark ? 'dark' : 'light'];
   const [notifs,     setNotifs]     = useState([]);
   const [showNotifs, setShowNotifs] = useState(false);
@@ -45,21 +45,13 @@ const Topbar = () => {
           due.setHours(0, 0, 0, 0);
           const diffDays = Math.round((due - today) / (1000 * 60 * 60 * 24));
           if (diffDays < 0) {
-            alerts.push({
-              message: 'Warning: ' + task.title + ' is overdue by ' + Math.abs(diffDays) + ' day(s)',
-              type: 'error'
-            });
+            alerts.push({ message: 'Warning: ' + task.title + ' is overdue by ' + Math.abs(diffDays) + ' day(s)', type: 'error' });
           } else if (diffDays <= 2) {
-            alerts.push({
-              message: 'Reminder: ' + task.title + ' is due in ' + diffDays + ' day(s)',
-              type: 'warning'
-            });
+            alerts.push({ message: 'Reminder: ' + task.title + ' is due in ' + diffDays + ' day(s)', type: 'warning' });
           }
         });
         setNotifs(alerts);
-      } catch (err) {
-        console.error(err);
-      }
+      } catch (err) { console.error(err); }
     };
     fetchNotifs();
     const iv = setInterval(fetchNotifs, 60000);
@@ -73,11 +65,7 @@ const Topbar = () => {
       </div>
 
       <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-        {/* NOUVEAU : Bouton de langue */}
-        <button 
-          onClick={() => setLang(lang === 'en' ? 'fr' : 'en')} 
-          style={{ background: t.bg, border: '0.5px solid ' + t.border, borderRadius: '8px', padding: '6px 10px', fontSize: '12px', cursor: 'pointer', color: t.textSecond }}
-        >
+        <button onClick={() => setLang(lang === 'en' ? 'fr' : 'en')} style={{ background: t.bg, border: '0.5px solid ' + t.border, borderRadius: '8px', padding: '6px 10px', fontSize: '12px', cursor: 'pointer', color: t.textSecond }}>
           {lang === 'en' ? '🇫🇷 FR' : '🇬🇧 EN'}
         </button>
 
@@ -89,9 +77,7 @@ const Topbar = () => {
           <button onClick={() => { setShowNotifs(!showNotifs); setShowUser(false); }} style={{ background: t.bg, border: '0.5px solid ' + t.border, borderRadius: '8px', cursor: 'pointer', padding: '6px 10px', display: 'flex', alignItems: 'center', gap: '6px', color: t.textSecond, fontSize: '12px' }}>
             {tr('notifications')}
             {notifs.length > 0 && (
-              <span style={{ background: '#f87171', color: '#fff', fontSize: '10px', fontWeight: '700', padding: '1px 6px', borderRadius: '20px' }}>
-                {notifs.length}
-              </span>
+              <span style={{ background: '#f87171', color: '#fff', fontSize: '10px', fontWeight: '700', padding: '1px 6px', borderRadius: '20px' }}>{notifs.length}</span>
             )}
           </button>
           {showNotifs && (
@@ -99,9 +85,7 @@ const Topbar = () => {
               <div style={{ fontSize: '11px', fontWeight: '600', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: '10px' }}>{tr('notifications')}</div>
               {notifs.length === 0 && <p style={{ fontSize: '12px', color: t.textMuted, textAlign: 'center', padding: '12px' }}>{tr('noAlerts')}</p>}
               {notifs.map((n, i) => (
-                <div key={i} style={{ padding: '8px 10px', borderRadius: '6px', marginBottom: '6px', fontSize: '12px', lineHeight: '1.4', background: n.type === 'error' ? '#3b0f0f' : '#3b2100', color: n.type === 'error' ? '#f87171' : '#f59e0b' }}>
-                  {n.message}
-                </div>
+                <div key={i} style={{ padding: '8px 10px', borderRadius: '6px', marginBottom: '6px', fontSize: '12px', lineHeight: '1.4', background: n.type === 'error' ? '#3b0f0f' : '#3b2100', color: n.type === 'error' ? '#f87171' : '#f59e0b' }}>{n.message}</div>
               ))}
             </div>
           )}
@@ -144,9 +128,7 @@ const Layout = ({ children }) => {
       <Sidebar />
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
         <Topbar />
-        <main style={{ flex: 1, padding: '28px 32px', background: t.bg }}>
-          {children}
-        </main>
+        <main style={{ flex: 1, padding: '28px 32px', background: t.bg }}>{children}</main>
       </div>
     </div>
   );
@@ -154,9 +136,7 @@ const Layout = ({ children }) => {
 
 const HomeRedirect = () => {
   const { user } = useAuth();
-  if (user?.role === 'client') {
-    return <Navigate to="/my-projects" replace />;
-  }
+  if (user?.role === 'client') return <Navigate to="/my-projects" replace />;
   return <Dashboard />;
 };
 
@@ -164,21 +144,16 @@ const AppRoutes = () => (
   <BrowserRouter>
     <Routes>
       <Route path="/login" element={<Login />} />
-      
       <Route path="/" element={<ProtectedRoute><Layout><HomeRedirect /></Layout></ProtectedRoute>} />
-      
       <Route path="/clients" element={<ProtectedRoute><Layout><Clients /></Layout></ProtectedRoute>} />
       <Route path="/clients/:id" element={<ProtectedRoute><Layout><ClientDetails /></Layout></ProtectedRoute>} />
-      
       <Route path="/sales" element={<ProtectedRoute><Layout><Sales /></Layout></ProtectedRoute>} />
       <Route path="/tasks" element={<ProtectedRoute><Layout><Tasks /></Layout></ProtectedRoute>} />
-      <Route path="/expenses" element={<ProtectedRoute><Layout><Expenses /></Layout></ProtectedRoute>} /> {/* <-- NOUVEAU */}
+      <Route path="/expenses" element={<ProtectedRoute><Layout><Expenses /></Layout></ProtectedRoute>} />
       <Route path="/admin/users" element={<RoleBasedRoute roles={['admin']}><Layout><Users /></Layout></RoleBasedRoute>} />
-      
       <Route path="/my-projects" element={<RoleBasedRoute roles={['client']}><Layout><ClientPortal /></Layout></RoleBasedRoute>} />
       <Route path="/my-settings" element={<RoleBasedRoute roles={['client']}><Layout><ClientSettings /></Layout></RoleBasedRoute>} />
       <Route path="/my-invoices" element={<RoleBasedRoute roles={['client']}><Layout><ClientInvoices /></Layout></RoleBasedRoute>} />
-      
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   </BrowserRouter>
@@ -187,7 +162,7 @@ const AppRoutes = () => (
 const App = () => (
   <ThemeProvider>
     <AuthProvider>
-      <LanguageProvider> {/* <-- NOUVEAU */}
+      <LanguageProvider>
         <AppRoutes />
       </LanguageProvider>
     </AuthProvider>
