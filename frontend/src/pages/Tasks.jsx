@@ -44,7 +44,8 @@ const Tasks = () => {
   
   const [form, setForm] = useState({ 
     title: '', description: '', status: 'todo', priority: 'medium', 
-    start_date: '', due_date: '', deadline: '', client_id: '', sale_id: '' 
+    start_date: '', due_date: '', deadline: '', client_id: '', sale_id: '',
+    project_step: 1 // <-- NOUVEAU
   });
 
   const fetchAll = async () => {
@@ -66,7 +67,8 @@ const Tasks = () => {
   const resetForm = () => {
     setForm({ 
       title: '', description: '', status: 'todo', priority: 'medium', 
-      start_date: '', due_date: '', deadline: '', client_id: '', sale_id: '' 
+      start_date: '', due_date: '', deadline: '', client_id: '', sale_id: '',
+      project_step: 1 // <-- NOUVEAU
     });
     setEditId(null);
     setShowForm(false);
@@ -95,7 +97,8 @@ const Tasks = () => {
       due_date: task.due_date || '',
       deadline: task.deadline || '',
       client_id: task.client_id || '',
-      sale_id: task.sale_id || ''
+      sale_id: task.sale_id || '',
+      project_step: task.project_step || 1 // <-- NOUVEAU
     });
     setEditId(task.id);
     setShowForm(true);
@@ -187,6 +190,17 @@ const Tasks = () => {
                 <option value="high">High</option>
               </select>
             </div>
+
+            {/* NOUVEAU : Project Step */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+              <label style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.05em' }}>Project Step</label>
+              <select value={form.project_step} onChange={e => setForm({...form, project_step: parseInt(e.target.value)})} style={{ padding: '9px 12px', background: t.inputBg, border: '0.5px solid ' + t.border, borderRadius: '8px', fontSize: '13px', color: t.textPrimary, outline: 'none' }}>
+                {PROJECT_STEPS.map(step => (
+                  <option key={step.value} value={step.value}>{step.label}</option>
+                ))}
+              </select>
+            </div>
+
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
               <label style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.05em' }}>Start date</label>
               <input value={form.start_date || ''} onChange={e => setForm({...form, start_date: e.target.value})} style={{ padding: '9px 12px', background: t.inputBg, border: '0.5px solid ' + t.border, borderRadius: '8px', fontSize: '13px', color: t.textPrimary, outline: 'none' }} type="date" />
@@ -230,6 +244,11 @@ const Tasks = () => {
                   
                   {task.client && <div style={{ fontSize: '12px', color: '#6366f1', marginBottom: '4px' }}>{task.client.name}</div>}
                   {task.sale && <div style={{ fontSize: '11px', color: t.textMuted, marginBottom: '8px', fontStyle: 'italic' }}>Project: {task.sale.title}</div>}
+
+                  {/* NOUVEAU : Affichage de l'étape du projet */}
+                  <div style={{ fontSize: '10px', color: '#818cf8', marginBottom: '8px' }}>
+                    Step {task.project_step || 1}: {PROJECT_STEPS.find(s => s.value === (task.project_step || 1))?.label.split(' - ')[1]}
+                  </div>
                   
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: (isViewer || isDg || isClient) ? '0' : '10px' }}>
                     <span style={{ ...priorityStyle[task.priority], fontSize: '11px', padding: '2px 8px', borderRadius: '20px', fontWeight: '500' }}>{task.priority}</span>

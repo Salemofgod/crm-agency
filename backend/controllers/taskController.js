@@ -56,7 +56,8 @@ const createTask = async (req, res) => {
     if (!canWrite(req)) {
       return res.status(403).json({ message: 'You do not have permission to create tasks.' });
     }
-    const { title, description, status, priority, start_date, due_date, deadline, client_id, sale_id, assigned_to } = req.body;
+    // AJOUT DE project_step
+    const { title, description, status, priority, start_date, due_date, deadline, project_step, client_id, sale_id, assigned_to } = req.body;
     
     if (!title) return res.status(400).json({ message: 'Task title is required.' });
     
@@ -68,6 +69,7 @@ const createTask = async (req, res) => {
       start_date,
       due_date, 
       deadline,
+      project_step: project_step || 1, // <-- NOUVEAU
       client_id: client_id || null, 
       sale_id: sale_id || null,
       assigned_to: assigned_to || req.user.id,
@@ -87,7 +89,8 @@ const updateTask = async (req, res) => {
     const task = await Task.findByPk(req.params.id);
     if (!task) return res.status(404).json({ message: 'Task not found.' });
 
-    const { title, description, status, priority, start_date, due_date, deadline, client_id, sale_id, assigned_to } = req.body;
+    // AJOUT DE project_step
+    const { title, description, status, priority, start_date, due_date, deadline, project_step, client_id, sale_id, assigned_to } = req.body;
     
     await task.update({ 
       title, 
@@ -97,6 +100,7 @@ const updateTask = async (req, res) => {
       start_date,
       due_date, 
       deadline,
+      project_step, // <-- NOUVEAU
       client_id: client_id || null, 
       sale_id: sale_id || null, 
       assigned_to 

@@ -8,10 +8,11 @@ const Task = sequelize.define('Task', {
   status:      { type: DataTypes.ENUM('todo', 'in_progress', 'done'), defaultValue: 'todo' },
   priority:    { type: DataTypes.ENUM('low', 'medium', 'high'), defaultValue: 'medium' },
   
-  // Les 3 champs de dates
-  start_date:  { type: DataTypes.DATEONLY }, // Date de début
-  due_date:    { type: DataTypes.DATEONLY }, // Date de fin prévisionnelle (existait déjà)
-  deadline:    { type: DataTypes.DATEONLY }, // Date limite absolue
+  start_date:  { type: DataTypes.DATEONLY },
+  due_date:    { type: DataTypes.DATEONLY },
+  deadline:    { type: DataTypes.DATEONLY },
+
+  project_step:{ type: DataTypes.INTEGER, defaultValue: 1 },
   
   client_id:   { type: DataTypes.INTEGER },
   sale_id:     { type: DataTypes.INTEGER },
