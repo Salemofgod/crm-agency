@@ -18,12 +18,12 @@ const priorityStyle = {
 };
 
 const PROJECT_STEPS = [
-  { value: 1, labelKey: 'stepAnalysis',       label: '1 - Needs Analysis (IT)' },
-  { value: 2, labelKey: 'stepStrategy',       label: '2 - Market Study (Marketing)' },
-  { value: 3, labelKey: 'stepProspecting',    label: '3 - Prospecting (Commercial)' },
-  { value: 4, labelKey: 'stepContract',       label: '4 - Contract (Legal)' },
-  { value: 5, labelKey: 'stepImplementation', label: '5 - Implementation (IT)' },
-  { value: 6, labelKey: 'stepClosure',        label: '6 - Closure (DG)' },
+  { value: 1, labelKey: 'stepAnalysis',       label: 'Needs Analysis (IT)' },
+  { value: 2, labelKey: 'stepStrategy',       label: 'Market Study (Marketing)' },
+  { value: 3, labelKey: 'stepProspecting',    label: 'Prospecting (Commercial)' },
+  { value: 4, labelKey: 'stepContract',       label: 'Contract (Legal)' },
+  { value: 5, labelKey: 'stepImplementation', label: 'Implementation (IT)' },
+  { value: 6, labelKey: 'stepClosure',        label: 'Closure (DG)' },
 ];
 
 const Tasks = () => {
@@ -44,14 +44,14 @@ const Tasks = () => {
   const [loading,  setLoading]  = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [editId,   setEditId]   = useState(null);
-  
+
   const [selectedTask, setSelectedTask] = useState(null);
   const [taskScreenshots, setTaskScreenshots] = useState([]);
   const [taskComments, setTaskComments] = useState([]);
   const [newComment, setNewComment] = useState('');
 
-  const [form, setForm] = useState({ 
-    title: '', description: '', status: 'todo', priority: 'medium', 
+  const [form, setForm] = useState({
+    title: '', description: '', status: 'todo', priority: 'medium',
     start_date: '', due_date: '', deadline: '', client_id: '', sale_id: '',
     project_step: 1
   });
@@ -59,7 +59,7 @@ const Tasks = () => {
   const fetchAll = async () => {
     try {
       const [taskRes, clientRes, salesRes] = await Promise.all([
-        api.get('/tasks'), 
+        api.get('/tasks'),
         api.get('/clients'),
         api.get('/sales')
       ]);
@@ -73,8 +73,8 @@ const Tasks = () => {
   useEffect(() => { fetchAll(); }, []);
 
   const resetForm = () => {
-    setForm({ 
-      title: '', description: '', status: 'todo', priority: 'medium', 
+    setForm({
+      title: '', description: '', status: 'todo', priority: 'medium',
       start_date: '', due_date: '', deadline: '', client_id: '', sale_id: '',
       project_step: 1
     });
@@ -82,17 +82,30 @@ const Tasks = () => {
     setShowForm(false);
   };
 
+  const cleanPayload = (data) => {
+    const payload = { ...data };
+    if (!payload.client_id) payload.client_id = null;
+    if (!payload.sale_id) payload.sale_id = null;
+    payload.start_date = payload.start_date && payload.start_date !== 'Invalid date' ? payload.start_date : null;
+    payload.due_date   = payload.due_date   && payload.due_date   !== 'Invalid date' ? payload.due_date   : null;
+    payload.deadline   = payload.deadline   && payload.deadline   !== 'Invalid date' ? payload.deadline   : null;
+    return payload;
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
+      const payload = cleanPayload(form);
       if (editId) {
-        await api.put('/tasks/' + editId, form);
+        await api.put('/tasks/' + editId, payload);
       } else {
-        await api.post('/tasks', form);
+        await api.post('/tasks', payload);
       }
       resetForm();
       fetchAll();
-    } catch (err) { alert(err.response?.data?.message || tr('errorSavingTask')); }
+    } catch (err) {
+      alert(err.response?.data?.message || tr('errorSavingTask'));
+    }
   };
 
   const handleEdit = (task) => {
@@ -133,7 +146,7 @@ const Tasks = () => {
     catch (err) { console.error(err); }
   };
 
-  const availableSales = form.client_id 
+  const availableSales = form.client_id
     ? sales.filter(s => String(s.client_id) === String(form.client_id))
     : [];
 
@@ -183,6 +196,19 @@ const Tasks = () => {
       const cRes = await api.get('/comments/task/' + selectedTask.id);
       setTaskComments(cRes.data);
     } catch (err) { console.error(err); }
+  };
+
+  const handleCloseStep = async () => {
+    if (!selectedTask?.sale_id) return;
+    if (!window.confirm(tr('closeStepConfirm'))) return;
+    try {
+      await api.post('/tasks/close-step', { sale_id: selectedTask.sale_id });
+      fetchAll();
+      const updated = await api.get('/tasks/' + selectedTask.id);
+      setSelectedTask(updated.data);
+    } catch (err) {
+      alert(err.response?.data?.message || tr('closeStepError'));
+    }
   };
 
   if (loading) return <p style={{ color: t.textMuted, padding: '20px' }}>{tr('loading')}</p>;
@@ -255,12 +281,12 @@ const Tasks = () => {
                 <label style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.05em' }}>{tr('projectStep')}</label>
                 <select value={form.project_step} onChange={e => setForm({...form, project_step: parseInt(e.target.value)})} style={{ padding: '9px 12px', background: t.inputBg, border: '0.5px solid ' + t.border, borderRadius: '8px', fontSize: '13px', color: t.textPrimary, outline: 'none' }}>
                   {PROJECT_STEPS.map(step => (
-                    <option 
-                      key={step.value} 
+                    <option
+                      key={step.value}
                       value={step.value}
                       disabled={!canSetStep6 && step.value === 6}
                     >
-                      {tr(step.labelKey) || step.label}
+                      {step.value} - {tr(step.labelKey) || step.label}
                     </option>
                   ))}
                 </select>
@@ -309,24 +335,24 @@ const Tasks = () => {
                 {colTasks.map(task => {
                   const stepObj = PROJECT_STEPS.find(s => s.value === (task.project_step || 1));
                   return (
-                    <div 
-                      key={task.id} 
+                    <div
+                      key={task.id}
                       onClick={() => openTask(task)}
                       style={{ background: t.bg, border: '0.5px solid ' + (selectedTask?.id === task.id ? '#6366f1' : t.border), borderLeft: '3px solid ' + col.color, borderRadius: '8px', padding: '12px', marginBottom: '10px', cursor: 'pointer' }}
                     >
                       <div style={{ fontSize: '13px', fontWeight: '500', color: t.textPrimary, marginBottom: '4px' }}>{task.title}</div>
                       {task.description && <div style={{ fontSize: '12px', color: t.textMuted, marginBottom: '6px' }}>{task.description}</div>}
-                      
+
                       {task.client && <div style={{ fontSize: '12px', color: '#6366f1', marginBottom: '4px' }}>{task.client.name}</div>}
                       {task.sale && <div style={{ fontSize: '11px', color: t.textMuted, marginBottom: '8px', fontStyle: 'italic' }}>{tr('project')}: {task.sale.title}</div>}
 
                       <div style={{ fontSize: '10px', color: '#818cf8', marginBottom: '8px' }}>
-                        {tr('step')} {task.project_step || 1} : {tr(stepObj?.labelKey)?.replace(/^\d+ - /, '') || stepObj?.label}
+                        {tr('step')} {task.project_step || 1} : {tr(stepObj?.labelKey) || stepObj?.label}
                       </div>
-                      
+
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: (isViewer || isDg || isClient) ? '0' : '10px' }}>
                         <span style={{ ...priorityStyle[task.priority], fontSize: '11px', padding: '2px 8px', borderRadius: '20px', fontWeight: '500' }}>{tr(task.priority)}</span>
-                        
+
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', alignItems: 'flex-end' }}>
                           {task.start_date && <span style={{ fontSize: '10px', color: t.textMuted }}>{tr('startDate')}: {task.start_date}</span>}
                           {task.due_date && <span style={{ fontSize: '10px', color: t.textMuted }}>{tr('dueDate')}: {task.due_date}</span>}
@@ -368,6 +394,22 @@ const Tasks = () => {
             <div style={{ fontSize: '11px', color: t.textMuted }}>{tr('client')}</div>
             <div style={{ fontSize: '13px', color: t.textPrimary }}>{selectedTask.client?.name || '—'}</div>
           </div>
+
+          {selectedTask.sale_id && !isViewer && !isDg && !isClient && (
+            <div style={{ borderTop: '0.5px solid ' + t.border, paddingTop: '16px', marginBottom: '16px' }}>
+              <button
+                onClick={handleCloseStep}
+                style={{
+                  width: '100%', padding: '10px',
+                  background: '#34d399', color: '#fff', border: 'none',
+                  borderRadius: '8px', fontSize: '13px', fontWeight: '500',
+                  cursor: 'pointer'
+                }}
+              >
+                {tr('closeStep')} {selectedTask.project_step || 1}
+              </button>
+            </div>
+          )}
 
           <div style={{ borderTop: '0.5px solid ' + t.border, paddingTop: '16px', marginBottom: '16px' }}>
             <div style={{ fontSize: '11px', fontWeight: '500', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: '12px' }}>{tr('screenshots')}</div>

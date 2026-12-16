@@ -119,6 +119,10 @@ const translations = {
     stepShortContract: 'Contract',
     stepShortImplementation: 'Implementation',
     stepShortClosure: 'Closure',
+
+    closeStep: 'Close step',
+    closeStepConfirm: 'Close this step? All tasks of this step will be marked as done.',
+    closeStepError: 'Failed to close step.',
   },
   fr: {
     dashboard: 'Tableau de bord', clients: 'Clients', sales: 'Ventes', tasks: 'Tâches',
@@ -238,6 +242,10 @@ const translations = {
     stepShortContract: 'Contrat',
     stepShortImplementation: 'Mise en œuvre',
     stepShortClosure: 'Clôture',
+
+    closeStep: 'Clôturer l\'étape',
+    closeStepConfirm: 'Clôturer cette étape ? Toutes les tâches de cette étape passeront en terminé.',
+    closeStepError: 'Échec de la clôture de l\'étape.',
   },
 };
 
