@@ -9,8 +9,8 @@ const translations = {
     logout: 'Logout', notifications: 'Notifications', noAlerts: 'No alerts',
 
     // Common
-    welcome: 'Welcome back', addClient: '+ Add client', addDeal: '+ New deal',
-    addUser: '+ Add user', addTask: '+ New task', addExpense: '+ Add expense',
+    welcome: 'Welcome back', addClient: 'Add client', addDeal: 'New deal',
+    addUser: 'Add user', addTask: 'New task', addExpense: 'Add expense',
     search: 'Search...', exportCSV: 'Export CSV', printPDF: 'Print PDF',
     title: 'Title', client: 'Client', amount: 'Amount', status: 'Status',
     date: 'Date', description: 'Description', notes: 'Notes', category: 'Category',
@@ -66,7 +66,7 @@ const translations = {
     signIn: 'Sign in', emailLabel: 'Email', passwordLabel: 'Password',
     welcomeBack: 'Welcome back', signInTo: 'Sign in to CrmAgency',
 
-    // Tasks (NOUVEAU)
+    // Tasks
     loading: 'Loading...',
     newTask: 'New task',
     editTask: 'Edit task',
@@ -107,8 +107,8 @@ const translations = {
     logout: 'Déconnexion', notifications: 'Notifications', noAlerts: 'Aucune alerte',
 
     // Common
-    welcome: 'Bon retour', addClient: '+ Ajouter client', addDeal: '+ Nouvelle affaire',
-    addUser: '+ Ajouter utilisateur', addTask: '+ Nouvelle tâche', addExpense: '+ Ajouter un frais',
+    welcome: 'Bon retour', addClient: 'Ajouter client', addDeal: 'Nouvelle affaire',
+    addUser: 'Ajouter utilisateur', addTask: 'Nouvelle tâche', addExpense: 'Ajouter un frais',
     search: 'Rechercher...', exportCSV: 'Exporter CSV', printPDF: 'Imprimer PDF',
     title: 'Titre', client: 'Client', amount: 'Montant', status: 'Statut',
     date: 'Date', description: 'Description', notes: 'Notes', category: 'Catégorie',
@@ -164,7 +164,7 @@ const translations = {
     signIn: 'Se connecter', emailLabel: 'Email', passwordLabel: 'Mot de passe',
     welcomeBack: 'Bon retour', signInTo: 'Connectez-vous à CrmAgency',
 
-    // Tasks (NOUVEAU)
+    // Tasks
     loading: 'Chargement...',
     newTask: 'Nouvelle tâche',
     editTask: 'Modifier la tâche',

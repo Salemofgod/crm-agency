@@ -18,12 +18,12 @@ const priorityStyle = {
 };
 
 const PROJECT_STEPS = [
-  { value: 1, labelKey: 'stepAnalysis',       shortKey: 'analysis',       label: '1 - Needs Analysis (IT)' },
-  { value: 2, labelKey: 'stepStrategy',       shortKey: 'strategy',       label: '2 - Market Study (Marketing)' },
-  { value: 3, labelKey: 'stepProspecting',    shortKey: 'prospecting',    label: '3 - Prospecting (Commercial)' },
-  { value: 4, labelKey: 'stepContract',       shortKey: 'contract',       label: '4 - Contract (Legal)' },
-  { value: 5, labelKey: 'stepImplementation', shortKey: 'implementation', label: '5 - Implementation (IT)' },
-  { value: 6, labelKey: 'stepClosure',        shortKey: 'closure',        label: '6 - Closure (DG)' },
+  { value: 1, labelKey: 'stepAnalysis',       label: '1 - Needs Analysis (IT)' },
+  { value: 2, labelKey: 'stepStrategy',       label: '2 - Market Study (Marketing)' },
+  { value: 3, labelKey: 'stepProspecting',    label: '3 - Prospecting (Commercial)' },
+  { value: 4, labelKey: 'stepContract',       label: '4 - Contract (Legal)' },
+  { value: 5, labelKey: 'stepImplementation', label: '5 - Implementation (IT)' },
+  { value: 6, labelKey: 'stepClosure',        label: '6 - Closure (DG)' },
 ];
 
 const Tasks = () => {
@@ -127,7 +127,7 @@ const Tasks = () => {
 
   const deleteTask = async (id) => {
     if (!isAdmin) return;
-    if (!window.confirm(tr('deleteTaskConfirm') || 'Supprimer cette tâche ?')) return;
+    if (!window.confirm(tr('deleteTaskConfirm') || 'Delete this task?')) return;
     try { await api.delete('/tasks/' + id); fetchAll(); setSelectedTask(null); }
     catch (err) { console.error(err); }
   };
@@ -166,7 +166,7 @@ const Tasks = () => {
   };
 
   const handleDeleteScreenshot = async (id) => {
-    if (!window.confirm(tr('deleteScreenshotConfirm') || 'Supprimer cette capture ?')) return;
+    if (!window.confirm(tr('deleteScreenshotConfirm') || 'Delete this screenshot?')) return;
     try {
       await api.delete('/screenshots/' + id);
       const ssRes = await api.get('/screenshots/task/' + selectedTask.id);
@@ -313,8 +313,9 @@ const Tasks = () => {
                       {task.client && <div style={{ fontSize: '12px', color: '#6366f1', marginBottom: '4px' }}>{task.client.name}</div>}
                       {task.sale && <div style={{ fontSize: '11px', color: t.textMuted, marginBottom: '8px', fontStyle: 'italic' }}>{tr('project')}: {task.sale.title}</div>}
 
+                      {/* CORRIGÉ : on enlève le double numéro */}
                       <div style={{ fontSize: '10px', color: '#818cf8', marginBottom: '8px' }}>
-                        {tr('step')} {task.project_step || 1}: {tr(stepObj?.labelKey) || stepObj?.label}
+                        {tr('step')} {task.project_step || 1} : {tr(stepObj?.labelKey)?.replace(/^\d+ - /, '') || stepObj?.label}
                       </div>
                       
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: (isViewer || isDg || isClient) ? '0' : '10px' }}>
