@@ -1,23 +1,25 @@
 import { NavLink } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
+import { useLanguage } from '../context/LanguageContext';
 import { themes } from '../theme';
-
-const links = [
-  { to: '/',        label: 'Dashboard' },
-  { to: '/clients', label: 'Clients'   },
-  { to: '/sales',   label: 'Sales'     },
-  { to: '/tasks',   label: 'Tasks'     },
-];
-
-const initials = name => name?.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
 
 const Sidebar = () => {
   const { user } = useAuth();
   const { dark } = useTheme();
+  const { t: tr } = useLanguage();
   const t = themes[dark ? 'dark' : 'light'];
 
   const isClient = user?.role === 'client';
+
+  const links = [
+    { to: '/',        label: tr('dashboard') },
+    { to: '/clients', label: tr('clients')   },
+    { to: '/sales',   label: tr('sales')     },
+    { to: '/tasks',   label: tr('tasks')     },
+  ];
+
+  const initials = name => name?.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
 
   return (
     <aside style={{ width: '210px', minHeight: '100vh', background: t.surface, borderRight: '0.5px solid ' + t.border, display: 'flex', flexDirection: 'column', flexShrink: 0 }}>
@@ -32,8 +34,9 @@ const Sidebar = () => {
         
         {isClient ? (
           <>
-            <div style={{ fontSize: '10px', color: t.textMuted, fontWeight: '600', letterSpacing: '.08em', padding: '8px 10px 6px', textTransform: 'uppercase' }}>Client Portal</div>
-            
+            <div style={{ fontSize: '10px', color: t.textMuted, fontWeight: '600', letterSpacing: '.08em', padding: '8px 10px 6px', textTransform: 'uppercase' }}>
+              {tr('clientPortal') || 'Client Portal'}
+            </div>
             <NavLink to="/my-projects"
               style={({ isActive }) => ({
                 display: 'flex', alignItems: 'center', gap: '10px', padding: '9px 10px',
@@ -44,10 +47,9 @@ const Sidebar = () => {
               })}
             >
               <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: 'currentColor', opacity: .6, flexShrink: 0 }} />
-              My Projects
+              {tr('myProjects')}
             </NavLink>
 
-            {/* NOUVEAU LIEN MY INVOICES */}
             <NavLink to="/my-invoices"
               style={({ isActive }) => ({
                 display: 'flex', alignItems: 'center', gap: '10px', padding: '9px 10px',
@@ -58,7 +60,7 @@ const Sidebar = () => {
               })}
             >
               <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: 'currentColor', opacity: .6, flexShrink: 0 }} />
-              My Invoices
+              {tr('myInvoices')}
             </NavLink>
 
             <NavLink to="/my-settings"
@@ -71,7 +73,7 @@ const Sidebar = () => {
               })}
             >
               <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: 'currentColor', opacity: .6, flexShrink: 0 }} />
-              Company Profile
+              {tr('companyProfile')}
             </NavLink>
           </>
         ) : (
@@ -105,7 +107,7 @@ const Sidebar = () => {
                   })}
                 >
                   <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: 'currentColor', opacity: .6, flexShrink: 0 }} />
-                  Users & Teams
+                  {tr('users')}
                 </NavLink>
               </>
             )}

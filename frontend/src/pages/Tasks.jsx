@@ -313,7 +313,6 @@ const Tasks = () => {
                       {task.client && <div style={{ fontSize: '12px', color: '#6366f1', marginBottom: '4px' }}>{task.client.name}</div>}
                       {task.sale && <div style={{ fontSize: '11px', color: t.textMuted, marginBottom: '8px', fontStyle: 'italic' }}>{tr('project')}: {task.sale.title}</div>}
 
-                      {/* CORRIGÉ : on enlève le double numéro */}
                       <div style={{ fontSize: '10px', color: '#818cf8', marginBottom: '8px' }}>
                         {tr('step')} {task.project_step || 1} : {tr(stepObj?.labelKey)?.replace(/^\d+ - /, '') || stepObj?.label}
                       </div>
