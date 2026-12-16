@@ -3,12 +3,13 @@ import { useNavigate } from 'react-router-dom';
 import api from '../api/api';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
+import { useLanguage } from '../context/LanguageContext';
 import { themes } from '../theme';
 
 const statusStyle = {
-  active:   { bg: '#064e3b', color: '#34d399', label: 'Active'   },
-  inactive: { bg: '#1e2130', color: '#8892b0', label: 'Inactive' },
-  prospect: { bg: '#3b2100', color: '#f59e0b', label: 'Prospect' },
+  active:   { bg: '#064e3b', color: '#34d399', label: 'active'   },
+  inactive: { bg: '#1e2130', color: '#8892b0', label: 'inactive' },
+  prospect: { bg: '#3b2100', color: '#f59e0b', label: 'prospect' },
 };
 
 const avatarColors = [
@@ -25,6 +26,7 @@ const initials = name => name?.split(' ').map(n => n[0]).join('').slice(0, 2).to
 const Clients = () => {
   const { user } = useAuth();
   const { dark } = useTheme();
+  const { t: tr } = useLanguage();
   const t = themes[dark ? 'dark' : 'light'];
   const navigate = useNavigate();
 
@@ -122,19 +124,19 @@ const Clients = () => {
     <div>
       <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom:'20px' }}>
         <div>
-          <h2 style={{ fontSize:'20px', fontWeight:'500', color: t.textPrimary }}>Clients</h2>
-          <p style={{ fontSize:'13px', color: t.textMuted, marginTop:'2px' }}>{clients.length} total clients</p>
+          <h2 style={{ fontSize:'20px', fontWeight:'500', color: t.textPrimary }}>{tr('clients')}</h2>
+          <p style={{ fontSize:'13px', color: t.textMuted, marginTop:'2px' }}>{clients.length} {tr('clients').toLowerCase()}</p>
         </div>
         {!isViewer && !isDg && (
           <button style={{ padding:'9px 18px', background:'#6366f1', color:'#fff', border:'none', borderRadius:'8px', fontSize:'13px', fontWeight:'500', cursor:'pointer' }}
             onClick={() => { resetForm(); setShowForm(true); }}>
-            + Add client
+            {tr('addClient')}
           </button>
         )}
       </div>
 
       <div style={{ display:'flex', gap:'8px', marginBottom:'16px', flexWrap:'wrap', alignItems:'center' }}>
-        {[['all','All'],['active','Active'],['prospect','Prospect'],['inactive','Inactive']].map(([key,label]) => (
+        {[['all',tr('allTime')],['active',tr('active')],['prospect',tr('prospect')],['inactive',tr('inactive')]].map(([key,label]) => (
           <button key={key} onClick={() => setFilter(key)} style={{
             padding:'6px 14px', borderRadius:'20px', fontSize:'12px', fontWeight:'500', cursor:'pointer',
             background: filter === key ? '#6366f1' : t.surface,
@@ -145,7 +147,7 @@ const Clients = () => {
           </button>
         ))}
         <input
-          placeholder="Search..."
+          placeholder={tr('search')}
           value={search}
           onChange={e => setSearch(e.target.value)}
           style={{ padding:'7px 12px', borderRadius:'8px', fontSize:'12px', outline:'none', background: t.surface, border:'0.5px solid '+t.border, color: t.textPrimary, marginLeft:'auto', width:'200px' }}
@@ -161,12 +163,12 @@ const Clients = () => {
       {showForm && !isViewer && !isDg && (
         <div style={{ background: t.surface, border:'0.5px solid '+t.border, borderRadius:'10px', padding:'20px', marginBottom:'16px' }}>
           <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'16px' }}>
-            <span style={{ fontSize:'14px', fontWeight:'500', color: t.textPrimary }}>{editId ? 'Edit client' : 'New client'}</span>
-            <button onClick={resetForm} style={{ background:'transparent', border:'0.5px solid '+t.border, borderRadius:'6px', padding:'5px 12px', fontSize:'12px', color: t.textSecond, cursor:'pointer' }}>Cancel</button>
+            <span style={{ fontSize:'14px', fontWeight:'500', color: t.textPrimary }}>{editId ? tr('edit') + ' ' + tr('client') : tr('addClient')}</span>
+            <button onClick={resetForm} style={{ background:'transparent', border:'0.5px solid '+t.border, borderRadius:'6px', padding:'5px 12px', fontSize:'12px', color: t.textSecond, cursor:'pointer' }}>{tr('cancel')}</button>
           </div>
           <form onSubmit={handleSubmit} style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:'14px' }}>
             {[
-              ['Full name *', 'name',    'text',  'Thomas Dupont'   ],
+              [tr('title') + ' *', 'name',    'text',  'Thomas Dupont'   ],
               ['Email *',     'email',   'email', 'thomas@dupont.fr'],
               ['Phone',       'phone',   'text',  '+33 6 ...'       ],
               ['Company',     'company', 'text',  'Dupont & Co'     ],
@@ -185,7 +187,7 @@ const Clients = () => {
             ))}
 
             <div style={{ display:'flex', flexDirection:'column', gap:'6px' }}>
-              <label style={{ fontSize:'11px', color: t.textMuted, textTransform:'uppercase', letterSpacing:'.05em' }}>Client Type</label>
+              <label style={{ fontSize:'11px', color: t.textMuted, textTransform:'uppercase', letterSpacing:'.05em' }}>{tr('client')} Type</label>
               <select value={form.type} onChange={e => setForm({...form, type: e.target.value})}
                 style={{ padding:'9px 12px', background: t.inputBg, border:'0.5px solid '+t.border, borderRadius:'8px', fontSize:'13px', color: t.textPrimary, outline:'none' }}>
                 <option value="individual">Individual</option>
@@ -214,17 +216,17 @@ const Clients = () => {
             )}
             
             <div style={{ display:'flex', flexDirection:'column', gap:'6px' }}>
-              <label style={{ fontSize:'11px', color: t.textMuted, textTransform:'uppercase', letterSpacing:'.05em' }}>Status</label>
+              <label style={{ fontSize:'11px', color: t.textMuted, textTransform:'uppercase', letterSpacing:'.05em' }}>{tr('status')}</label>
               <select value={form.status} onChange={e => setForm({...form, status: e.target.value})}
                 style={{ padding:'9px 12px', background: t.inputBg, border:'0.5px solid '+t.border, borderRadius:'8px', fontSize:'13px', color: t.textPrimary, outline:'none' }}>
-                <option value="active">Active</option>
-                <option value="inactive">Inactive</option>
-                <option value="prospect">Prospect</option>
+                <option value="active">{tr('active')}</option>
+                <option value="inactive">{tr('inactive')}</option>
+                <option value="prospect">{tr('prospect')}</option>
               </select>
             </div>
 
             <div style={{ display:'flex', flexDirection:'column', gap:'6px' }}>
-              <label style={{ fontSize:'11px', color: t.textMuted, textTransform:'uppercase', letterSpacing:'.05em' }}>Assign to (Owner)</label>
+              <label style={{ fontSize:'11px', color: t.textMuted, textTransform:'uppercase', letterSpacing:'.05em' }}>{tr('client')} Owner</label>
               <select value={form.owner_id} onChange={e => setForm({...form, owner_id: e.target.value})}
                 style={{ padding:'9px 12px', background: t.inputBg, border:'0.5px solid '+t.border, borderRadius:'8px', fontSize:'13px', color: t.textPrimary, outline:'none' }}>
                 <option value="">Select a user...</option>
@@ -233,14 +235,14 @@ const Clients = () => {
             </div>
 
             <div style={{ display:'flex', flexDirection:'column', gap:'6px' }}>
-              <label style={{ fontSize:'11px', color: t.textMuted, textTransform:'uppercase', letterSpacing:'.05em' }}>Notes</label>
+              <label style={{ fontSize:'11px', color: t.textMuted, textTransform:'uppercase', letterSpacing:'.05em' }}>{tr('notes')}</label>
               <input value={form.notes} onChange={e => setForm({...form, notes: e.target.value})}
                 style={{ padding:'9px 12px', background: t.inputBg, border:'0.5px solid '+t.border, borderRadius:'8px', fontSize:'13px', color: t.textPrimary, outline:'none' }}
-                placeholder="Notes..." />
+                placeholder={tr('notes') + '...'} />
             </div>
             <div style={{ gridColumn:'1 / -1' }}>
               <button type="submit" style={{ padding:'9px 18px', background:'#6366f1', color:'#fff', border:'none', borderRadius:'8px', fontSize:'13px', fontWeight:'500', cursor:'pointer' }}>
-                Save client
+                {tr('save')}
               </button>
             </div>
           </form>
@@ -261,7 +263,7 @@ const Clients = () => {
                   {initials(c.name)}
                 </div>
                 <span style={{ fontSize:'11px', padding:'3px 10px', borderRadius:'20px', fontWeight:'500', background: st.bg, color: st.color }}>
-                  {st.label}
+                  {tr(st.label)}
                 </span>
               </div>
 
@@ -304,12 +306,12 @@ const Clients = () => {
                 <div style={{ display:'flex', gap:'10px' }}>
                   {!isViewer && !isDg && (
                     <button onClick={(e) => { e.stopPropagation(); handleEdit(c); }} style={{ background:'none', border:'none', fontSize:'12px', color:'#818cf8', fontWeight:'500', cursor:'pointer' }}>
-                      Edit
+                      {tr('edit')}
                     </button>
                   )}
                   {isAdmin && (
                     <button onClick={(e) => { e.stopPropagation(); handleDelete(c.id); }} style={{ background:'none', border:'none', fontSize:'12px', color:'#f87171', fontWeight:'500', cursor:'pointer' }}>
-                      Delete
+                      {tr('delete')}
                     </button>
                   )}
                 </div>
@@ -321,7 +323,7 @@ const Clients = () => {
 
       {filtered.length === 0 && (
         <div style={{ textAlign:'center', padding:'48px', color: t.textMuted, fontSize:'14px' }}>
-          No clients found.
+          {tr('noClient')}
         </div>
       )}
     </div>
