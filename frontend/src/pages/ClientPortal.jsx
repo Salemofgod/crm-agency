@@ -7,12 +7,12 @@ import { themes } from '../theme';
 import { convertCurrency } from '../utils/currency';
 
 const PROJECT_STEPS = [
-  { value: 1, short: 'Analysis',       label: '1 - Needs Analysis (IT)',        desc: 'Our team analyzes your needs and requirements.' },
-  { value: 2, short: 'Strategy',       label: '2 - Market Study (Marketing)',   desc: 'We study your market and define the strategy.' },
-  { value: 3, short: 'Prospecting',    label: '3 - Prospecting (Commercial)',   desc: 'Our commercial team starts the prospecting phase.' },
-  { value: 4, short: 'Contract',       label: '4 - Contract (Legal)',           desc: 'Contracts and legal documents are prepared and signed.' },
-  { value: 5, short: 'Implementation', label: '5 - Implementation (IT)',        desc: 'Our IT team implements the solution.' },
-  { value: 6, short: 'Closure',        label: '6 - Closure (DG)',               desc: 'The project is reviewed and officially closed by the DG.' },
+  { value: 1, shortKey: 'stepShortAnalysis',       labelKey: 'stepAnalysis',       descKey: 'stepAnalysisDesc' },
+  { value: 2, shortKey: 'stepShortStrategy',       labelKey: 'stepStrategy',       descKey: 'stepStrategyDesc' },
+  { value: 3, shortKey: 'stepShortProspecting',    labelKey: 'stepProspecting',    descKey: 'stepProspectingDesc' },
+  { value: 4, shortKey: 'stepShortContract',       labelKey: 'stepContract',       descKey: 'stepContractDesc' },
+  { value: 5, shortKey: 'stepShortImplementation', labelKey: 'stepImplementation', descKey: 'stepImplementationDesc' },
+  { value: 6, shortKey: 'stepShortClosure',        labelKey: 'stepClosure',        descKey: 'stepClosureDesc' },
 ];
 
 const ProgressBar = ({ currentStep, t }) => {
@@ -27,7 +27,7 @@ const ProgressBar = ({ currentStep, t }) => {
         return (
           <div
             key={s.value}
-            title={s.label}
+            title={s.labelKey}
             style={{
               flex: 1, height: '6px', borderRadius: '3px',
               background: done ? '#34d399' : active ? '#6366f1' : (t.border || '#2a2f45'),
@@ -40,7 +40,7 @@ const ProgressBar = ({ currentStep, t }) => {
   );
 };
 
-const StepTimeline = ({ currentStep, t }) => {
+const StepTimeline = ({ currentStep, t, tr }) => {
   const step = currentStep || 1;
   const isFinished = step === 6;
   return (
@@ -67,9 +67,9 @@ const StepTimeline = ({ currentStep, t }) => {
             </div>
             <div style={{ paddingBottom: i < PROJECT_STEPS.length - 1 ? '10px' : 0, flex: 1 }}>
               <div style={{ fontSize: '12px', fontWeight: active ? '600' : '500', color: done ? '#34d399' : active ? '#818cf8' : t.textMuted }}>
-                {s.label}
+                {tr(s.labelKey)}
               </div>
-              {active && <div style={{ fontSize: '11px', color: t.textSecond, marginTop: '2px', lineHeight: '1.4' }}>{s.desc}</div>}
+              {active && <div style={{ fontSize: '11px', color: t.textSecond, marginTop: '2px', lineHeight: '1.4' }}>{tr(s.descKey)}</div>}
             </div>
           </div>
         );
@@ -155,7 +155,7 @@ const ClientPortal = () => {
     setTimeout(() => win.print(), 500);
   };
 
-  if (loading) return <p style={{ color: t.textMuted, padding: '20px' }}>Loading...</p>;
+  if (loading) return <p style={{ color: t.textMuted, padding: '20px' }}>{tr('loading')}</p>;
 
   return (
     <div style={{ display: 'flex', gap: '20px' }}>
@@ -196,7 +196,7 @@ const ClientPortal = () => {
                   <div style={{ marginTop: '12px', paddingTop: '10px', borderTop: '0.5px solid ' + t.border }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2px' }}>
                       <span style={{ fontSize: '11px', fontWeight: '500', color: isFinished ? '#34d399' : '#818cf8' }}>
-                        {isFinished ? tr('projectFinished') : tr('stepOf', { step }) + ' — ' + currentStepObj?.short}
+                        {isFinished ? tr('projectFinished') : tr('stepOf', { step }) + ' — ' + tr(currentStepObj?.shortKey)}
                       </span>
                       <span style={{ fontSize: '10px', color: t.textMuted }}>{pct}%</span>
                     </div>
@@ -242,7 +242,7 @@ const ClientPortal = () => {
 
           <div style={{ borderTop: '0.5px solid ' + t.border, paddingTop: '16px', marginBottom: '16px' }}>
             <div style={{ fontSize: '11px', fontWeight: '500', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: '12px' }}>{tr('projectProgress')} ({Math.round(((selectedSale.current_step || 1) / 6) * 100)}%)</div>
-            <StepTimeline currentStep={selectedSale.current_step || 1} t={t} />
+            <StepTimeline currentStep={selectedSale.current_step || 1} t={t} tr={tr} />
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '16px' }}>
