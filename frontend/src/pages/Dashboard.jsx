@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import api from '../api/api';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
+import { useLanguage } from '../context/LanguageContext';
 import { themes } from '../theme';
 import { convertCurrency } from '../utils/currency';
 import CurrencySelector from '../components/CurrencySelector';
@@ -10,6 +11,7 @@ import CurrencySelector from '../components/CurrencySelector';
 const Dashboard = () => {
   const { user } = useAuth();
   const { dark } = useTheme();
+  const { t: tr } = useLanguage();
   const t = themes[dark ? 'dark' : 'light'];
   const navigate = useNavigate();
 
@@ -70,7 +72,6 @@ const Dashboard = () => {
   const dealsWon = sales.filter(s => s.status === 'won').length;
   const openTasks = tasks.filter(t => t.status !== 'done').length;
 
-  // Calcul des 6 derniers mois (en partant du mois actuel)
   const today = new Date();
   const last6Months = [];
   for (let i = 5; i >= 0; i--) {
@@ -93,7 +94,6 @@ const Dashboard = () => {
 
   const maxRevenue = Math.max(...monthlyRevenue, 1);
 
-  // Couleurs des priorités
   const priorityColors = {
     low: { bg: '#1e2130', color: '#8892b0' },
     medium: { bg: '#3b2100', color: '#f59e0b' },
@@ -105,23 +105,23 @@ const Dashboard = () => {
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
         <div>
-          <h2 style={{ fontSize: '20px', fontWeight: '500', color: t.textPrimary }}>Dashboard</h2>
-          <p style={{ fontSize: '13px', color: t.textMuted, marginTop: '2px' }}>Welcome back, {user?.name}</p>
+          <h2 style={{ fontSize: '20px', fontWeight: '500', color: t.textPrimary }}>{tr('dashboard')}</h2>
+          <p style={{ fontSize: '13px', color: t.textMuted, marginTop: '2px' }}>{tr('welcome')}, {user?.name}</p>
         </div>
         <CurrencySelector selected={currency} onChange={setCurrency} t={t} />
       </div>
 
       {user?.role === 'dg' && pendingClosure.length > 0 && (
         <div style={{ background: '#3b2100', border: '0.5px solid #f59e0b', borderRadius: '10px', padding: '16px', marginBottom: '20px' }}>
-          <div style={{ fontSize: '14px', fontWeight: '500', color: '#f59e0b', marginBottom: '12px' }}>Pending Closure Validation</div>
+          <div style={{ fontSize: '14px', fontWeight: '500', color: '#f59e0b', marginBottom: '12px' }}>{tr('pendingClosure')}</div>
           {pendingClosure.map(sale => (
             <div key={sale.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px', background: t.bg, borderRadius: '8px', marginBottom: '8px' }}>
               <div>
                 <div style={{ fontSize: '13px', fontWeight: '500', color: t.textPrimary }}>{sale.title}</div>
-                <div style={{ fontSize: '11px', color: t.textMuted }}>Client: {sale.client?.name}</div>
+                <div style={{ fontSize: '11px', color: t.textMuted }}>{tr('client')}: {sale.client?.name}</div>
               </div>
               <button onClick={() => handleValidateClosure(sale)} style={{ padding: '6px 14px', background: '#f59e0b', color: '#fff', border: 'none', borderRadius: '6px', fontSize: '12px', fontWeight: '500', cursor: 'pointer' }}>
-                Validate Closure
+                {tr('validateClosure')}
               </button>
             </div>
           ))}
@@ -131,28 +131,28 @@ const Dashboard = () => {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px', marginBottom: '20px' }}>
         <div style={{ background: t.surface, border: '0.5px solid ' + t.border, borderRadius: '10px', padding: '16px', position: 'relative', overflow: 'hidden' }}>
           <div style={{ position: 'absolute', top: 0, left: 0, width: '3px', height: '100%', background: '#6366f1' }} />
-          <div style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: '8px' }}>TOTAL CLIENTS</div>
+          <div style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: '8px' }}>{tr('totalClients')}</div>
           <div style={{ fontSize: '24px', fontWeight: '500', color: t.textPrimary }}>{clients.length}</div>
           <div style={{ fontSize: '11px', color: '#34d399', marginTop: '4px' }}>+12 this month</div>
         </div>
 
         <div style={{ background: t.surface, border: '0.5px solid ' + t.border, borderRadius: '10px', padding: '16px', position: 'relative', overflow: 'hidden' }}>
           <div style={{ position: 'absolute', top: 0, left: 0, width: '3px', height: '100%', background: '#34d399' }} />
-          <div style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: '8px' }}>REVENUE (WON)</div>
+          <div style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: '8px' }}>{tr('revenue')}</div>
           <div style={{ fontSize: '18px', fontWeight: '500', color: t.textPrimary }}>{convertCurrency(totalRevenue, currency)}</div>
           <div style={{ fontSize: '11px', color: '#34d399', marginTop: '4px' }}>+8% vs last month</div>
         </div>
 
         <div style={{ background: t.surface, border: '0.5px solid ' + t.border, borderRadius: '10px', padding: '16px', position: 'relative', overflow: 'hidden' }}>
           <div style={{ position: 'absolute', top: 0, left: 0, width: '3px', height: '100%', background: '#f59e0b' }} />
-          <div style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: '8px' }}>DEALS WON</div>
+          <div style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: '8px' }}>{tr('dealsWon')}</div>
           <div style={{ fontSize: '24px', fontWeight: '500', color: t.textPrimary }}>{dealsWon}</div>
           <div style={{ fontSize: '11px', color: t.textMuted, marginTop: '4px' }}>this period</div>
         </div>
 
         <div style={{ background: t.surface, border: '0.5px solid ' + t.border, borderRadius: '10px', padding: '16px', position: 'relative', overflow: 'hidden' }}>
           <div style={{ position: 'absolute', top: 0, left: 0, width: '3px', height: '100%', background: '#f87171' }} />
-          <div style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: '8px' }}>OPEN TASKS</div>
+          <div style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: '8px' }}>{tr('openTasks')}</div>
           <div style={{ fontSize: '24px', fontWeight: '500', color: t.textPrimary }}>{openTasks}</div>
           <div style={{ fontSize: '11px', color: '#f87171', marginTop: '4px' }}>{tasks.filter(t => t.priority === 'high' && t.status !== 'done').length} high priority</div>
         </div>
@@ -160,7 +160,7 @@ const Dashboard = () => {
 
       <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '16px' }}>
         <div style={{ background: t.surface, border: '0.5px solid ' + t.border, borderRadius: '10px', padding: '20px', position: 'relative' }}>
-          <div style={{ fontSize: '11px', fontWeight: '500', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: '20px' }}>REVENUE — LAST 6 MONTHS</div>
+          <div style={{ fontSize: '11px', fontWeight: '500', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: '20px' }}>{tr('revenueLast6Months')}</div>
           <div style={{ display: 'flex', alignItems: 'flex-end', gap: '8px', height: '200px' }}>
             {monthlyRevenue.map((val, i) => {
               const height = (val / maxRevenue) * 100;
@@ -187,7 +187,7 @@ const Dashboard = () => {
         </div>
 
         <div style={{ background: t.surface, border: '0.5px solid ' + t.border, borderRadius: '10px', padding: '20px' }}>
-          <div style={{ fontSize: '11px', fontWeight: '500', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: '16px' }}>RECENT DEALS</div>
+          <div style={{ fontSize: '11px', fontWeight: '500', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: '16px' }}>{tr('recentDeals')}</div>
           {['lost', 'won', 'pending', 'in_progress'].map(status => {
             const count = sales.filter(s => s.status === status).length;
             const total = sales.filter(s => s.status === status).reduce((sum, s) => sum + parseFloat(s.amount || 0), 0);
@@ -196,11 +196,11 @@ const Dashboard = () => {
               <div key={status} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0', borderBottom: '0.5px solid ' + t.border }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: colors[status] }} />
-                  <span style={{ fontSize: '13px', color: t.textPrimary, textTransform: 'capitalize' }}>{status.replace('_', ' ')}</span>
+                  <span style={{ fontSize: '13px', color: t.textPrimary, textTransform: 'capitalize' }}>{tr(status === 'in_progress' ? 'inProgress' : status)}</span>
                 </div>
                 <div style={{ textAlign: 'right' }}>
                   <div style={{ fontSize: '13px', fontWeight: '500', color: status === 'won' ? '#34d399' : t.textPrimary }}>{convertCurrency(total, currency)}</div>
-                  <div style={{ fontSize: '10px', color: t.textMuted }}>{count} deals</div>
+                  <div style={{ fontSize: '10px', color: t.textMuted }}>{count} {tr('clients').toLowerCase()}</div>
                 </div>
               </div>
             );
@@ -208,9 +208,8 @@ const Dashboard = () => {
         </div>
       </div>
 
-      {/* UPCOMING TASKS AVEC PRIORITÉ ET CLIC */}
       <div style={{ background: t.surface, border: '0.5px solid ' + t.border, borderRadius: '10px', padding: '20px', marginTop: '16px' }}>
-        <div style={{ fontSize: '11px', fontWeight: '500', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: '16px' }}>UPCOMING TASKS</div>
+        <div style={{ fontSize: '11px', fontWeight: '500', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: '16px' }}>{tr('upcomingTasks')}</div>
         {tasks.filter(t => t.status !== 'done').slice(0, 5).map(task => {
           const prio = priorityColors[task.priority] || priorityColors.medium;
           return (
@@ -228,11 +227,11 @@ const Dashboard = () => {
               </div>
               <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
                 <span style={{ fontSize: '10px', padding: '2px 8px', borderRadius: '20px', fontWeight: '500', background: prio.bg, color: prio.color, textTransform: 'capitalize' }}>
-                  {task.priority}
+                  {tr(task.priority)}
                 </span>
                 {task.status === 'done' && (
                   <span style={{ fontSize: '10px', padding: '2px 8px', borderRadius: '20px', fontWeight: '500', background: '#064e3b', color: '#34d399' }}>
-                    Done
+                    {tr('done')}
                   </span>
                 )}
               </div>
