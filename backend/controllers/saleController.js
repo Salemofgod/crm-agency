@@ -76,6 +76,11 @@ const updateSale = async (req, res) => {
     const sale = await Sale.findByPk(req.params.id);
     if (!sale) return res.status(404).json({ message: 'Sale not found.' });
 
+    // 🔒 SÉCURITÉ : Seuls le DG et l'Admin peuvent passer à l'étape 6 (Closure)
+    if (req.body.current_step === 6 && req.user.role !== 'dg' && req.user.role !== 'admin') {
+      return res.status(403).json({ message: 'Only the DG or Admin can validate the closure (step 6).' });
+    }
+
     if (req.user.role === 'dg') {
       const { current_step } = req.body;
       if (current_step === undefined) {
