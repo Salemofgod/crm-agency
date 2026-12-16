@@ -2,13 +2,11 @@ import { createContext, useContext, useState } from 'react';
 
 const translations = {
   en: {
-    // Navigation
     dashboard: 'Dashboard', clients: 'Clients', sales: 'Sales', tasks: 'Tasks',
     users: 'Users & Teams', expenses: 'Expenses',
     myProjects: 'My Projects', myInvoices: 'My Invoices', companyProfile: 'Company Profile',
     logout: 'Logout', notifications: 'Notifications', noAlerts: 'No alerts',
 
-    // Common
     welcome: 'Welcome back', addClient: 'Add client', addDeal: 'New deal',
     addUser: 'Add user', addTask: 'New task', addExpense: 'Add expense',
     search: 'Search...', exportCSV: 'Export CSV', printPDF: 'Print PDF',
@@ -33,18 +31,15 @@ const translations = {
     recentDeals: 'RECENT DEALS', upcomingTasks: 'UPCOMING TASKS',
     pendingClosure: 'Pending Closure Validation', validateClosure: 'Validate Closure',
 
-    // Status
     pending: 'Pending', inProgress: 'In Progress', won: 'Won', lost: 'Lost', cancelled: 'Cancelled',
     contractSigned: 'Contract Signed', toDo: 'To Do', done: 'Done',
     active: 'Active', inactive: 'Inactive', prospect: 'Prospect',
     high: 'High', medium: 'Medium', low: 'Low',
 
-    // Expenses
     addExpenseForm: 'Add expense', saveExpense: 'Save expense',
     rent: 'Rent', salary: 'Salary', software: 'Software', marketing: 'Marketing', travel: 'Travel', other: 'Other',
     totalExpenses: 'total expenses',
 
-    // Client Portal
     myProjectsTitle: 'My Projects', latestUpdates: 'Latest Updates',
     noActiveProjects: 'No active projects yet.', noRecentTasks: 'No recent tasks.',
     projectFinished: 'Project Finished', stepOf: 'Step {step} of 6',
@@ -55,18 +50,15 @@ const translations = {
     noInvoices: 'No invoices available yet.', projectTotal: 'Project total',
     printInvoice: 'Print Invoice PDF',
 
-    // Client Settings
     companyProfileTitle: 'Company Profile', companyName: 'Company Name',
     companyStatus: 'Company Status', companyAddress: 'Company Address',
     companyEmail: 'Company Email', companyPhone: 'Company Phone',
     companyWebsite: 'Company Website', whiteLabel: 'White Label',
     saveProfile: 'Save Profile', logo: 'Logo',
 
-    // Login
     signIn: 'Sign in', emailLabel: 'Email', passwordLabel: 'Password',
     welcomeBack: 'Welcome back', signInTo: 'Sign in to CrmAgency',
 
-    // Tasks
     loading: 'Loading...',
     newTask: 'New task',
     editTask: 'Edit task',
@@ -83,6 +75,7 @@ const translations = {
     step: 'Step',
     unknown: 'Unknown',
     errorSavingTask: 'Error saving task',
+    updateTaskError: 'Failed to update task.',
     errorUploadScreenshot: 'Error uploading screenshot',
     deleteTaskConfirm: 'Delete this task?',
     deleteScreenshotConfirm: 'Delete this screenshot?',
@@ -91,7 +84,21 @@ const translations = {
     viewerReadOnlyTasks: 'You have read-only access. Contact your admin to make changes.',
     dgReadOnlyTasks: 'As General Director, you have read-only global access to tasks.',
 
-    // Project Steps
+    newDeal: 'New deal',
+    editDeal: 'Edit deal',
+    saveDeal: 'Save deal',
+    dealTitlePlaceholder: 'Website Redesign',
+    dealDescriptionPlaceholder: 'Brief description...',
+
+    individual: 'Individual',
+    company: 'Company',
+    clientType: 'Client Type',
+    clientOwner: 'Client Owner',
+    selectUser: 'Select a user...',
+    legalName: 'Legal Name',
+    siret: 'SIRET',
+    vatNumber: 'VAT Number',
+
     stepAnalysis: '1 - Needs Analysis (IT)',
     stepStrategy: '2 - Market Study (Marketing)',
     stepProspecting: '3 - Prospecting (Commercial)',
@@ -100,13 +107,11 @@ const translations = {
     stepClosure: '6 - Closure (DG)',
   },
   fr: {
-    // Navigation
     dashboard: 'Tableau de bord', clients: 'Clients', sales: 'Ventes', tasks: 'Tâches',
     users: 'Utilisateurs & Équipes', expenses: 'Frais de dossier',
     myProjects: 'Mes Projets', myInvoices: 'Mes Factures', companyProfile: 'Profil Entreprise',
     logout: 'Déconnexion', notifications: 'Notifications', noAlerts: 'Aucune alerte',
 
-    // Common
     welcome: 'Bon retour', addClient: 'Ajouter client', addDeal: 'Nouvelle affaire',
     addUser: 'Ajouter utilisateur', addTask: 'Nouvelle tâche', addExpense: 'Ajouter un frais',
     search: 'Rechercher...', exportCSV: 'Exporter CSV', printPDF: 'Imprimer PDF',
@@ -131,18 +136,15 @@ const translations = {
     recentDeals: 'AFFAIRES RÉCENTES', upcomingTasks: 'TÂCHES À VENIR',
     pendingClosure: 'Validation de clôture en attente', validateClosure: 'Valider la clôture',
 
-    // Status
     pending: 'En attente', inProgress: 'En cours', won: 'Gagné', lost: 'Perdu', cancelled: 'Annulé',
     contractSigned: 'Contrat signé', toDo: 'À faire', done: 'Terminé',
     active: 'Actif', inactive: 'Inactif', prospect: 'Prospect',
     high: 'Haute', medium: 'Moyenne', low: 'Basse',
 
-    // Expenses
     addExpenseForm: 'Ajouter un frais', saveExpense: 'Enregistrer le frais',
     rent: 'Loyer', salary: 'Salaire', software: 'Logiciel', marketing: 'Marketing', travel: 'Déplacement', other: 'Autre',
     totalExpenses: 'frais au total',
 
-    // Client Portal
     myProjectsTitle: 'Mes Projets', latestUpdates: 'Dernières mises à jour',
     noActiveProjects: 'Aucun projet actif.', noRecentTasks: 'Aucune tâche récente.',
     projectFinished: 'Projet terminé', stepOf: 'Étape {step} sur 6',
@@ -153,18 +155,15 @@ const translations = {
     noInvoices: 'Aucune facture disponible.', projectTotal: 'Total du projet',
     printInvoice: 'Imprimer la facture PDF',
 
-    // Client Settings
     companyProfileTitle: 'Profil Entreprise', companyName: 'Nom de l\'entreprise',
     companyStatus: 'Statut de l\'entreprise', companyAddress: 'Adresse',
     companyEmail: 'Email de l\'entreprise', companyPhone: 'Téléphone',
     companyWebsite: 'Site web', whiteLabel: 'Marque blanche',
     saveProfile: 'Enregistrer le profil', logo: 'Logo',
 
-    // Login
     signIn: 'Se connecter', emailLabel: 'Email', passwordLabel: 'Mot de passe',
     welcomeBack: 'Bon retour', signInTo: 'Connectez-vous à CrmAgency',
 
-    // Tasks
     loading: 'Chargement...',
     newTask: 'Nouvelle tâche',
     editTask: 'Modifier la tâche',
@@ -181,6 +180,7 @@ const translations = {
     step: 'Étape',
     unknown: 'Inconnu',
     errorSavingTask: 'Erreur lors de l\'enregistrement',
+    updateTaskError: 'Échec de la mise à jour de la tâche.',
     errorUploadScreenshot: 'Erreur lors du téléversement',
     deleteTaskConfirm: 'Supprimer cette tâche ?',
     deleteScreenshotConfirm: 'Supprimer cette capture ?',
@@ -189,7 +189,21 @@ const translations = {
     viewerReadOnlyTasks: 'Accès en lecture seule. Contactez votre administrateur.',
     dgReadOnlyTasks: 'En tant que Directeur Général, vous avez un accès global en lecture seule.',
 
-    // Project Steps
+    newDeal: 'Nouvelle affaire',
+    editDeal: 'Modifier l\'affaire',
+    saveDeal: 'Enregistrer l\'affaire',
+    dealTitlePlaceholder: 'Refonte du site web',
+    dealDescriptionPlaceholder: 'Brève description...',
+
+    individual: 'Individuel',
+    company: 'Entreprise',
+    clientType: 'Type de client',
+    clientOwner: 'Responsable du client',
+    selectUser: 'Sélectionner un utilisateur...',
+    legalName: 'Dénomination légale',
+    siret: 'SIRET',
+    vatNumber: 'Numéro de TVA',
+
     stepAnalysis: '1 - Analyse des besoins (IT)',
     stepStrategy: '2 - Étude de marché (Marketing)',
     stepProspecting: '3 - Prospection (Commercial)',
@@ -202,14 +216,29 @@ const translations = {
 const LanguageContext = createContext();
 
 export const LanguageProvider = ({ children }) => {
-  const [lang, setLang] = useState('en');
+  const [lang, setLangState] = useState(() => {
+    try {
+      return localStorage.getItem('lang') || 'fr';
+    } catch {
+      return 'fr';
+    }
+  });
+
+  const setLang = (newLang) => {
+    setLangState(newLang);
+    try {
+      localStorage.setItem('lang', newLang);
+    } catch {}
+  };
+
   const t = (key, vars = {}) => {
-    let text = translations[lang][key] || key;
+    let text = translations[lang]?.[key] ?? translations.en[key] ?? key;
     Object.keys(vars).forEach(k => {
       text = text.replace(`{${k}}`, vars[k]);
     });
     return text;
   };
+
   return (
     <LanguageContext.Provider value={{ lang, setLang, t }}>
       {children}

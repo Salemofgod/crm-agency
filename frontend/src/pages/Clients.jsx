@@ -187,30 +187,30 @@ const Clients = () => {
             ))}
 
             <div style={{ display:'flex', flexDirection:'column', gap:'6px' }}>
-              <label style={{ fontSize:'11px', color: t.textMuted, textTransform:'uppercase', letterSpacing:'.05em' }}>{tr('client')} Type</label>
+              <label style={{ fontSize:'11px', color: t.textMuted, textTransform:'uppercase', letterSpacing:'.05em' }}>{tr('clientType')}</label>
               <select value={form.type} onChange={e => setForm({...form, type: e.target.value})}
                 style={{ padding:'9px 12px', background: t.inputBg, border:'0.5px solid '+t.border, borderRadius:'8px', fontSize:'13px', color: t.textPrimary, outline:'none' }}>
-                <option value="individual">Individual</option>
-                <option value="company">Company</option>
+                <option value="individual">{tr('individual')}</option>
+                <option value="company">{tr('company')}</option>
               </select>
             </div>
 
             {form.type === 'company' && (
               <>
                 <div style={{ display:'flex', flexDirection:'column', gap:'6px' }}>
-                  <label style={{ fontSize:'11px', color: t.textMuted, textTransform:'uppercase', letterSpacing:'.05em' }}>Legal Name</label>
+                  <label style={{ fontSize:'11px', color: t.textMuted, textTransform:'uppercase', letterSpacing:'.05em' }}>{tr('legalName')}</label>
                   <input value={form.legal_name} onChange={e => setForm({...form, legal_name: e.target.value})}
-                    style={{ padding:'9px 12px', background: t.inputBg, border:'0.5px solid '+t.border, borderRadius:'8px', fontSize:'13px', color: t.textPrimary, outline:'none' }} placeholder="Legal Name..." />
+                    style={{ padding:'9px 12px', background: t.inputBg, border:'0.5px solid '+t.border, borderRadius:'8px', fontSize:'13px', color: t.textPrimary, outline:'none' }} placeholder={tr('legalName') + '...'} />
                 </div>
                 <div style={{ display:'flex', flexDirection:'column', gap:'6px' }}>
-                  <label style={{ fontSize:'11px', color: t.textMuted, textTransform:'uppercase', letterSpacing:'.05em' }}>SIRET</label>
+                  <label style={{ fontSize:'11px', color: t.textMuted, textTransform:'uppercase', letterSpacing:'.05em' }}>{tr('siret')}</label>
                   <input value={form.siret} onChange={e => setForm({...form, siret: e.target.value})}
-                    style={{ padding:'9px 12px', background: t.inputBg, border:'0.5px solid '+t.border, borderRadius:'8px', fontSize:'13px', color: t.textPrimary, outline:'none' }} placeholder="SIRET..." />
+                    style={{ padding:'9px 12px', background: t.inputBg, border:'0.5px solid '+t.border, borderRadius:'8px', fontSize:'13px', color: t.textPrimary, outline:'none' }} placeholder={tr('siret') + '...'} />
                 </div>
                 <div style={{ display:'flex', flexDirection:'column', gap:'6px' }}>
-                  <label style={{ fontSize:'11px', color: t.textMuted, textTransform:'uppercase', letterSpacing:'.05em' }}>VAT Number</label>
+                  <label style={{ fontSize:'11px', color: t.textMuted, textTransform:'uppercase', letterSpacing:'.05em' }}>{tr('vatNumber')}</label>
                   <input value={form.vat_number} onChange={e => setForm({...form, vat_number: e.target.value})}
-                    style={{ padding:'9px 12px', background: t.inputBg, border:'0.5px solid '+t.border, borderRadius:'8px', fontSize:'13px', color: t.textPrimary, outline:'none' }} placeholder="VAT Number..." />
+                    style={{ padding:'9px 12px', background: t.inputBg, border:'0.5px solid '+t.border, borderRadius:'8px', fontSize:'13px', color: t.textPrimary, outline:'none' }} placeholder={tr('vatNumber') + '...'} />
                 </div>
               </>
             )}
@@ -226,10 +226,10 @@ const Clients = () => {
             </div>
 
             <div style={{ display:'flex', flexDirection:'column', gap:'6px' }}>
-              <label style={{ fontSize:'11px', color: t.textMuted, textTransform:'uppercase', letterSpacing:'.05em' }}>{tr('client')} Owner</label>
+              <label style={{ fontSize:'11px', color: t.textMuted, textTransform:'uppercase', letterSpacing:'.05em' }}>{tr('clientOwner')}</label>
               <select value={form.owner_id} onChange={e => setForm({...form, owner_id: e.target.value})}
                 style={{ padding:'9px 12px', background: t.inputBg, border:'0.5px solid '+t.border, borderRadius:'8px', fontSize:'13px', color: t.textPrimary, outline:'none' }}>
-                <option value="">Select a user...</option>
+                <option value="">{tr('selectUser')}</option>
                 {users.map(u => <option key={u.id} value={u.id}>{u.name} ({u.role})</option>)}
               </select>
             </div>
