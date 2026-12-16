@@ -196,7 +196,7 @@ const Tasks = () => {
           </div>
           {!isViewer && !isDg && !isClient && (
             <button style={{ padding: '9px 18px', background: '#6366f1', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '13px', fontWeight: '500', cursor: 'pointer' }} onClick={() => { resetForm(); setShowForm(true); }}>
-              + {tr('addTask')}
+              {tr('addTask')}
             </button>
           )}
         </div>
