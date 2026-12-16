@@ -126,23 +126,36 @@ const Dashboard = () => {
                 <div style={{ fontSize: '13px', fontWeight: '500', color: t.textPrimary }}>{sale.title}</div>
                 <div style={{ fontSize: '11px', color: t.textMuted }}>{tr('client')}: {sale.client?.name}</div>
               </div>
-              <button 
-                onClick={() => handleValidateClosure(sale)}
-                disabled={!canValidateClosure}
-                style={{ 
+              {canValidateClosure ? (
+                <button 
+                  onClick={() => handleValidateClosure(sale)}
+                  style={{ 
+                    padding: '6px 14px', 
+                    background: '#f59e0b', 
+                    color: '#fff', 
+                    border: 'none', 
+                    borderRadius: '6px', 
+                    fontSize: '12px', 
+                    fontWeight: '500', 
+                    cursor: 'pointer'
+                  }}
+                >
+                  {tr('validateClosure')}
+                </button>
+              ) : (
+                <span style={{ 
                   padding: '6px 14px', 
-                  background: canValidateClosure ? '#f59e0b' : '#4b5563', 
-                  color: '#fff', 
+                  background: '#4b5563', 
+                  color: '#9ca3af', 
                   border: 'none', 
                   borderRadius: '6px', 
                   fontSize: '12px', 
-                  fontWeight: '500', 
-                  cursor: canValidateClosure ? 'pointer' : 'not-allowed',
-                  opacity: canValidateClosure ? 1 : 0.5
-                }}
-              >
-                {tr('validateClosure')}
-              </button>
+                  fontWeight: '500',
+                  opacity: 0.5
+                }}>
+                  {tr('validateClosure')}
+                </span>
+              )}
             </div>
           ))}
         </div>
