@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import api from '../../api/api';
 import { useTheme } from '../../context/ThemeContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { themes } from '../../theme';
 
 const roleStyle = {
@@ -56,6 +57,7 @@ const EMPTY_NEW_USER = {
 
 const Users = () => {
   const { dark } = useTheme();
+  const { t: tr } = useLanguage();
   const t = themes[dark ? 'dark' : 'light'];
 
   const [users,   setUsers]   = useState([]);
@@ -180,19 +182,19 @@ const Users = () => {
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '20px' }}>
           <div>
-            <h2 style={{ fontSize: '20px', fontWeight: '500', color: t.textPrimary }}>Admin Panel</h2>
-            <p style={{ fontSize: '13px', color: t.textMuted, marginTop: '2px' }}>{users.length} users — {teams.length} teams</p>
+            <h2 style={{ fontSize: '20px', fontWeight: '500', color: t.textPrimary }}>{tr('users')}</h2>
+            <p style={{ fontSize: '13px', color: t.textMuted, marginTop: '2px' }}>{users.length} {tr('users').toLowerCase()} — {teams.length} teams</p>
           </div>
           <button onClick={() => setShowAdd(!showAdd)} style={{ padding: '9px 18px', background: '#6366f1', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '13px', fontWeight: '500', cursor: 'pointer' }}>
-            + Add user
+            {tr('addUser')}
           </button>
         </div>
 
         {showAdd && (
           <div style={{ background: t.surface, border: '0.5px solid ' + t.border, borderRadius: '10px', padding: '20px', marginBottom: '16px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '16px' }}>
-              <span style={{ fontSize: '14px', fontWeight: '500', color: t.textPrimary }}>New user</span>
-              <button onClick={() => setShowAdd(false)} style={{ background: 'transparent', border: '0.5px solid ' + t.border, borderRadius: '6px', padding: '4px 12px', fontSize: '12px', color: t.textSecond, cursor: 'pointer' }}>Cancel</button>
+              <span style={{ fontSize: '14px', fontWeight: '500', color: t.textPrimary }}>{tr('newUser')}</span>
+              <button onClick={() => setShowAdd(false)} style={{ background: 'transparent', border: '0.5px solid ' + t.border, borderRadius: '6px', padding: '4px 12px', fontSize: '12px', color: t.textSecond, cursor: 'pointer' }}>{tr('cancel')}</button>
             </div>
             <form onSubmit={handleAddUser} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
               {[['Full name *','name','text'],['Email *','email','email'],['Password *','password','password']].map(([label,field,type]) => (
@@ -202,7 +204,7 @@ const Users = () => {
                 </div>
               ))}
               <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                <label style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.05em' }}>Role</label>
+                <label style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.05em' }}>{tr('status')}</label>
                 <select value={newUser.role} onChange={e => handleRoleChange(e.target.value)} style={inp}>
                   {ROLES.map(r => <option key={r} value={r}>{r === 'viewer' ? 'Intern (viewer)' : (r === 'dg' ? 'General Director (dg)' : r)}</option>)}
                 </select>
@@ -286,8 +288,8 @@ const Users = () => {
                             {teams.map(tm=><option key={tm.id} value={tm.id}>{tm.name}</option>)}
                           </select>
                           <div style={{ display: 'flex', gap: '6px', marginTop: '4px' }}>
-                            <button type="submit" style={{ flex: 1, padding: '5px', background: '#6366f1', color: '#fff', border: 'none', borderRadius: '6px', fontSize: '11px', cursor: 'pointer' }}>Save</button>
-                            <button type="button" onClick={() => setEditId(null)} style={{ flex: 1, padding: '5px', background: t.surface, border: '0.5px solid ' + t.border, borderRadius: '6px', fontSize: '11px', color: t.textSecond, cursor: 'pointer' }}>Cancel</button>
+                            <button type="submit" style={{ flex: 1, padding: '5px', background: '#6366f1', color: '#fff', border: 'none', borderRadius: '6px', fontSize: '11px', cursor: 'pointer' }}>{tr('save')}</button>
+                            <button type="button" onClick={() => setEditId(null)} style={{ flex: 1, padding: '5px', background: t.surface, border: '0.5px solid ' + t.border, borderRadius: '6px', fontSize: '11px', color: t.textSecond, cursor: 'pointer' }}>{tr('cancel')}</button>
                           </div>
                         </form>
                       ) : (
@@ -312,8 +314,8 @@ const Users = () => {
                                 end_date: user.end_date ? user.end_date.split('T')[0] : ''
                               }); 
                               setEditId(user.id); 
-                            }} style={{ fontSize: '11px', color: '#818cf8', background: 'none', border: 'none', cursor: 'pointer', fontWeight: '500' }}>Edit</button>
-                            <button onClick={(e) => { e.stopPropagation(); handleDelete(user.id); }} style={{ fontSize: '11px', color: '#f87171', background: 'none', border: 'none', cursor: 'pointer', fontWeight: '500' }}>Delete</button>
+                            }} style={{ fontSize: '11px', color: '#818cf8', background: 'none', border: 'none', cursor: 'pointer', fontWeight: '500' }}>{tr('edit')}</button>
+                            <button onClick={(e) => { e.stopPropagation(); handleDelete(user.id); }} style={{ fontSize: '11px', color: '#f87171', background: 'none', border: 'none', cursor: 'pointer', fontWeight: '500' }}>{tr('delete')}</button>
                           </div>
                         </>
                       )}
@@ -342,7 +344,7 @@ const Users = () => {
                         <div style={{ fontSize: '14px', fontWeight: '500', color: t.textPrimary }}>{team.name}</div>
                         <div style={{ fontSize: '12px', color: t.textMuted, marginTop: '2px' }}>{members.length} member{members.length !== 1 ? 's' : ''}</div>
                       </div>
-                      <button onClick={() => handleDeleteTeam(team.id)} style={{ background: 'none', border: 'none', fontSize: '12px', color: '#f87171', cursor: 'pointer', fontWeight: '500' }}>Delete</button>
+                      <button onClick={() => handleDeleteTeam(team.id)} style={{ background: 'none', border: 'none', fontSize: '12px', color: '#f87171', cursor: 'pointer', fontWeight: '500' }}>{tr('delete')}</button>
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                       {members.map((u, i) => (
@@ -419,7 +421,7 @@ const Users = () => {
             <>
               <div style={{ marginBottom: '18px' }}>
                 <div style={{ fontSize: '11px', fontWeight: '500', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: '10px' }}>
-                  Clients ({userClients.length})
+                  {tr('clients')} ({userClients.length})
                 </div>
                 {userClients.length === 0 && <p style={{ fontSize: '12px', color: t.textMuted }}>No clients assigned.</p>}
                 {userClients.map(c => (
