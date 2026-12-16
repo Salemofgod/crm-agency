@@ -41,9 +41,9 @@ const Clients = () => {
   const [editId,   setEditId]   = useState(null);
   const [search,   setSearch]   = useState('');
   const [filter,   setFilter]   = useState('all');
-  const [form, setForm] = useState({ 
-    name:'', email:'', phone:'', company:'', status:'active', notes:'', 
-    owner_id:'', type:'individual', legal_name:'', siret:'', vat_number:'' 
+  const [form, setForm] = useState({
+    name:'', email:'', phone:'', company:'', status:'active', notes:'',
+    owner_id:'', type:'individual', legal_name:'', siret:'', vat_number:''
   });
 
   const fetchClients = async () => {
@@ -61,15 +61,15 @@ const Clients = () => {
     } catch (err) { console.error(err); }
   };
 
-  useEffect(() => { 
-    fetchClients(); 
+  useEffect(() => {
+    fetchClients();
     if (!isViewer && !isDg) fetchUsers();
   }, []);
 
   const resetForm = () => {
-    setForm({ 
-      name:'', email:'', phone:'', company:'', status:'active', notes:'', 
-      owner_id:'', type:'individual', legal_name:'', siret:'', vat_number:'' 
+    setForm({
+      name:'', email:'', phone:'', company:'', status:'active', notes:'',
+      owner_id:'', type:'individual', legal_name:'', siret:'', vat_number:''
     });
     setEditId(null);
     setShowForm(false);
@@ -86,10 +86,10 @@ const Clients = () => {
   };
 
   const handleEdit = (c) => {
-    setForm({ 
-      name: c.name, email: c.email, phone: c.phone || '', company: c.company || '', 
+    setForm({
+      name: c.name, email: c.email, phone: c.phone || '', company: c.company || '',
       status: c.status, notes: c.notes || '', owner_id: c.owner_id || '',
-      type: c.type || 'individual', legal_name: c.legal_name || '', 
+      type: c.type || 'individual', legal_name: c.legal_name || '',
       siret: c.siret || '', vat_number: c.vat_number || ''
     });
     setEditId(c.id);
@@ -118,7 +118,7 @@ const Clients = () => {
     inactive: clients.filter(c => c.status === 'inactive').length,
   };
 
-  if (loading) return <p style={{ color: t.textMuted, padding: '20px' }}>Loading...</p>;
+  if (loading) return <p style={{ color: t.textMuted, padding: '20px' }}>{tr('loading')}</p>;
 
   return (
     <div>
@@ -214,7 +214,7 @@ const Clients = () => {
                 </div>
               </>
             )}
-            
+
             <div style={{ display:'flex', flexDirection:'column', gap:'6px' }}>
               <label style={{ fontSize:'11px', color: t.textMuted, textTransform:'uppercase', letterSpacing:'.05em' }}>{tr('status')}</label>
               <select value={form.status} onChange={e => setForm({...form, status: e.target.value})}
@@ -253,8 +253,8 @@ const Clients = () => {
         {filtered.map((c, i) => {
           const st = statusStyle[c.status] || statusStyle.active;
           return (
-            <div 
-              key={c.id} 
+            <div
+              key={c.id}
               onClick={() => navigate('/clients/' + c.id)}
               style={{ background: t.surface, border:'0.5px solid '+t.border, borderRadius:'12px', padding:'20px', display:'flex', flexDirection:'column', gap:'10px', cursor:'pointer' }}
             >
@@ -269,7 +269,7 @@ const Clients = () => {
 
               <div style={{ fontSize:'15px', fontWeight:'500', color: t.textPrimary }}>{c.name}</div>
               <div style={{ fontSize:'13px', fontWeight:'500', color: '#6366f1' }}>{c.company || '—'}</div>
-              
+
               {c.type === 'company' && (
                 <div style={{ fontSize:'11px', color: t.textMuted, fontStyle:'italic' }}>
                   {c.legal_name} {c.siret ? `— SIRET: ${c.siret}` : ''}

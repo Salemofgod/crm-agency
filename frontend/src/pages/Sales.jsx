@@ -43,8 +43,8 @@ const Sales = () => {
   const [selected,     setSelected]     = useState(null);
   const [filterPeriod, setFilterPeriod] = useState('all');
   const [currency,     setCurrency]     = useState('USD');
-  
-  const [form, setForm] = useState({ 
+
+  const [form, setForm] = useState({
     title:'', client_id:'', amount:'', status:'pending', description:'', deal_date:'',
     deposit_amount: 0, deposit_paid: false
   });
@@ -181,7 +181,7 @@ const Sales = () => {
   const pipeline     = sales.filter(s=>s.status==='in_progress').reduce((sum,s)=>sum+parseFloat(s.amount||0),0);
   const winRate      = sales.length > 0 ? Math.round(sales.filter(s=>s.status==='won').length/sales.length*100) : 0;
 
-  if (loading) return <p style={{ color: t.textMuted, padding:'20px' }}>Loading...</p>;
+  if (loading) return <p style={{ color: t.textMuted, padding:'20px' }}>{tr('loading')}</p>;
 
   return (
     <div style={{ display:'flex', gap:'20px' }}>
