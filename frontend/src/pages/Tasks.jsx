@@ -36,6 +36,7 @@ const Tasks = () => {
   const isAdmin  = user?.role === 'admin';
   const isDg     = user?.role === 'dg';
   const isClient = user?.role === 'client';
+  const canSetStep6 = isAdmin || isDg;
 
   const [tasks,    setTasks]    = useState([]);
   const [clients,  setClients]  = useState([]);
@@ -254,7 +255,13 @@ const Tasks = () => {
                 <label style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.05em' }}>{tr('projectStep')}</label>
                 <select value={form.project_step} onChange={e => setForm({...form, project_step: parseInt(e.target.value)})} style={{ padding: '9px 12px', background: t.inputBg, border: '0.5px solid ' + t.border, borderRadius: '8px', fontSize: '13px', color: t.textPrimary, outline: 'none' }}>
                   {PROJECT_STEPS.map(step => (
-                    <option key={step.value} value={step.value}>{tr(step.labelKey) || step.label}</option>
+                    <option 
+                      key={step.value} 
+                      value={step.value}
+                      disabled={!canSetStep6 && step.value === 6}
+                    >
+                      {tr(step.labelKey) || step.label}
+                    </option>
                   ))}
                 </select>
               </div>
