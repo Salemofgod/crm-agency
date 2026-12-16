@@ -8,7 +8,7 @@ const translations = {
     myProjects: 'My Projects', myInvoices: 'My Invoices', companyProfile: 'Company Profile',
     logout: 'Logout', notifications: 'Notifications', noAlerts: 'No alerts',
 
-    // Commun
+    // Common
     welcome: 'Welcome back', addClient: '+ Add client', addDeal: '+ New deal',
     addUser: '+ Add user', addTask: '+ New task', addExpense: '+ Add expense',
     search: 'Search...', exportCSV: 'Export CSV', printPDF: 'Print PDF',
@@ -33,7 +33,7 @@ const translations = {
     recentDeals: 'RECENT DEALS', upcomingTasks: 'UPCOMING TASKS',
     pendingClosure: 'Pending Closure Validation', validateClosure: 'Validate Closure',
 
-    // Statuts
+    // Status
     pending: 'Pending', inProgress: 'In Progress', won: 'Won', lost: 'Lost', cancelled: 'Cancelled',
     contractSigned: 'Contract Signed', toDo: 'To Do', done: 'Done',
     active: 'Active', inactive: 'Inactive', prospect: 'Prospect',
@@ -65,6 +65,39 @@ const translations = {
     // Login
     signIn: 'Sign in', emailLabel: 'Email', passwordLabel: 'Password',
     welcomeBack: 'Welcome back', signInTo: 'Sign in to CrmAgency',
+
+    // Tasks (NOUVEAU)
+    loading: 'Loading...',
+    newTask: 'New task',
+    editTask: 'Edit task',
+    createTask: 'Create task',
+    saveChanges: 'Save changes',
+    taskTitlePlaceholder: 'Task title',
+    optionalDescription: 'Optional description',
+    projectDeal: 'Project / Deal',
+    startDate: 'Start date',
+    dueDate: 'Due date',
+    deadline: 'Deadline',
+    noTasks: 'No tasks',
+    project: 'Project',
+    step: 'Step',
+    unknown: 'Unknown',
+    errorSavingTask: 'Error saving task',
+    errorUploadScreenshot: 'Error uploading screenshot',
+    deleteTaskConfirm: 'Delete this task?',
+    deleteScreenshotConfirm: 'Delete this screenshot?',
+    tasksCount: 'total tasks',
+    clientReadOnlyTasks: 'You have read-only access to your project tasks.',
+    viewerReadOnlyTasks: 'You have read-only access. Contact your admin to make changes.',
+    dgReadOnlyTasks: 'As General Director, you have read-only global access to tasks.',
+
+    // Project Steps
+    stepAnalysis: '1 - Needs Analysis (IT)',
+    stepStrategy: '2 - Market Study (Marketing)',
+    stepProspecting: '3 - Prospecting (Commercial)',
+    stepContract: '4 - Contract (Legal)',
+    stepImplementation: '5 - Implementation (IT)',
+    stepClosure: '6 - Closure (DG)',
   },
   fr: {
     // Navigation
@@ -73,7 +106,7 @@ const translations = {
     myProjects: 'Mes Projets', myInvoices: 'Mes Factures', companyProfile: 'Profil Entreprise',
     logout: 'Déconnexion', notifications: 'Notifications', noAlerts: 'Aucune alerte',
 
-    // Commun
+    // Common
     welcome: 'Bon retour', addClient: '+ Ajouter client', addDeal: '+ Nouvelle affaire',
     addUser: '+ Ajouter utilisateur', addTask: '+ Nouvelle tâche', addExpense: '+ Ajouter un frais',
     search: 'Rechercher...', exportCSV: 'Exporter CSV', printPDF: 'Imprimer PDF',
@@ -98,7 +131,7 @@ const translations = {
     recentDeals: 'AFFAIRES RÉCENTES', upcomingTasks: 'TÂCHES À VENIR',
     pendingClosure: 'Validation de clôture en attente', validateClosure: 'Valider la clôture',
 
-    // Statuts
+    // Status
     pending: 'En attente', inProgress: 'En cours', won: 'Gagné', lost: 'Perdu', cancelled: 'Annulé',
     contractSigned: 'Contrat signé', toDo: 'À faire', done: 'Terminé',
     active: 'Actif', inactive: 'Inactif', prospect: 'Prospect',
@@ -130,6 +163,39 @@ const translations = {
     // Login
     signIn: 'Se connecter', emailLabel: 'Email', passwordLabel: 'Mot de passe',
     welcomeBack: 'Bon retour', signInTo: 'Connectez-vous à CrmAgency',
+
+    // Tasks (NOUVEAU)
+    loading: 'Chargement...',
+    newTask: 'Nouvelle tâche',
+    editTask: 'Modifier la tâche',
+    createTask: 'Créer la tâche',
+    saveChanges: 'Enregistrer les modifications',
+    taskTitlePlaceholder: 'Titre de la tâche',
+    optionalDescription: 'Description optionnelle',
+    projectDeal: 'Projet / Affaire',
+    startDate: 'Date de début',
+    dueDate: 'Date d\'échéance',
+    deadline: 'Date limite',
+    noTasks: 'Aucune tâche',
+    project: 'Projet',
+    step: 'Étape',
+    unknown: 'Inconnu',
+    errorSavingTask: 'Erreur lors de l\'enregistrement',
+    errorUploadScreenshot: 'Erreur lors du téléversement',
+    deleteTaskConfirm: 'Supprimer cette tâche ?',
+    deleteScreenshotConfirm: 'Supprimer cette capture ?',
+    tasksCount: 'tâches au total',
+    clientReadOnlyTasks: 'Accès en lecture seule à vos tâches.',
+    viewerReadOnlyTasks: 'Accès en lecture seule. Contactez votre administrateur.',
+    dgReadOnlyTasks: 'En tant que Directeur Général, vous avez un accès global en lecture seule.',
+
+    // Project Steps
+    stepAnalysis: '1 - Analyse des besoins (IT)',
+    stepStrategy: '2 - Étude de marché (Marketing)',
+    stepProspecting: '3 - Prospection (Commercial)',
+    stepContract: '4 - Contrat (Juridique)',
+    stepImplementation: '5 - Mise en œuvre (IT)',
+    stepClosure: '6 - Clôture (DG)',
   },
 };
 
