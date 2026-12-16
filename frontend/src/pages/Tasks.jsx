@@ -18,12 +18,12 @@ const priorityStyle = {
 };
 
 const PROJECT_STEPS = [
-  { value: 1, label: '1 - Needs Analysis (IT)' },
-  { value: 2, label: '2 - Market Study (Marketing)' },
-  { value: 3, label: '3 - Prospecting (Commercial)' },
-  { value: 4, label: '4 - Contract (Legal)' },
-  { value: 5, label: '5 - Implementation (IT)' },
-  { value: 6, label: '6 - Closure (DG)' },
+  { value: 1, labelKey: 'stepAnalysis',       shortKey: 'analysis',       label: '1 - Needs Analysis (IT)' },
+  { value: 2, labelKey: 'stepStrategy',       shortKey: 'strategy',       label: '2 - Market Study (Marketing)' },
+  { value: 3, labelKey: 'stepProspecting',    shortKey: 'prospecting',    label: '3 - Prospecting (Commercial)' },
+  { value: 4, labelKey: 'stepContract',       shortKey: 'contract',       label: '4 - Contract (Legal)' },
+  { value: 5, labelKey: 'stepImplementation', shortKey: 'implementation', label: '5 - Implementation (IT)' },
+  { value: 6, labelKey: 'stepClosure',        shortKey: 'closure',        label: '6 - Closure (DG)' },
 ];
 
 const Tasks = () => {
@@ -91,7 +91,7 @@ const Tasks = () => {
       }
       resetForm();
       fetchAll();
-    } catch (err) { alert(err.response?.data?.message || 'Error saving task.'); }
+    } catch (err) { alert(err.response?.data?.message || tr('errorSavingTask')); }
   };
 
   const handleEdit = (task) => {
@@ -127,7 +127,7 @@ const Tasks = () => {
 
   const deleteTask = async (id) => {
     if (!isAdmin) return;
-    if (!window.confirm(tr('deleteTask'))) return;
+    if (!window.confirm(tr('deleteTaskConfirm') || 'Supprimer cette tâche ?')) return;
     try { await api.delete('/tasks/' + id); fetchAll(); setSelectedTask(null); }
     catch (err) { console.error(err); }
   };
@@ -160,13 +160,13 @@ const Tasks = () => {
         });
         const ssRes = await api.get('/screenshots/task/' + selectedTask.id);
         setTaskScreenshots(ssRes.data);
-      } catch (err) { alert('Error uploading screenshot.'); }
+      } catch (err) { alert(tr('errorUploadScreenshot')); }
     };
     reader.readAsDataURL(file);
   };
 
   const handleDeleteScreenshot = async (id) => {
-    if (!window.confirm(tr('deleteScreenshot'))) return;
+    if (!window.confirm(tr('deleteScreenshotConfirm') || 'Supprimer cette capture ?')) return;
     try {
       await api.delete('/screenshots/' + id);
       const ssRes = await api.get('/screenshots/task/' + selectedTask.id);
@@ -184,7 +184,7 @@ const Tasks = () => {
     } catch (err) { console.error(err); }
   };
 
-  if (loading) return <p style={{ color: t.textMuted, padding: '20px' }}>Loading...</p>;
+  if (loading) return <p style={{ color: t.textMuted, padding: '20px' }}>{tr('loading')}</p>;
 
   return (
     <div style={{ display: 'flex', gap: '20px' }}>
@@ -192,37 +192,41 @@ const Tasks = () => {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '20px' }}>
           <div>
             <h2 style={{ fontSize: '20px', fontWeight: '500', color: t.textPrimary }}>{tr('tasks')}</h2>
-            <p style={{ fontSize: '13px', color: t.textMuted, marginTop: '2px' }}>{tasks.length} {tr('tasks').toLowerCase()}</p>
+            <p style={{ fontSize: '13px', color: t.textMuted, marginTop: '2px' }}>{tasks.length} {tr('tasksCount') || tr('tasks').toLowerCase()}</p>
           </div>
           {!isViewer && !isDg && !isClient && (
             <button style={{ padding: '9px 18px', background: '#6366f1', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '13px', fontWeight: '500', cursor: 'pointer' }} onClick={() => { resetForm(); setShowForm(true); }}>
-              {tr('addTask')}
+              + {tr('addTask')}
             </button>
           )}
         </div>
 
         {isClient && (
           <div style={{ padding: '10px 14px', background: '#1e3a5f', border: '0.5px solid #60a5fa', borderRadius: '8px', marginBottom: '16px', fontSize: '12px', color: '#60a5fa' }}>
-            You have read-only access to your project tasks.
+            {tr('clientReadOnlyTasks')}
           </div>
         )}
 
         {(isViewer || isDg) && (
           <div style={{ padding: '10px 14px', background: '#1e3a5f', border: '0.5px solid #60a5fa', borderRadius: '8px', marginBottom: '16px', fontSize: '12px', color: '#60a5fa' }}>
-            {isViewer ? 'You have read-only access. Contact your admin to make changes.' : 'As General Director, you have read-only global access to tasks.'}
+            {isViewer ? tr('viewerReadOnlyTasks') : tr('dgReadOnlyTasks')}
           </div>
         )}
 
         {showForm && !isViewer && !isDg && !isClient && (
           <div style={{ background: t.surface, border: '0.5px solid ' + t.border, borderRadius: '10px', padding: '20px', marginBottom: '16px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-              <span style={{ fontSize: '14px', fontWeight: '500', color: t.textPrimary }}>{editId ? tr('editTask') : tr('newTask')}</span>
-              <button onClick={resetForm} style={{ background: 'transparent', border: '0.5px solid ' + t.border, borderRadius: '6px', padding: '5px 12px', fontSize: '12px', color: t.textSecond, cursor: 'pointer' }}>{tr('cancel')}</button>
+              <span style={{ fontSize: '14px', fontWeight: '500', color: t.textPrimary }}>
+                {editId ? tr('editTask') : tr('newTask')}
+              </span>
+              <button onClick={resetForm} style={{ background: 'transparent', border: '0.5px solid ' + t.border, borderRadius: '6px', padding: '5px 12px', fontSize: '12px', color: t.textSecond, cursor: 'pointer' }}>
+                {tr('cancel')}
+              </button>
             </div>
             <form onSubmit={handleSubmit} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                 <label style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.05em' }}>{tr('title')} *</label>
-                <input value={form.title} onChange={e => setForm({...form, title: e.target.value})} style={{ padding: '9px 12px', background: t.inputBg, border: '0.5px solid ' + t.border, borderRadius: '8px', fontSize: '13px', color: t.textPrimary, outline: 'none' }} required placeholder="Task title" />
+                <input value={form.title} onChange={e => setForm({...form, title: e.target.value})} style={{ padding: '9px 12px', background: t.inputBg, border: '0.5px solid ' + t.border, borderRadius: '8px', fontSize: '13px', color: t.textPrimary, outline: 'none' }} required placeholder={tr('taskTitlePlaceholder')} />
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                 <label style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.05em' }}>{tr('client')}</label>
@@ -232,7 +236,7 @@ const Tasks = () => {
                 </select>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                <label style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.05em' }}>Project / Deal</label>
+                <label style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.05em' }}>{tr('projectDeal')}</label>
                 <select value={form.sale_id} onChange={e => setForm({...form, sale_id: e.target.value})} style={{ padding: '9px 12px', background: t.inputBg, border: '0.5px solid ' + t.border, borderRadius: '8px', fontSize: '13px', color: t.textPrimary, outline: 'none' }} disabled={!form.client_id}>
                   <option value="">{form.client_id ? tr('selectProject') : tr('selectClientFirst')}</option>
                   {availableSales.map(s => <option key={s.id} value={s.id}>{s.title}</option>)}
@@ -250,28 +254,33 @@ const Tasks = () => {
                 <label style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.05em' }}>{tr('projectStep')}</label>
                 <select value={form.project_step} onChange={e => setForm({...form, project_step: parseInt(e.target.value)})} style={{ padding: '9px 12px', background: t.inputBg, border: '0.5px solid ' + t.border, borderRadius: '8px', fontSize: '13px', color: t.textPrimary, outline: 'none' }}>
                   {PROJECT_STEPS.map(step => (
-                    <option key={step.value} value={step.value}>{step.label}</option>
+                    <option key={step.value} value={step.value}>{tr(step.labelKey) || step.label}</option>
                   ))}
                 </select>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                <label style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.05em' }}>Start date</label>
+                <label style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.05em' }}>{tr('startDate')}</label>
                 <input value={form.start_date || ''} onChange={e => setForm({...form, start_date: e.target.value})} style={{ padding: '9px 12px', background: t.inputBg, border: '0.5px solid ' + t.border, borderRadius: '8px', fontSize: '13px', color: t.textPrimary, outline: 'none' }} type="date" />
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                <label style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.05em' }}>Due date</label>
+                <label style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.05em' }}>{tr('dueDate')}</label>
                 <input value={form.due_date || ''} onChange={e => setForm({...form, due_date: e.target.value})} style={{ padding: '9px 12px', background: t.inputBg, border: '0.5px solid ' + t.border, borderRadius: '8px', fontSize: '13px', color: t.textPrimary, outline: 'none' }} type="date" />
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                <label style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.05em' }}>Deadline</label>
+                <label style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.05em' }}>{tr('deadline')}</label>
                 <input value={form.deadline || ''} onChange={e => setForm({...form, deadline: e.target.value})} style={{ padding: '9px 12px', background: t.inputBg, border: '0.5px solid ' + t.border, borderRadius: '8px', fontSize: '13px', color: t.textPrimary, outline: 'none' }} type="date" />
               </div>
               <div style={{ gridColumn: '1 / -1', display: 'flex', flexDirection: 'column', gap: '6px' }}>
                 <label style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.05em' }}>{tr('description')}</label>
-                <input value={form.description} onChange={e => setForm({...form, description: e.target.value})} style={{ padding: '9px 12px', background: t.inputBg, border: '0.5px solid ' + t.border, borderRadius: '8px', fontSize: '13px', color: t.textPrimary, outline: 'none' }} placeholder="Optional description" />
+                <input value={form.description} onChange={e => setForm({...form, description: e.target.value})} style={{ padding: '9px 12px', background: t.inputBg, border: '0.5px solid ' + t.border, borderRadius: '8px', fontSize: '13px', color: t.textPrimary, outline: 'none' }} placeholder={tr('optionalDescription')} />
               </div>
-              <div style={{ gridColumn: '1 / -1' }}>
-                <button type="submit" style={{ padding: '9px 18px', background: '#6366f1', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '13px', fontWeight: '500', cursor: 'pointer' }}>{editId ? tr('save') : tr('addTask')}</button>
+              <div style={{ gridColumn: '1 / -1', display: 'flex', gap: '8px' }}>
+                <button type="submit" style={{ padding: '9px 18px', background: '#6366f1', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '13px', fontWeight: '500', cursor: 'pointer' }}>
+                  {editId ? tr('saveChanges') : tr('createTask')}
+                </button>
+                <button type="button" onClick={resetForm} style={{ padding: '9px 18px', background: t.surface, color: t.textSecond, border: '0.5px solid ' + t.border, borderRadius: '8px', fontSize: '13px', fontWeight: '500', cursor: 'pointer' }}>
+                  {tr('cancel')}
+                </button>
               </div>
             </form>
           </div>
@@ -290,46 +299,49 @@ const Tasks = () => {
                   <span style={{ fontSize: '11px', color: t.textMuted, background: t.bg, border: '0.5px solid ' + t.border, borderRadius: '20px', padding: '1px 8px' }}>{colTasks.length}</span>
                 </div>
 
-                {colTasks.map(task => (
-                  <div 
-                    key={task.id} 
-                    onClick={() => openTask(task)}
-                    style={{ background: t.bg, border: '0.5px solid ' + (selectedTask?.id === task.id ? '#6366f1' : t.border), borderLeft: '3px solid ' + col.color, borderRadius: '8px', padding: '12px', marginBottom: '10px', cursor: 'pointer' }}
-                  >
-                    <div style={{ fontSize: '13px', fontWeight: '500', color: t.textPrimary, marginBottom: '4px' }}>{task.title}</div>
-                    {task.description && <div style={{ fontSize: '12px', color: t.textMuted, marginBottom: '6px' }}>{task.description}</div>}
-                    
-                    {task.client && <div style={{ fontSize: '12px', color: '#6366f1', marginBottom: '4px' }}>{task.client.name}</div>}
-                    {task.sale && <div style={{ fontSize: '11px', color: t.textMuted, marginBottom: '8px', fontStyle: 'italic' }}>Project: {task.sale.title}</div>}
-
-                    <div style={{ fontSize: '10px', color: '#818cf8', marginBottom: '8px' }}>
-                      Step {task.project_step || 1}: {PROJECT_STEPS.find(s => s.value === (task.project_step || 1))?.label.split(' - ')[1]}
-                    </div>
-                    
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: (isViewer || isDg || isClient) ? '0' : '10px' }}>
-                      <span style={{ ...priorityStyle[task.priority], fontSize: '11px', padding: '2px 8px', borderRadius: '20px', fontWeight: '500' }}>{tr(task.priority)}</span>
+                {colTasks.map(task => {
+                  const stepObj = PROJECT_STEPS.find(s => s.value === (task.project_step || 1));
+                  return (
+                    <div 
+                      key={task.id} 
+                      onClick={() => openTask(task)}
+                      style={{ background: t.bg, border: '0.5px solid ' + (selectedTask?.id === task.id ? '#6366f1' : t.border), borderLeft: '3px solid ' + col.color, borderRadius: '8px', padding: '12px', marginBottom: '10px', cursor: 'pointer' }}
+                    >
+                      <div style={{ fontSize: '13px', fontWeight: '500', color: t.textPrimary, marginBottom: '4px' }}>{task.title}</div>
+                      {task.description && <div style={{ fontSize: '12px', color: t.textMuted, marginBottom: '6px' }}>{task.description}</div>}
                       
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', alignItems: 'flex-end' }}>
-                        {task.start_date && <span style={{ fontSize: '10px', color: t.textMuted }}>Start: {task.start_date}</span>}
-                        {task.due_date && <span style={{ fontSize: '10px', color: t.textMuted }}>Due: {task.due_date}</span>}
-                        {task.deadline && <span style={{ fontSize: '10px', color: '#f87171' }}>Deadline: {task.deadline}</span>}
-                      </div>
-                    </div>
+                      {task.client && <div style={{ fontSize: '12px', color: '#6366f1', marginBottom: '4px' }}>{task.client.name}</div>}
+                      {task.sale && <div style={{ fontSize: '11px', color: t.textMuted, marginBottom: '8px', fontStyle: 'italic' }}>{tr('project')}: {task.sale.title}</div>}
 
-                    {!isViewer && !isDg && !isClient && (
-                      <div style={{ display: 'flex', gap: '8px', borderTop: '0.5px solid ' + t.border, paddingTop: '8px' }}>
-                        {col.key !== 'todo'        && <button onClick={(e) => { e.stopPropagation(); moveTask(task, col.key === 'in_progress' ? 'todo' : 'in_progress'); }} style={{ background: 'none', border: 'none', fontSize: '12px', color: t.textSecond, fontWeight: '500', cursor: 'pointer' }}>{tr('back')}</button>}
-                        {col.key !== 'done'        && <button onClick={(e) => { e.stopPropagation(); moveTask(task, col.key === 'todo' ? 'in_progress' : 'done'); }} style={{ background: 'none', border: 'none', fontSize: '12px', color: '#818cf8', fontWeight: '500', cursor: 'pointer' }}>{tr('next')}</button>}
-                        <button onClick={(e) => { e.stopPropagation(); handleEdit(task); }} style={{ background: 'none', border: 'none', fontSize: '12px', color: '#f59e0b', fontWeight: '500', cursor: 'pointer' }}>{tr('edit')}</button>
-                        {isAdmin && <button onClick={(e) => { e.stopPropagation(); deleteTask(task.id); }} style={{ background: 'none', border: 'none', fontSize: '12px', color: '#f87171', fontWeight: '500', cursor: 'pointer', marginLeft: 'auto' }}>{tr('delete')}</button>}
+                      <div style={{ fontSize: '10px', color: '#818cf8', marginBottom: '8px' }}>
+                        {tr('step')} {task.project_step || 1}: {tr(stepObj?.labelKey) || stepObj?.label}
                       </div>
-                    )}
-                  </div>
-                ))}
+                      
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: (isViewer || isDg || isClient) ? '0' : '10px' }}>
+                        <span style={{ ...priorityStyle[task.priority], fontSize: '11px', padding: '2px 8px', borderRadius: '20px', fontWeight: '500' }}>{tr(task.priority)}</span>
+                        
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', alignItems: 'flex-end' }}>
+                          {task.start_date && <span style={{ fontSize: '10px', color: t.textMuted }}>{tr('startDate')}: {task.start_date}</span>}
+                          {task.due_date && <span style={{ fontSize: '10px', color: t.textMuted }}>{tr('dueDate')}: {task.due_date}</span>}
+                          {task.deadline && <span style={{ fontSize: '10px', color: '#f87171' }}>{tr('deadline')}: {task.deadline}</span>}
+                        </div>
+                      </div>
+
+                      {!isViewer && !isDg && !isClient && (
+                        <div style={{ display: 'flex', gap: '8px', borderTop: '0.5px solid ' + t.border, paddingTop: '8px' }}>
+                          {col.key !== 'todo'        && <button onClick={(e) => { e.stopPropagation(); moveTask(task, col.key === 'in_progress' ? 'todo' : 'in_progress'); }} style={{ background: 'none', border: 'none', fontSize: '12px', color: t.textSecond, fontWeight: '500', cursor: 'pointer' }}>{tr('back')}</button>}
+                          {col.key !== 'done'        && <button onClick={(e) => { e.stopPropagation(); moveTask(task, col.key === 'todo' ? 'in_progress' : 'done'); }} style={{ background: 'none', border: 'none', fontSize: '12px', color: '#818cf8', fontWeight: '500', cursor: 'pointer' }}>{tr('next')}</button>}
+                          <button onClick={(e) => { e.stopPropagation(); handleEdit(task); }} style={{ background: 'none', border: 'none', fontSize: '12px', color: '#f59e0b', fontWeight: '500', cursor: 'pointer' }}>{tr('edit')}</button>
+                          {isAdmin && <button onClick={(e) => { e.stopPropagation(); deleteTask(task.id); }} style={{ background: 'none', border: 'none', fontSize: '12px', color: '#f87171', fontWeight: '500', cursor: 'pointer', marginLeft: 'auto' }}>{tr('delete')}</button>}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
 
                 {colTasks.length === 0 && (
                   <div style={{ textAlign: 'center', padding: '24px', fontSize: '12px', color: t.textMuted, border: '0.5px dashed ' + t.border, borderRadius: '8px' }}>
-                    {tr('noActiveProjects')}
+                    {tr('noTasks')}
                   </div>
                 )}
               </div>
@@ -377,7 +389,7 @@ const Tasks = () => {
               {taskComments.map((c, i) => (
                 <div key={i} style={{ background: t.bg, borderRadius: '8px', padding: '10px', border: '0.5px solid ' + t.border }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
-                    <span style={{ fontSize: '11px', fontWeight: '500', color: '#818cf8' }}>{c.author?.name || 'Unknown'}</span>
+                    <span style={{ fontSize: '11px', fontWeight: '500', color: '#818cf8' }}>{c.author?.name || tr('unknown')}</span>
                     <span style={{ fontSize: '10px', color: t.textMuted }}>{new Date(c.created_at).toLocaleDateString('en-GB')}</span>
                   </div>
                   <p style={{ fontSize: '12px', color: t.textSecond, lineHeight: '1.5' }}>{c.content}</p>
