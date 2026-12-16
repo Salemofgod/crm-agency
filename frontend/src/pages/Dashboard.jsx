@@ -48,6 +48,10 @@ const Dashboard = () => {
   useEffect(() => { fetchData(); }, [user]);
 
   const handleValidateClosure = async (sale) => {
+    if (user?.role !== 'dg' && user?.role !== 'admin') {
+      alert('Only the DG or Admin can validate the closure.');
+      return;
+    }
     try {
       await api.put('/sales/' + sale.id, { ...sale, status: 'won', current_step: 6 });
       fetchData();
@@ -66,7 +70,7 @@ const Dashboard = () => {
     }
   };
 
-  if (loading) return <p style={{ color: t.textMuted, padding: '20px' }}>Loading...</p>;
+  if (loading) return <p style={{ color: t.textMuted, padding: '20px' }}>{tr('loading')}</p>;
 
   const totalRevenue = sales.filter(s => s.status === 'won').reduce((sum, s) => sum + parseFloat(s.amount || 0), 0);
   const dealsWon = sales.filter(s => s.status === 'won').length;
@@ -101,6 +105,8 @@ const Dashboard = () => {
     done: { bg: '#064e3b', color: '#34d399' },
   };
 
+  const canValidateClosure = user?.role === 'dg' || user?.role === 'admin';
+
   return (
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
@@ -120,7 +126,21 @@ const Dashboard = () => {
                 <div style={{ fontSize: '13px', fontWeight: '500', color: t.textPrimary }}>{sale.title}</div>
                 <div style={{ fontSize: '11px', color: t.textMuted }}>{tr('client')}: {sale.client?.name}</div>
               </div>
-              <button onClick={() => handleValidateClosure(sale)} style={{ padding: '6px 14px', background: '#f59e0b', color: '#fff', border: 'none', borderRadius: '6px', fontSize: '12px', fontWeight: '500', cursor: 'pointer' }}>
+              <button 
+                onClick={() => handleValidateClosure(sale)}
+                disabled={!canValidateClosure}
+                style={{ 
+                  padding: '6px 14px', 
+                  background: canValidateClosure ? '#f59e0b' : '#4b5563', 
+                  color: '#fff', 
+                  border: 'none', 
+                  borderRadius: '6px', 
+                  fontSize: '12px', 
+                  fontWeight: '500', 
+                  cursor: canValidateClosure ? 'pointer' : 'not-allowed',
+                  opacity: canValidateClosure ? 1 : 0.5
+                }}
+              >
                 {tr('validateClosure')}
               </button>
             </div>
