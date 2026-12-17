@@ -32,6 +32,21 @@ router.post('/close-step', async (req, res) => {
       return res.status(400).json({ message: 'Project already finished' });
     }
 
+    // Vérifier que toutes les tâches de l'étape courante sont terminées
+    const remainingArr = await sequelize.query(
+      `SELECT COUNT(*)::int AS count FROM tasks
+       WHERE sale_id = :saleId AND project_step = :step AND status <> 'done'`,
+      { replacements: { saleId: sale_id, step: currentStep }, type: sequelize.QueryTypes.SELECT }
+    );
+    const remaining = Array.isArray(remainingArr) ? remainingArr[0].count : remainingArr.count;
+
+    if (remaining > 0) {
+      return res.status(400).json({
+        message: `Cannot close step ${currentStep}: ${remaining} task(s) not done yet`
+      });
+    }
+
+    // Droits pour la clôture
     if (currentStep === 6) {
       if (!['admin', 'dg'].includes(role)) {
         return res.status(403).json({ message: 'Only Admin or DG can close step 6' });
@@ -40,11 +55,7 @@ router.post('/close-step', async (req, res) => {
       return res.status(403).json({ message: 'Not allowed to close this step' });
     }
 
-    await sequelize.query(
-      `UPDATE tasks SET status = 'done' WHERE sale_id = :saleId AND project_step = :step`,
-      { replacements: { saleId: sale_id, step: currentStep } }
-    );
-
+    // Avancer l'étape
     await sequelize.query(
       `UPDATE sales SET current_step = :nextStep WHERE id = :saleId`,
       { replacements: { nextStep: currentStep + 1, saleId: sale_id } }

@@ -427,18 +427,35 @@ const Tasks = () => {
               );
             }
 
+            const stepTasks = tasks.filter(tk => String(tk.sale_id) === String(sale.id) && (tk.project_step || 1) === currentStep);
+            const allDone = stepTasks.length > 0 && stepTasks.every(tk => tk.status === 'done');
+            const canCloseByRole = currentStep === 6 ? (isAdmin || isDg) : true;
+
             return (
               <div style={{ borderTop: '0.5px solid ' + t.border, paddingTop: '16px', marginBottom: '16px' }}>
                 <div style={{ fontSize: '11px', color: t.textMuted, marginBottom: '8px' }}>
                   {tr('projectProgress')} : {tr('step')} {currentStep} / 6
                 </div>
+                {!allDone && (
+                  <div style={{ fontSize: '11px', color: '#f59e0b', marginBottom: '8px' }}>
+                    {tr('closeStepNotReady')}
+                  </div>
+                )}
+                {allDone && !canCloseByRole && (
+                  <div style={{ fontSize: '11px', color: '#f59e0b', marginBottom: '8px' }}>
+                    {tr('closeStepAdminOnly')}
+                  </div>
+                )}
                 <button
                   onClick={handleCloseStep}
+                  disabled={!allDone || !canCloseByRole}
                   style={{
                     width: '100%', padding: '10px',
-                    background: '#34d399', color: '#fff', border: 'none',
-                    borderRadius: '8px', fontSize: '13px', fontWeight: '500',
-                    cursor: 'pointer'
+                    background: (!allDone || !canCloseByRole) ? '#334155' : '#34d399',
+                    color: (!allDone || !canCloseByRole) ? '#94a3b8' : '#fff',
+                    border: 'none', borderRadius: '8px', fontSize: '13px',
+                    fontWeight: '500',
+                    cursor: (!allDone || !canCloseByRole) ? 'not-allowed' : 'pointer'
                   }}
                 >
                   {tr('closeStep')} {currentStep}

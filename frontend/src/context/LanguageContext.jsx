@@ -121,8 +121,10 @@ const translations = {
     stepShortClosure: 'Closure',
 
     closeStep: 'Close step',
-    closeStepConfirm: 'Close this step? All tasks of this step will be marked as done.',
+    closeStepConfirm: 'Close this step? All tasks of this step must be done.',
     closeStepError: 'Failed to close step.',
+    closeStepNotReady: 'All tasks of this step must be done before closing.',
+    closeStepAdminOnly: 'Only Admin or DG can close this step.',
   },
   fr: {
     dashboard: 'Tableau de bord', clients: 'Clients', sales: 'Ventes', tasks: 'Tâches',
@@ -244,8 +246,10 @@ const translations = {
     stepShortClosure: 'Clôture',
 
     closeStep: 'Clôturer l\'étape',
-    closeStepConfirm: 'Clôturer cette étape ? Toutes les tâches de cette étape passeront en terminé.',
+    closeStepConfirm: 'Clôturer cette étape ? Toutes les tâches de cette étape doivent être terminées.',
     closeStepError: 'Échec de la clôture de l\'étape.',
+    closeStepNotReady: 'Toutes les tâches de cette étape doivent être terminées avant de clôturer.',
+    closeStepAdminOnly: 'Seul l\'Admin ou le DG peut clôturer cette étape.',
   },
 };
 
