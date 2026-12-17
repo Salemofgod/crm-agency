@@ -202,11 +202,13 @@ const Tasks = () => {
     if (!selectedTask?.sale_id) return;
     if (!window.confirm(tr('closeStepConfirm'))) return;
     try {
-      await api.post('/tasks/close-step', { sale_id: selectedTask.sale_id });
-      fetchAll();
+      const res = await api.post('/tasks/close-step', { sale_id: selectedTask.sale_id });
+      console.log('close-step response:', res.data);
+      await fetchAll();
       const updated = await api.get('/tasks/' + selectedTask.id);
       setSelectedTask(updated.data);
     } catch (err) {
+      console.error('close-step error:', err.response?.data || err);
       alert(err.response?.data?.message || tr('closeStepError'));
     }
   };
@@ -395,21 +397,42 @@ const Tasks = () => {
             <div style={{ fontSize: '13px', color: t.textPrimary }}>{selectedTask.client?.name || '—'}</div>
           </div>
 
-          {selectedTask.sale_id && !isViewer && !isDg && !isClient && (
-            <div style={{ borderTop: '0.5px solid ' + t.border, paddingTop: '16px', marginBottom: '16px' }}>
-              <button
-                onClick={handleCloseStep}
-                style={{
-                  width: '100%', padding: '10px',
-                  background: '#34d399', color: '#fff', border: 'none',
-                  borderRadius: '8px', fontSize: '13px', fontWeight: '500',
-                  cursor: 'pointer'
-                }}
-              >
-                {tr('closeStep')} {selectedTask.project_step || 1}
-              </button>
-            </div>
-          )}
+          {selectedTask.sale_id && !isViewer && !isDg && !isClient && (() => {
+            const sale = sales.find(s => String(s.id) === String(selectedTask.sale_id));
+            if (!sale) return null;
+
+            const currentStep = sale.current_step || 1;
+            const isFinished = currentStep > 6;
+
+            if (isFinished) {
+              return (
+                <div style={{ borderTop: '0.5px solid ' + t.border, paddingTop: '16px', marginBottom: '16px' }}>
+                  <div style={{ fontSize: '12px', color: '#34d399', fontWeight: '500' }}>
+                    {tr('projectFinished')}
+                  </div>
+                </div>
+              );
+            }
+
+            return (
+              <div style={{ borderTop: '0.5px solid ' + t.border, paddingTop: '16px', marginBottom: '16px' }}>
+                <div style={{ fontSize: '11px', color: t.textMuted, marginBottom: '8px' }}>
+                  {tr('projectProgress')} : {tr('step')} {currentStep} / 6
+                </div>
+                <button
+                  onClick={handleCloseStep}
+                  style={{
+                    width: '100%', padding: '10px',
+                    background: '#34d399', color: '#fff', border: 'none',
+                    borderRadius: '8px', fontSize: '13px', fontWeight: '500',
+                    cursor: 'pointer'
+                  }}
+                >
+                  {tr('closeStep')} {currentStep}
+                </button>
+              </div>
+            );
+          })()}
 
           <div style={{ borderTop: '0.5px solid ' + t.border, paddingTop: '16px', marginBottom: '16px' }}>
             <div style={{ fontSize: '11px', fontWeight: '500', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: '12px' }}>{tr('screenshots')}</div>

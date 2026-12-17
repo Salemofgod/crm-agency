@@ -7,7 +7,6 @@ router.use(protect);
 
 router.get('/',       getAllTasks);
 
-// Clôturer l'étape en cours du projet lié à une vente
 router.post('/close-step', async (req, res) => {
   try {
     const { sequelize } = require('../config/database');
@@ -25,7 +24,10 @@ router.post('/close-step', async (req, res) => {
 
     const currentStep = sale.current_step || 1;
 
-    // Droits : étape 6 => admin ou dg ; étapes 1 à 5 => admin, manager, commercial, dg
+    if (currentStep > 6) {
+      return res.status(400).json({ message: 'Project already finished' });
+    }
+
     if (currentStep === 6) {
       if (!['admin', 'dg'].includes(role)) {
         return res.status(403).json({ message: 'Only Admin or DG can close step 6' });
@@ -34,26 +36,17 @@ router.post('/close-step', async (req, res) => {
       return res.status(403).json({ message: 'Not allowed to close this step' });
     }
 
-    if (currentStep > 6) return res.status(400).json({ message: 'Project already finished' });
-
     // 1. Toutes les tâches de l'étape courante passent en 'done'
     await sequelize.query(
       `UPDATE tasks SET status = 'done' WHERE sale_id = :saleId AND project_step = :step`,
       { replacements: { saleId: sale_id, step: currentStep } }
     );
 
-    // 2. Avancer current_step
-    if (currentStep === 6) {
-      await sequelize.query(
-        `UPDATE sales SET current_step = 6, status = 'won' WHERE id = :saleId`,
-        { replacements: { saleId: sale_id } }
-      );
-    } else {
-      await sequelize.query(
-        `UPDATE sales SET current_step = :nextStep WHERE id = :saleId`,
-        { replacements: { nextStep: currentStep + 1, saleId: sale_id } }
-      );
-    }
+    // 2. Avancer current_step (7 = projet terminé)
+    await sequelize.query(
+      `UPDATE sales SET current_step = :nextStep WHERE id = :saleId`,
+      { replacements: { nextStep: currentStep + 1, saleId: sale_id } }
+    );
 
     const updatedArr = await sequelize.query(
       'SELECT * FROM sales WHERE id = :saleId',
