@@ -19,7 +19,6 @@ const Dashboard = () => {
   const [clients, setClients] = useState([]);
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [pendingClosure, setPendingClosure] = useState([]);
   const [currency, setCurrency] = useState('USD');
   const [hoveredBar, setHoveredBar] = useState(null);
 
@@ -33,18 +32,6 @@ const Dashboard = () => {
       setSales(salesRes.data);
       setClients(clientsRes.data);
       setTasks(tasksRes.data);
-
-      // Liste "Validation de clôture en attente" uniquement pour le DG
-      if (user?.role === 'dg') {
-        const pending = salesRes.data.filter(s =>
-          s.current_step === 6 &&
-          s.status !== 'lost' &&
-          s.status !== 'cancelled'
-        );
-        setPendingClosure(pending);
-      } else {
-        setPendingClosure([]);
-      }
     } catch (err) {
       console.error(err);
     } finally {
@@ -53,21 +40,6 @@ const Dashboard = () => {
   };
 
   useEffect(() => { fetchData(); }, [user]);
-
-  const handleValidateClosure = async (sale) => {
-    if (user?.role !== 'dg' && user?.role !== 'admin') {
-      alert('Only the DG or Admin can validate the closure.');
-      return;
-    }
-    if (!window.confirm(tr('closeStepConfirm'))) return;
-    try {
-      await api.post('/tasks/close-step', { sale_id: sale.id });
-      fetchData();
-    } catch (err) {
-      console.error('validate closure error:', err.response?.data || err);
-      alert(err.response?.data?.message || tr('closeStepError'));
-    }
-  };
 
   const toggleTask = async (task) => {
     try {
@@ -114,8 +86,6 @@ const Dashboard = () => {
     done: { bg: '#064e3b', color: '#34d399' },
   };
 
-  const canValidateClosure = user?.role === 'dg' || user?.role === 'admin';
-
   return (
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
@@ -125,61 +95,6 @@ const Dashboard = () => {
         </div>
         <CurrencySelector selected={currency} onChange={setCurrency} t={t} />
       </div>
-
-      {user?.role === 'dg' && pendingClosure.length > 0 && (
-        <div style={{ background: '#3b2100', border: '0.5px solid #f59e0b', borderRadius: '10px', padding: '16px', marginBottom: '20px' }}>
-          <div style={{ fontSize: '14px', fontWeight: '500', color: '#f59e0b', marginBottom: '12px' }}>{tr('pendingClosure')}</div>
-          {pendingClosure.map(sale => {
-            const saleTasks = tasks.filter(tk => String(tk.sale_id) === String(sale.id) && (tk.project_step || 1) === 6);
-            const remaining = saleTasks.filter(tk => tk.status !== 'done').length;
-            const allDone = saleTasks.length === 0 || remaining === 0;
-            return (
-              <div key={sale.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px', background: t.bg, borderRadius: '8px', marginBottom: '8px' }}>
-                <div>
-                  <div style={{ fontSize: '13px', fontWeight: '500', color: t.textPrimary }}>{sale.title}</div>
-                  <div style={{ fontSize: '11px', color: t.textMuted }}>{tr('client')}: {sale.client?.name}</div>
-                  {!allDone && (
-                    <div style={{ fontSize: '11px', color: '#f59e0b', marginTop: '2px' }}>
-                      {tr('closeStepNotReady')}
-                    </div>
-                  )}
-                </div>
-                {canValidateClosure ? (
-                  <button
-                    onClick={() => handleValidateClosure(sale)}
-                    disabled={!allDone}
-                    style={{
-                      padding: '6px 14px',
-                      background: allDone ? '#f59e0b' : '#334155',
-                      color: allDone ? '#fff' : '#94a3b8',
-                      border: 'none',
-                      borderRadius: '6px',
-                      fontSize: '12px',
-                      fontWeight: '500',
-                      cursor: allDone ? 'pointer' : 'not-allowed'
-                    }}
-                  >
-                    {tr('validateClosure')}
-                  </button>
-                ) : (
-                  <span style={{
-                    padding: '6px 14px',
-                    background: '#4b5563',
-                    color: '#9ca3af',
-                    border: 'none',
-                    borderRadius: '6px',
-                    fontSize: '12px',
-                    fontWeight: '500',
-                    opacity: 0.5
-                  }}>
-                    {tr('validateClosure')}
-                  </span>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      )}
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px', marginBottom: '20px' }}>
         <div style={{ background: t.surface, border: '0.5px solid ' + t.border, borderRadius: '10px', padding: '16px', position: 'relative', overflow: 'hidden' }}>

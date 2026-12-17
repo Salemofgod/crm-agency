@@ -18,12 +18,12 @@ const priorityStyle = {
 };
 
 const PROJECT_STEPS = [
-  { value: 1, labelKey: 'stepAnalysis',       label: 'Needs Analysis (IT)' },
-  { value: 2, labelKey: 'stepStrategy',       label: 'Market Study (Marketing)' },
-  { value: 3, labelKey: 'stepProspecting',    label: 'Prospecting (Commercial)' },
-  { value: 4, labelKey: 'stepContract',       label: 'Contract (Legal)' },
-  { value: 5, labelKey: 'stepImplementation', label: 'Implementation (IT)' },
-  { value: 6, labelKey: 'stepClosure',        label: 'Closure (DG)' },
+  { value: 1, labelKey: 'stepAnalysis',       label: '1 - Needs Analysis (IT)' },
+  { value: 2, labelKey: 'stepStrategy',       label: '2 - Market Study (Marketing)' },
+  { value: 3, labelKey: 'stepProspecting',    label: '3 - Prospecting (Commercial)' },
+  { value: 4, labelKey: 'stepContract',       label: '4 - Contract (Legal)' },
+  { value: 5, labelKey: 'stepImplementation', label: '5 - Implementation (IT)' },
+  { value: 6, labelKey: 'stepClosure',        label: '6 - Closure (DG)' },
 ];
 
 const Tasks = () => {
@@ -36,6 +36,7 @@ const Tasks = () => {
   const isAdmin  = user?.role === 'admin';
   const isDg     = user?.role === 'dg';
   const isClient = user?.role === 'client';
+  const canSetStep6 = isAdmin || isDg;
 
   const [tasks,    setTasks]    = useState([]);
   const [clients,  setClients]  = useState([]);
@@ -94,15 +95,26 @@ const Tasks = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const saleForForm = sales.find(s => String(s.id) === String(form.sale_id));
-      const currentSaleStep = saleForForm?.current_step || 1;
-      const payload = cleanPayload({ ...form, project_step: currentSaleStep });
-
+      const payload = cleanPayload(form);
       if (editId) {
         await api.put('/tasks/' + editId, payload);
       } else {
         await api.post('/tasks', payload);
       }
+
+      // Mettre à jour sales.current_step si le project_step de la tâche est supérieur
+      if (payload.sale_id && payload.project_step) {
+        const sale = sales.find(s => String(s.id) === String(payload.sale_id));
+        if (sale && (sale.current_step || 1) < payload.project_step) {
+          try {
+            await api.put('/sales/' + sale.id, {
+              ...sale,
+              current_step: payload.project_step,
+            });
+          } catch (e) { console.error(e); }
+        }
+      }
+
       resetForm();
       fetchAll();
     } catch (err) {
@@ -111,8 +123,6 @@ const Tasks = () => {
   };
 
   const handleEdit = (task) => {
-    const saleForTask = sales.find(s => String(s.id) === String(task.sale_id));
-    const currentSaleStep = saleForTask?.current_step || 1;
     setForm({
       title: task.title,
       description: task.description || '',
@@ -123,7 +133,7 @@ const Tasks = () => {
       deadline: task.deadline || '',
       client_id: task.client_id || '',
       sale_id: task.sale_id || '',
-      project_step: currentSaleStep
+      project_step: task.project_step || 1
     });
     setEditId(task.id);
     setShowForm(true);
@@ -151,7 +161,7 @@ const Tasks = () => {
   };
 
   const availableSales = form.client_id
-    ? sales.filter(s => String(s.client_id) === String(form.client_id) && s.status === 'won')
+    ? sales.filter(s => String(s.client_id) === String(form.client_id))
     : [];
 
   const openTask = async (task) => {
@@ -202,26 +212,7 @@ const Tasks = () => {
     } catch (err) { console.error(err); }
   };
 
-  const handleCloseStep = async () => {
-    if (!selectedTask?.sale_id) return;
-    if (!window.confirm(tr('closeStepConfirm'))) return;
-    try {
-      const res = await api.post('/tasks/close-step', { sale_id: selectedTask.sale_id });
-      console.log('close-step response:', res.data);
-      await fetchAll();
-      const updated = await api.get('/tasks/' + selectedTask.id);
-      setSelectedTask(updated.data);
-    } catch (err) {
-      console.error('close-step error:', err.response?.data || err);
-      alert(err.response?.data?.message || tr('closeStepError'));
-    }
-  };
-
   if (loading) return <p style={{ color: t.textMuted, padding: '20px' }}>{tr('loading')}</p>;
-
-  const formSale = sales.find(s => String(s.id) === String(form.sale_id));
-  const formCurrentStep = formSale?.current_step || 1;
-  const formStepObj = PROJECT_STEPS.find(s => s.value === formCurrentStep);
 
   return (
     <div style={{ display: 'flex', gap: '20px' }}>
@@ -289,11 +280,17 @@ const Tasks = () => {
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                 <label style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.05em' }}>{tr('projectStep')}</label>
-                <input
-                  value={formSale ? `${formCurrentStep} - ${tr(formStepObj?.labelKey) || ''}` : tr('selectProject')}
-                  readOnly
-                  style={{ padding: '9px 12px', background: t.bg, border: '0.5px solid ' + t.border, borderRadius: '8px', fontSize: '13px', color: t.textMuted, outline: 'none', cursor: 'not-allowed' }}
-                />
+                <select value={form.project_step} onChange={e => setForm({...form, project_step: parseInt(e.target.value)})} style={{ padding: '9px 12px', background: t.inputBg, border: '0.5px solid ' + t.border, borderRadius: '8px', fontSize: '13px', color: t.textPrimary, outline: 'none' }}>
+                  {PROJECT_STEPS.map(step => (
+                    <option
+                      key={step.value}
+                      value={step.value}
+                      disabled={!canSetStep6 && step.value === 6}
+                    >
+                      {tr(step.labelKey) || step.label}
+                    </option>
+                  ))}
+                </select>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                 <label style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.05em' }}>{tr('startDate')}</label>
@@ -398,86 +395,6 @@ const Tasks = () => {
             <div style={{ fontSize: '11px', color: t.textMuted }}>{tr('client')}</div>
             <div style={{ fontSize: '13px', color: t.textPrimary }}>{selectedTask.client?.name || '—'}</div>
           </div>
-
-          {selectedTask.sale_id && !isViewer && !isDg && !isClient && (() => {
-            const sale = sales.find(s => String(s.id) === String(selectedTask.sale_id));
-            if (!sale) return null;
-
-            const currentStep = sale.current_step || 1;
-            const taskStep = selectedTask.project_step || 1;
-            const isCancelledOrLost = sale.status === 'lost' || sale.status === 'cancelled';
-
-            if (isCancelledOrLost) {
-              return (
-                <div style={{ borderTop: '0.5px solid ' + t.border, paddingTop: '16px', marginBottom: '16px' }}>
-                  <div style={{ fontSize: '12px', color: '#f87171', fontWeight: '500' }}>
-                    {sale.status === 'lost' ? tr('lost') : tr('cancelled')}
-                  </div>
-                </div>
-              );
-            }
-
-            const stepTasks = tasks.filter(tk => String(tk.sale_id) === String(sale.id) && (tk.project_step || 1) === currentStep);
-            const totalTasks = stepTasks.length;
-            const remaining = stepTasks.filter(tk => tk.status !== 'done').length;
-            const allDone = totalTasks === 0 || remaining === 0;
-            const canCloseByRole = currentStep === 6 ? (isAdmin || isDg) : true;
-
-            if (currentStep === 6 && allDone) {
-              return (
-                <div style={{ borderTop: '0.5px solid ' + t.border, paddingTop: '16px', marginBottom: '16px' }}>
-                  <div style={{ fontSize: '12px', color: '#34d399', fontWeight: '500' }}>
-                    {tr('projectFinished')}
-                  </div>
-                </div>
-              );
-            }
-
-            if (taskStep !== currentStep) {
-              return (
-                <div style={{ borderTop: '0.5px solid ' + t.border, paddingTop: '16px', marginBottom: '16px' }}>
-                  <div style={{ fontSize: '11px', color: t.textMuted, marginBottom: '8px' }}>
-                    {tr('projectProgress')} : {tr('step')} {currentStep} / 6
-                  </div>
-                  <div style={{ fontSize: '11px', color: '#f59e0b' }}>
-                    {tr('step')} {taskStep} — {tr('done')}
-                  </div>
-                </div>
-              );
-            }
-
-            return (
-              <div style={{ borderTop: '0.5px solid ' + t.border, paddingTop: '16px', marginBottom: '16px' }}>
-                <div style={{ fontSize: '11px', color: t.textMuted, marginBottom: '8px' }}>
-                  {tr('projectProgress')} : {tr('step')} {currentStep} / 6
-                </div>
-                {!allDone && (
-                  <div style={{ fontSize: '11px', color: '#f59e0b', marginBottom: '8px' }}>
-                    {tr('closeStepNotReady')}
-                  </div>
-                )}
-                {allDone && !canCloseByRole && (
-                  <div style={{ fontSize: '11px', color: '#f59e0b', marginBottom: '8px' }}>
-                    {tr('closeStepAdminOnly')}
-                  </div>
-                )}
-                <button
-                  onClick={handleCloseStep}
-                  disabled={!allDone || !canCloseByRole}
-                  style={{
-                    width: '100%', padding: '10px',
-                    background: (!allDone || !canCloseByRole) ? '#334155' : '#34d399',
-                    color: (!allDone || !canCloseByRole) ? '#94a3b8' : '#fff',
-                    border: 'none', borderRadius: '8px', fontSize: '13px',
-                    fontWeight: '500',
-                    cursor: (!allDone || !canCloseByRole) ? 'not-allowed' : 'pointer'
-                  }}
-                >
-                  {tr('closeStep')} {currentStep}
-                </button>
-              </div>
-            );
-          })()}
 
           <div style={{ borderTop: '0.5px solid ' + t.border, paddingTop: '16px', marginBottom: '16px' }}>
             <div style={{ fontSize: '11px', fontWeight: '500', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: '12px' }}>{tr('screenshots')}</div>
