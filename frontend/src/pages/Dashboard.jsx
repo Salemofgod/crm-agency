@@ -34,14 +34,16 @@ const Dashboard = () => {
       setClients(clientsRes.data);
       setTasks(tasksRes.data);
 
-      if (user?.role === 'dg' || user?.role === 'admin') {
-        // Ventes à l'étape 6 (Clôture DG) qui ne sont pas perdues/annulées
+      // Liste "Validation de clôture en attente" uniquement pour le DG
+      if (user?.role === 'dg') {
         const pending = salesRes.data.filter(s =>
           s.current_step === 6 &&
           s.status !== 'lost' &&
           s.status !== 'cancelled'
         );
         setPendingClosure(pending);
+      } else {
+        setPendingClosure([]);
       }
     } catch (err) {
       console.error(err);
@@ -124,7 +126,7 @@ const Dashboard = () => {
         <CurrencySelector selected={currency} onChange={setCurrency} t={t} />
       </div>
 
-      {(user?.role === 'dg' || user?.role === 'admin') && pendingClosure.length > 0 && (
+      {user?.role === 'dg' && pendingClosure.length > 0 && (
         <div style={{ background: '#3b2100', border: '0.5px solid #f59e0b', borderRadius: '10px', padding: '16px', marginBottom: '20px' }}>
           <div style={{ fontSize: '14px', fontWeight: '500', color: '#f59e0b', marginBottom: '12px' }}>{tr('pendingClosure')}</div>
           {pendingClosure.map(sale => {
