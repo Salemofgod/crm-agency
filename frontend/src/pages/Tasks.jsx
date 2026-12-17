@@ -404,6 +404,7 @@ const Tasks = () => {
             if (!sale) return null;
 
             const currentStep = sale.current_step || 1;
+            const taskStep = selectedTask.project_step || 1;
             const isCancelledOrLost = sale.status === 'lost' || sale.status === 'cancelled';
 
             if (isCancelledOrLost) {
@@ -422,12 +423,24 @@ const Tasks = () => {
             const allDone = totalTasks === 0 || remaining === 0;
             const canCloseByRole = currentStep === 6 ? (isAdmin || isDg) : true;
 
-            // Si étape 6 et toutes les tâches done : projet terminé, plus de bouton
             if (currentStep === 6 && allDone) {
               return (
                 <div style={{ borderTop: '0.5px solid ' + t.border, paddingTop: '16px', marginBottom: '16px' }}>
                   <div style={{ fontSize: '12px', color: '#34d399', fontWeight: '500' }}>
                     {tr('projectFinished')}
+                  </div>
+                </div>
+              );
+            }
+
+            if (taskStep !== currentStep) {
+              return (
+                <div style={{ borderTop: '0.5px solid ' + t.border, paddingTop: '16px', marginBottom: '16px' }}>
+                  <div style={{ fontSize: '11px', color: t.textMuted, marginBottom: '8px' }}>
+                    {tr('projectProgress')} : {tr('step')} {currentStep} / 6
+                  </div>
+                  <div style={{ fontSize: '11px', color: '#f59e0b' }}>
+                    {tr('step')} {taskStep} — {tr('done')}
                   </div>
                 </div>
               );
