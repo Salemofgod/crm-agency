@@ -34,8 +34,13 @@ const Dashboard = () => {
       setClients(clientsRes.data);
       setTasks(tasksRes.data);
 
-      if (user?.role === 'dg') {
-        const pending = salesRes.data.filter(s => s.current_step === 6 && s.status !== 'won');
+      if (user?.role === 'dg' || user?.role === 'admin') {
+        // Ventes à l'étape 6 (Clôture DG) qui ne sont pas perdues/annulées
+        const pending = salesRes.data.filter(s =>
+          s.current_step === 6 &&
+          s.status !== 'lost' &&
+          s.status !== 'cancelled'
+        );
         setPendingClosure(pending);
       }
     } catch (err) {
@@ -52,11 +57,13 @@ const Dashboard = () => {
       alert('Only the DG or Admin can validate the closure.');
       return;
     }
+    if (!window.confirm(tr('closeStepConfirm'))) return;
     try {
-      await api.put('/sales/' + sale.id, { ...sale, status: 'won', current_step: 6 });
+      await api.post('/tasks/close-step', { sale_id: sale.id });
       fetchData();
     } catch (err) {
-      alert('Error validating closure.');
+      console.error('validate closure error:', err.response?.data || err);
+      alert(err.response?.data?.message || tr('closeStepError'));
     }
   };
 
@@ -117,47 +124,58 @@ const Dashboard = () => {
         <CurrencySelector selected={currency} onChange={setCurrency} t={t} />
       </div>
 
-      {user?.role === 'dg' && pendingClosure.length > 0 && (
+      {(user?.role === 'dg' || user?.role === 'admin') && pendingClosure.length > 0 && (
         <div style={{ background: '#3b2100', border: '0.5px solid #f59e0b', borderRadius: '10px', padding: '16px', marginBottom: '20px' }}>
           <div style={{ fontSize: '14px', fontWeight: '500', color: '#f59e0b', marginBottom: '12px' }}>{tr('pendingClosure')}</div>
-          {pendingClosure.map(sale => (
-            <div key={sale.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px', background: t.bg, borderRadius: '8px', marginBottom: '8px' }}>
-              <div>
-                <div style={{ fontSize: '13px', fontWeight: '500', color: t.textPrimary }}>{sale.title}</div>
-                <div style={{ fontSize: '11px', color: t.textMuted }}>{tr('client')}: {sale.client?.name}</div>
+          {pendingClosure.map(sale => {
+            const saleTasks = tasks.filter(tk => String(tk.sale_id) === String(sale.id) && (tk.project_step || 1) === 6);
+            const remaining = saleTasks.filter(tk => tk.status !== 'done').length;
+            const allDone = saleTasks.length === 0 || remaining === 0;
+            return (
+              <div key={sale.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px', background: t.bg, borderRadius: '8px', marginBottom: '8px' }}>
+                <div>
+                  <div style={{ fontSize: '13px', fontWeight: '500', color: t.textPrimary }}>{sale.title}</div>
+                  <div style={{ fontSize: '11px', color: t.textMuted }}>{tr('client')}: {sale.client?.name}</div>
+                  {!allDone && (
+                    <div style={{ fontSize: '11px', color: '#f59e0b', marginTop: '2px' }}>
+                      {tr('closeStepNotReady')}
+                    </div>
+                  )}
+                </div>
+                {canValidateClosure ? (
+                  <button
+                    onClick={() => handleValidateClosure(sale)}
+                    disabled={!allDone}
+                    style={{
+                      padding: '6px 14px',
+                      background: allDone ? '#f59e0b' : '#334155',
+                      color: allDone ? '#fff' : '#94a3b8',
+                      border: 'none',
+                      borderRadius: '6px',
+                      fontSize: '12px',
+                      fontWeight: '500',
+                      cursor: allDone ? 'pointer' : 'not-allowed'
+                    }}
+                  >
+                    {tr('validateClosure')}
+                  </button>
+                ) : (
+                  <span style={{
+                    padding: '6px 14px',
+                    background: '#4b5563',
+                    color: '#9ca3af',
+                    border: 'none',
+                    borderRadius: '6px',
+                    fontSize: '12px',
+                    fontWeight: '500',
+                    opacity: 0.5
+                  }}>
+                    {tr('validateClosure')}
+                  </span>
+                )}
               </div>
-              {canValidateClosure ? (
-                <button 
-                  onClick={() => handleValidateClosure(sale)}
-                  style={{ 
-                    padding: '6px 14px', 
-                    background: '#f59e0b', 
-                    color: '#fff', 
-                    border: 'none', 
-                    borderRadius: '6px', 
-                    fontSize: '12px', 
-                    fontWeight: '500', 
-                    cursor: 'pointer'
-                  }}
-                >
-                  {tr('validateClosure')}
-                </button>
-              ) : (
-                <span style={{ 
-                  padding: '6px 14px', 
-                  background: '#4b5563', 
-                  color: '#9ca3af', 
-                  border: 'none', 
-                  borderRadius: '6px', 
-                  fontSize: '12px', 
-                  fontWeight: '500',
-                  opacity: 0.5
-                }}>
-                  {tr('validateClosure')}
-                </span>
-              )}
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
 
@@ -199,7 +217,7 @@ const Dashboard = () => {
               const height = (val / maxRevenue) * 100;
               return (
                 <div key={i} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px', position: 'relative' }}>
-                  <div 
+                  <div
                     style={{ width: '100%', height: '160px', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', cursor: 'pointer' }}
                     onMouseEnter={() => setHoveredBar(i)}
                     onMouseLeave={() => setHoveredBar(null)}
@@ -207,7 +225,7 @@ const Dashboard = () => {
                     <div style={{ width: '80%', height: height + '%', background: hoveredBar === i ? '#818cf8' : '#6366f1', borderRadius: '4px 4px 0 0', minHeight: '4px', transition: 'all .2s' }} />
                   </div>
                   <div style={{ fontSize: '10px', color: t.textMuted }}>{last6Months[i].label}</div>
-                  
+
                   {hoveredBar === i && (
                     <div style={{ position: 'absolute', top: '20px', left: '50%', transform: 'translateX(-50%)', background: t.bg, border: '0.5px solid ' + t.border, padding: '4px 8px', borderRadius: '6px', fontSize: '11px', color: t.textPrimary, fontWeight: '500', zIndex: 10, whiteSpace: 'nowrap', boxShadow: '0 4px 12px rgba(0,0,0,0.2)' }}>
                       {convertCurrency(val, currency)}
@@ -248,11 +266,11 @@ const Dashboard = () => {
           return (
             <div key={task.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0', borderBottom: '0.5px solid ' + t.border }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <input 
-                  type="checkbox" 
-                  checked={task.status === 'done'} 
+                <input
+                  type="checkbox"
+                  checked={task.status === 'done'}
                   onChange={() => toggleTask(task)}
-                  style={{ width: '16px', height: '16px', cursor: 'pointer' }} 
+                  style={{ width: '16px', height: '16px', cursor: 'pointer' }}
                 />
                 <span style={{ fontSize: '13px', color: t.textPrimary, textDecoration: task.status === 'done' ? 'line-through' : 'none', opacity: task.status === 'done' ? 0.6 : 1 }}>
                   {task.title}

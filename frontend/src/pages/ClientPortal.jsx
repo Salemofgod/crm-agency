@@ -15,9 +15,8 @@ const PROJECT_STEPS = [
   { value: 6, shortKey: 'stepShortClosure',        labelKey: 'stepClosure',        descKey: 'stepClosureDesc' },
 ];
 
-const ProgressBar = ({ currentStep, t }) => {
+const ProgressBar = ({ currentStep, isFinished, t }) => {
   const step = currentStep || 1;
-  const isFinished = step === 6;
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: '4px', marginTop: '10px' }}>
       {PROJECT_STEPS.map((s) => {
@@ -40,9 +39,8 @@ const ProgressBar = ({ currentStep, t }) => {
   );
 };
 
-const StepTimeline = ({ currentStep, t, tr }) => {
+const StepTimeline = ({ currentStep, isFinished, t, tr }) => {
   const step = currentStep || 1;
-  const isFinished = step === 6;
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
       {PROJECT_STEPS.map((s, i) => {
@@ -157,6 +155,14 @@ const ClientPortal = () => {
 
   if (loading) return <p style={{ color: t.textMuted, padding: '20px' }}>{tr('loading')}</p>;
 
+  const isSaleFinished = (sale) => {
+    const step = sale.current_step || 1;
+    if (step < 6) return false;
+    const saleTasksStep6 = tasks.filter(tk => String(tk.sale_id) === String(sale.id) && (tk.project_step || 1) === 6);
+    if (saleTasksStep6.length === 0) return false;
+    return saleTasksStep6.every(tk => tk.status === 'done');
+  };
+
   return (
     <div style={{ display: 'flex', gap: '20px' }}>
       {previewImage && (
@@ -178,9 +184,9 @@ const ClientPortal = () => {
             {sales.length === 0 && <p style={{ fontSize: '13px', color: t.textMuted }}>{tr('noActiveProjects')}</p>}
             {sales.map(sale => {
               const step = sale.current_step || 1;
-              const isFinished = step === 6;
-              const clientBadge = isFinished ? { bg: '#064e3b', color: '#34d399', label: 'COMPLETED' } : { bg: '#1e3a5f', color: '#60a5fa', label: 'IN PROGRESS' };
-              const pct = Math.round((step / 6) * 100);
+              const finished = isSaleFinished(sale);
+              const clientBadge = finished ? { bg: '#064e3b', color: '#34d399', label: 'COMPLETED' } : { bg: '#1e3a5f', color: '#60a5fa', label: 'IN PROGRESS' };
+              const pct = Math.min(100, Math.round((step / 6) * 100));
               const currentStepObj = PROJECT_STEPS.find(s => s.value === step);
               return (
                 <div key={sale.id} onClick={() => openSaleDetails(sale)} style={{ padding: '12px', background: selectedSale?.id === sale.id ? t.bg : t.surface, border: '0.5px solid ' + (selectedSale?.id === sale.id ? '#6366f1' : t.border), borderRadius: '8px', marginBottom: '10px', cursor: 'pointer', transition: 'all .15s' }}>
@@ -195,12 +201,12 @@ const ClientPortal = () => {
                   <div style={{ fontSize: '12px', color: t.textMuted }}>{tr('date')}: {sale.deal_date ? new Date(sale.deal_date).toLocaleDateString('en-GB') : '—'}</div>
                   <div style={{ marginTop: '12px', paddingTop: '10px', borderTop: '0.5px solid ' + t.border }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2px' }}>
-                      <span style={{ fontSize: '11px', fontWeight: '500', color: isFinished ? '#34d399' : '#818cf8' }}>
-                        {isFinished ? tr('projectFinished') : tr('stepOf', { step }) + ' — ' + tr(currentStepObj?.shortKey)}
+                      <span style={{ fontSize: '11px', fontWeight: '500', color: finished ? '#34d399' : '#818cf8' }}>
+                        {finished ? tr('projectFinished') : tr('stepOf', { step }) + ' — ' + tr(currentStepObj?.shortKey)}
                       </span>
                       <span style={{ fontSize: '10px', color: t.textMuted }}>{pct}%</span>
                     </div>
-                    <ProgressBar currentStep={step} t={t} />
+                    <ProgressBar currentStep={step} isFinished={finished} t={t} />
                   </div>
                 </div>
               );
@@ -241,8 +247,10 @@ const ClientPortal = () => {
           </div>
 
           <div style={{ borderTop: '0.5px solid ' + t.border, paddingTop: '16px', marginBottom: '16px' }}>
-            <div style={{ fontSize: '11px', fontWeight: '500', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: '12px' }}>{tr('projectProgress')} ({Math.round(((selectedSale.current_step || 1) / 6) * 100)}%)</div>
-            <StepTimeline currentStep={selectedSale.current_step || 1} t={t} tr={tr} />
+            <div style={{ fontSize: '11px', fontWeight: '500', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: '12px' }}>
+              {tr('projectProgress')} ({Math.min(100, Math.round(((selectedSale.current_step || 1) / 6) * 100))}%)
+            </div>
+            <StepTimeline currentStep={selectedSale.current_step || 1} isFinished={isSaleFinished(selectedSale)} t={t} tr={tr} />
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '16px' }}>

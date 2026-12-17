@@ -151,7 +151,7 @@ const Tasks = () => {
   };
 
   const availableSales = form.client_id
-    ? sales.filter(s => String(s.client_id) === String(form.client_id) && s.status !== 'lost' && s.status !== 'cancelled')
+    ? sales.filter(s => String(s.client_id) === String(form.client_id) && s.status === 'won')
     : [];
 
   const openTask = async (task) => {
@@ -405,7 +405,6 @@ const Tasks = () => {
 
             const currentStep = sale.current_step || 1;
             const isCancelledOrLost = sale.status === 'lost' || sale.status === 'cancelled';
-            const isFinished = currentStep > 6;
 
             if (isCancelledOrLost) {
               return (
@@ -417,7 +416,14 @@ const Tasks = () => {
               );
             }
 
-            if (isFinished) {
+            const stepTasks = tasks.filter(tk => String(tk.sale_id) === String(sale.id) && (tk.project_step || 1) === currentStep);
+            const totalTasks = stepTasks.length;
+            const remaining = stepTasks.filter(tk => tk.status !== 'done').length;
+            const allDone = totalTasks === 0 || remaining === 0;
+            const canCloseByRole = currentStep === 6 ? (isAdmin || isDg) : true;
+
+            // Si étape 6 et toutes les tâches done : projet terminé, plus de bouton
+            if (currentStep === 6 && allDone) {
               return (
                 <div style={{ borderTop: '0.5px solid ' + t.border, paddingTop: '16px', marginBottom: '16px' }}>
                   <div style={{ fontSize: '12px', color: '#34d399', fontWeight: '500' }}>
@@ -426,10 +432,6 @@ const Tasks = () => {
                 </div>
               );
             }
-
-            const stepTasks = tasks.filter(tk => String(tk.sale_id) === String(sale.id) && (tk.project_step || 1) === currentStep);
-            const allDone = stepTasks.length > 0 && stepTasks.every(tk => tk.status === 'done');
-            const canCloseByRole = currentStep === 6 ? (isAdmin || isDg) : true;
 
             return (
               <div style={{ borderTop: '0.5px solid ' + t.border, paddingTop: '16px', marginBottom: '16px' }}>
