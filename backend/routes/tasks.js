@@ -22,6 +22,10 @@ router.post('/close-step', async (req, res) => {
     const sale = Array.isArray(saleArr) ? saleArr[0] : saleArr;
     if (!sale) return res.status(404).json({ message: 'Sale not found' });
 
+    if (sale.status === 'lost' || sale.status === 'cancelled') {
+      return res.status(400).json({ message: 'Project is cancelled or lost' });
+    }
+
     const currentStep = sale.current_step || 1;
 
     if (currentStep > 6) {
@@ -36,13 +40,11 @@ router.post('/close-step', async (req, res) => {
       return res.status(403).json({ message: 'Not allowed to close this step' });
     }
 
-    // 1. Toutes les tâches de l'étape courante passent en 'done'
     await sequelize.query(
       `UPDATE tasks SET status = 'done' WHERE sale_id = :saleId AND project_step = :step`,
       { replacements: { saleId: sale_id, step: currentStep } }
     );
 
-    // 2. Avancer current_step (7 = projet terminé)
     await sequelize.query(
       `UPDATE sales SET current_step = :nextStep WHERE id = :saleId`,
       { replacements: { nextStep: currentStep + 1, saleId: sale_id } }

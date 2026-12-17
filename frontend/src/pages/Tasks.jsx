@@ -36,7 +36,6 @@ const Tasks = () => {
   const isAdmin  = user?.role === 'admin';
   const isDg     = user?.role === 'dg';
   const isClient = user?.role === 'client';
-  const canSetStep6 = isAdmin || isDg;
 
   const [tasks,    setTasks]    = useState([]);
   const [clients,  setClients]  = useState([]);
@@ -95,7 +94,10 @@ const Tasks = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const payload = cleanPayload(form);
+      const saleForForm = sales.find(s => String(s.id) === String(form.sale_id));
+      const currentSaleStep = saleForForm?.current_step || 1;
+      const payload = cleanPayload({ ...form, project_step: currentSaleStep });
+
       if (editId) {
         await api.put('/tasks/' + editId, payload);
       } else {
@@ -109,6 +111,8 @@ const Tasks = () => {
   };
 
   const handleEdit = (task) => {
+    const saleForTask = sales.find(s => String(s.id) === String(task.sale_id));
+    const currentSaleStep = saleForTask?.current_step || 1;
     setForm({
       title: task.title,
       description: task.description || '',
@@ -119,7 +123,7 @@ const Tasks = () => {
       deadline: task.deadline || '',
       client_id: task.client_id || '',
       sale_id: task.sale_id || '',
-      project_step: task.project_step || 1
+      project_step: currentSaleStep
     });
     setEditId(task.id);
     setShowForm(true);
@@ -147,7 +151,7 @@ const Tasks = () => {
   };
 
   const availableSales = form.client_id
-    ? sales.filter(s => String(s.client_id) === String(form.client_id))
+    ? sales.filter(s => String(s.client_id) === String(form.client_id) && s.status !== 'lost' && s.status !== 'cancelled')
     : [];
 
   const openTask = async (task) => {
@@ -215,6 +219,10 @@ const Tasks = () => {
 
   if (loading) return <p style={{ color: t.textMuted, padding: '20px' }}>{tr('loading')}</p>;
 
+  const formSale = sales.find(s => String(s.id) === String(form.sale_id));
+  const formCurrentStep = formSale?.current_step || 1;
+  const formStepObj = PROJECT_STEPS.find(s => s.value === formCurrentStep);
+
   return (
     <div style={{ display: 'flex', gap: '20px' }}>
       <div style={{ flex: 1, minWidth: 0 }}>
@@ -281,17 +289,11 @@ const Tasks = () => {
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                 <label style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.05em' }}>{tr('projectStep')}</label>
-                <select value={form.project_step} onChange={e => setForm({...form, project_step: parseInt(e.target.value)})} style={{ padding: '9px 12px', background: t.inputBg, border: '0.5px solid ' + t.border, borderRadius: '8px', fontSize: '13px', color: t.textPrimary, outline: 'none' }}>
-                  {PROJECT_STEPS.map(step => (
-                    <option
-                      key={step.value}
-                      value={step.value}
-                      disabled={!canSetStep6 && step.value === 6}
-                    >
-                      {step.value} - {tr(step.labelKey) || step.label}
-                    </option>
-                  ))}
-                </select>
+                <input
+                  value={formSale ? `${formCurrentStep} - ${tr(formStepObj?.labelKey) || ''}` : tr('selectProject')}
+                  readOnly
+                  style={{ padding: '9px 12px', background: t.bg, border: '0.5px solid ' + t.border, borderRadius: '8px', fontSize: '13px', color: t.textMuted, outline: 'none', cursor: 'not-allowed' }}
+                />
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                 <label style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.05em' }}>{tr('startDate')}</label>
@@ -402,7 +404,18 @@ const Tasks = () => {
             if (!sale) return null;
 
             const currentStep = sale.current_step || 1;
+            const isCancelledOrLost = sale.status === 'lost' || sale.status === 'cancelled';
             const isFinished = currentStep > 6;
+
+            if (isCancelledOrLost) {
+              return (
+                <div style={{ borderTop: '0.5px solid ' + t.border, paddingTop: '16px', marginBottom: '16px' }}>
+                  <div style={{ fontSize: '12px', color: '#f87171', fontWeight: '500' }}>
+                    {sale.status === 'lost' ? tr('lost') : tr('cancelled')}
+                  </div>
+                </div>
+              );
+            }
 
             if (isFinished) {
               return (
