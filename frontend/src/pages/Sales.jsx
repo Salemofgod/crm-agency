@@ -28,12 +28,20 @@ const statusStyle = {
 
 const isSaleExpired = (sale) => {
   const today = new Date(); today.setHours(0, 0, 0, 0);
-  if (sale.contract_expiration && new Date(sale.contract_expiration) < today) {
-    if (sale.status === 'contract_signed' || sale.status === 'won') return true;
+
+  // Contrat signé ou gagné : seule contract_expiration compte
+  if (sale.status === 'contract_signed' || sale.status === 'won') {
+    if (sale.contract_expiration && new Date(sale.contract_expiration) < today) return true;
+    return false;
   }
-  if (sale.sale_deadline && new Date(sale.sale_deadline) < today) {
-    if (!['won', 'lost', 'cancelled'].includes(sale.status)) return true;
+
+  // Vente pas encore signée : seule sale_deadline compte
+  if (sale.status === 'pending' || sale.status === 'in_progress') {
+    if (sale.sale_deadline && new Date(sale.sale_deadline) < today) return true;
+    return false;
   }
+
+  // lost / cancelled : jamais expiré
   return false;
 };
 

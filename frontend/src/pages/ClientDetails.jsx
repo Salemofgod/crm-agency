@@ -21,9 +21,18 @@ const saleStatusStyle = {
 };
 
 const isSaleExpired = (sale) => {
-  const today = new Date(); today.setHours(0,0,0,0);
-  if (sale.contract_expiration && new Date(sale.contract_expiration) < today && ['contract_signed','won'].includes(sale.status)) return true;
-  if (sale.sale_deadline && new Date(sale.sale_deadline) < today && !['won','lost','cancelled'].includes(sale.status)) return true;
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+
+  if (sale.status === 'contract_signed' || sale.status === 'won') {
+    if (sale.contract_expiration && new Date(sale.contract_expiration) < today) return true;
+    return false;
+  }
+
+  if (sale.status === 'pending' || sale.status === 'in_progress') {
+    if (sale.sale_deadline && new Date(sale.sale_deadline) < today) return true;
+    return false;
+  }
+
   return false;
 };
 
