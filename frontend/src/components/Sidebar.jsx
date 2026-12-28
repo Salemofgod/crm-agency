@@ -31,7 +31,7 @@ const Sidebar = () => {
       </div>
 
       <nav style={{ flex: 1, padding: '12px' }}>
-        
+
         {isClient ? (
           <>
             <div style={{ fontSize: '10px', color: t.textMuted, fontWeight: '600', letterSpacing: '.08em', padding: '8px 10px 6px', textTransform: 'uppercase' }}>
@@ -61,19 +61,6 @@ const Sidebar = () => {
             >
               <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: 'currentColor', opacity: .6, flexShrink: 0 }} />
               {tr('myInvoices')}
-            </NavLink>
-
-            <NavLink to="/my-settings"
-              style={({ isActive }) => ({
-                display: 'flex', alignItems: 'center', gap: '10px', padding: '9px 10px',
-                fontSize: '13px', borderRadius: '8px', marginBottom: '2px', textDecoration: 'none', transition: 'all .15s',
-                background: isActive ? t.navActive    : 'transparent',
-                color:      isActive ? t.navActiveTxt : t.navTxt,
-                fontWeight: isActive ? '500'          : '400',
-              })}
-            >
-              <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: 'currentColor', opacity: .6, flexShrink: 0 }} />
-              {tr('companyProfile')}
             </NavLink>
           </>
         ) : (

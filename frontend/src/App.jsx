@@ -17,7 +17,6 @@ import Sales     from './pages/Sales';
 import Tasks     from './pages/Tasks';
 import Users     from './pages/admin/Users';
 import ClientPortal from './pages/ClientPortal';
-import ClientSettings from './pages/ClientSettings';
 import ClientInvoices from './pages/ClientInvoices';
 import Expenses from './pages/Expenses';
 
@@ -66,7 +65,7 @@ const Topbar = () => {
 
       <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
         <button onClick={() => setLang(lang === 'en' ? 'fr' : 'en')} style={{ background: t.bg, border: '0.5px solid ' + t.border, borderRadius: '8px', padding: '6px 10px', fontSize: '12px', cursor: 'pointer', color: t.textSecond }}>
-          {lang === 'en' ? '🇫🇷 FR' : '🇬🇧 EN'}
+          {lang === 'en' ? 'FR' : 'EN'}
         </button>
 
         <button onClick={toggle} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '16px', color: t.textSecond, padding: '4px' }}>
@@ -152,7 +151,6 @@ const AppRoutes = () => (
       <Route path="/expenses" element={<ProtectedRoute><Layout><Expenses /></Layout></ProtectedRoute>} />
       <Route path="/admin/users" element={<RoleBasedRoute roles={['admin']}><Layout><Users /></Layout></RoleBasedRoute>} />
       <Route path="/my-projects" element={<RoleBasedRoute roles={['client']}><Layout><ClientPortal /></Layout></RoleBasedRoute>} />
-      <Route path="/my-settings" element={<RoleBasedRoute roles={['client']}><Layout><ClientSettings /></Layout></RoleBasedRoute>} />
       <Route path="/my-invoices" element={<RoleBasedRoute roles={['client']}><Layout><ClientInvoices /></Layout></RoleBasedRoute>} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
