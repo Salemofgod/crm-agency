@@ -51,15 +51,23 @@ const getSaleById = async (req, res) => {
 const createSale = async (req, res) => {
   try {
     if (!canWrite(req)) return res.status(403).json({ message: 'You do not have permission to create sales.' });
-    
-    const { title, client_id, amount, status, description, deal_date, current_step, deposit_amount, deposit_paid } = req.body;
-    
+
+    const {
+      title, client_id, amount, status, description, deal_date,
+      current_step, deposit_amount, deposit_paid,
+      project_duration, contract_deadline, contract_expiration, sale_deadline
+    } = req.body;
+
     if (!title || !client_id)
       return res.status(400).json({ message: 'Title and client are required.' });
-    
+
     const sale = await Sale.create({
       title, client_id, amount: amount || 0, status: status || 'pending', description, deal_date,
       current_step: current_step || 1,
+      project_duration,
+      contract_deadline,
+      contract_expiration,
+      sale_deadline,
       deposit_amount: deposit_amount || 0,
       deposit_paid: deposit_paid || false,
       owner_id:   req.user.id,
@@ -76,7 +84,6 @@ const updateSale = async (req, res) => {
     const sale = await Sale.findByPk(req.params.id);
     if (!sale) return res.status(404).json({ message: 'Sale not found.' });
 
-    // 🔒 SÉCURITÉ : Seuls le DG et l'Admin peuvent passer à l'étape 6 (Closure)
     if (req.body.current_step === 6 && req.user.role !== 'dg' && req.user.role !== 'admin') {
       return res.status(403).json({ message: 'Only the DG or Admin can validate the closure (step 6).' });
     }
@@ -92,21 +99,27 @@ const updateSale = async (req, res) => {
 
     if (!canWrite(req)) return res.status(403).json({ message: 'You do not have permission to edit sales.' });
 
-    const { title, client_id, amount, status, description, deal_date, current_step, deposit_amount, deposit_paid } = req.body;
+    const {
+      title, client_id, amount, status, description, deal_date,
+      current_step, deposit_amount, deposit_paid,
+      project_duration, contract_deadline, contract_expiration, sale_deadline
+    } = req.body;
 
-    // SECURITE : Impossible de passer a 'contract_signed' ou 'won' sans acompte
     if ((status === 'contract_signed' || status === 'won') && !deposit_paid && !sale.deposit_paid) {
       return res.status(400).json({ message: "You must record the deposit payment first." });
     }
 
-    // SECURITE : Impossible de passer a 'won' sans contrat signe
     if (status === 'won' && sale.status !== 'contract_signed' && status !== sale.status) {
        return res.status(400).json({ message: "The contract must be signed before marking as Won." });
     }
 
-    await sale.update({ 
+    await sale.update({
       title, client_id, amount, status, description, deal_date,
       current_step: current_step !== undefined ? current_step : sale.current_step,
+      project_duration: project_duration !== undefined ? project_duration : sale.project_duration,
+      contract_deadline: contract_deadline !== undefined ? contract_deadline : sale.contract_deadline,
+      contract_expiration: contract_expiration !== undefined ? contract_expiration : sale.contract_expiration,
+      sale_deadline: sale_deadline !== undefined ? sale_deadline : sale.sale_deadline,
       deposit_amount: deposit_amount !== undefined ? deposit_amount : sale.deposit_amount,
       deposit_paid: deposit_paid !== undefined ? deposit_paid : sale.deposit_paid,
     });

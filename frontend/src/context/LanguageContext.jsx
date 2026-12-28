@@ -124,6 +124,14 @@ const translations = {
     closeStepError: 'Failed to close step.',
     closeStepNotReady: 'All tasks of this step must be done before closing.',
     closeStepAdminOnly: 'Only Admin or DG can close this step.',
+
+    projectDuration: 'Project duration (days)',
+    contractDeadline: 'Contract deadline',
+    contractExpiration: 'Contract expiration',
+    saleDeadline: 'Sale deadline',
+    expired: 'Expired',
+    projectAmount: 'Project amount',
+    days: 'days',
   },
   fr: {
     dashboard: 'Tableau de bord', clients: 'Clients', sales: 'Ventes', tasks: 'Tâches',
@@ -248,6 +256,14 @@ const translations = {
     closeStepError: 'Échec de la clôture de l\'étape.',
     closeStepNotReady: 'Toutes les tâches de cette étape doivent être terminées avant de clôturer.',
     closeStepAdminOnly: 'Seul l\'Admin ou le DG peut clôturer cette étape.',
+
+    projectDuration: 'Durée du projet (jours)',
+    contractDeadline: 'Date limite du contrat',
+    contractExpiration: 'Expiration du contrat',
+    saleDeadline: 'Date limite de la vente',
+    expired: 'Expiré',
+    projectAmount: 'Montant du projet',
+    days: 'jours',
   },
 };
 

@@ -10,6 +10,23 @@ const statusStyle = {
   prospect: { bg: '#3b2100', color: '#f59e0b', label: 'Prospect' },
 };
 
+const saleStatusStyle = {
+  won:             { bg: '#064e3b', color: '#34d399' },
+  lost:            { bg: '#3b0f0f', color: '#f87171' },
+  pending:         { bg: '#3b2100', color: '#f59e0b' },
+  in_progress:     { bg: '#1e3a5f', color: '#60a5fa' },
+  contract_signed: { bg: '#3b0764', color: '#c084fc' },
+  cancelled:       { bg: '#3b0f0f', color: '#f87171' },
+  expired:         { bg: '#3b0f0f', color: '#f87171' },
+};
+
+const isSaleExpired = (sale) => {
+  const today = new Date(); today.setHours(0,0,0,0);
+  if (sale.contract_expiration && new Date(sale.contract_expiration) < today && ['contract_signed','won'].includes(sale.status)) return true;
+  if (sale.sale_deadline && new Date(sale.sale_deadline) < today && !['won','lost','cancelled'].includes(sale.status)) return true;
+  return false;
+};
+
 const ClientDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -77,21 +94,27 @@ const ClientDetails = () => {
       <h3 style={{ fontSize: '18px', fontWeight: '500', color: t.textPrimary, marginBottom: '16px' }}>Deals & Projects ({sales.length})</h3>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '14px' }}>
-        {sales.map(sale => (
-          <div key={sale.id} style={{ background: t.surface, border: '0.5px solid ' + t.border, borderRadius: '10px', padding: '16px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-              <span style={{ fontSize: '14px', fontWeight: '500', color: t.textPrimary }}>{sale.title}</span>
-              <span style={{ fontSize: '11px', padding: '2px 8px', borderRadius: '20px', fontWeight: '500',
-                background: sale.status === 'won' ? '#064e3b' : sale.status === 'pending' ? '#3b2100' : '#1e3a5f',
-                color: sale.status === 'won' ? '#34d399' : sale.status === 'pending' ? '#f59e0b' : '#60a5fa'
-              }}>
-                {sale.status.toUpperCase()}
-              </span>
+        {sales.map(sale => {
+          const expired = isSaleExpired(sale);
+          const key = expired ? 'expired' : sale.status;
+          const stl = saleStatusStyle[key] || saleStatusStyle.pending;
+          return (
+            <div key={sale.id} style={{ background: t.surface, border: '0.5px solid ' + t.border, borderRadius: '10px', padding: '16px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
+                <span style={{ fontSize: '14px', fontWeight: '500', color: t.textPrimary }}>{sale.title}</span>
+                <span style={{ fontSize: '11px', padding: '2px 8px', borderRadius: '20px', fontWeight: '500', background: stl.bg, color: stl.color }}>
+                  {key.toUpperCase()}
+                </span>
+              </div>
+              <div style={{ fontSize: '13px', fontWeight: '500', color: '#34d399', marginBottom: '4px' }}>${parseFloat(sale.amount).toLocaleString()}</div>
+              <div style={{ fontSize: '12px', color: t.textMuted }}>Date: {sale.deal_date ? new Date(sale.deal_date).toLocaleDateString('en-GB') : '—'}</div>
+              {sale.project_duration && <div style={{ fontSize: '12px', color: t.textMuted }}>Duration: {sale.project_duration} d</div>}
+              {sale.contract_deadline && <div style={{ fontSize: '12px', color: t.textMuted }}>Contract DL: {new Date(sale.contract_deadline).toLocaleDateString('en-GB')}</div>}
+              {sale.contract_expiration && <div style={{ fontSize: '12px', color: t.textMuted }}>Contract exp: {new Date(sale.contract_expiration).toLocaleDateString('en-GB')}</div>}
+              {sale.sale_deadline && <div style={{ fontSize: '12px', color: t.textMuted }}>Sale DL: {new Date(sale.sale_deadline).toLocaleDateString('en-GB')}</div>}
             </div>
-            <div style={{ fontSize: '13px', fontWeight: '500', color: '#34d399', marginBottom: '4px' }}>${parseFloat(sale.amount).toLocaleString()}</div>
-            <div style={{ fontSize: '12px', color: t.textMuted }}>Date: {sale.deal_date ? new Date(sale.deal_date).toLocaleDateString('en-GB') : '—'}</div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       {sales.length === 0 && (

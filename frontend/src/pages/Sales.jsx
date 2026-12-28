@@ -23,6 +23,18 @@ const statusStyle = {
   in_progress:     { bg:'#1e3a5f', color:'#60a5fa' },
   contract_signed: { bg:'#3b0764', color:'#c084fc' },
   cancelled:       { bg:'#3b0f0f', color:'#f87171' },
+  expired:         { bg:'#3b0f0f', color:'#f87171' },
+};
+
+const isSaleExpired = (sale) => {
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  if (sale.contract_expiration && new Date(sale.contract_expiration) < today) {
+    if (sale.status === 'contract_signed' || sale.status === 'won') return true;
+  }
+  if (sale.sale_deadline && new Date(sale.sale_deadline) < today) {
+    if (!['won', 'lost', 'cancelled'].includes(sale.status)) return true;
+  }
+  return false;
 };
 
 const Sales = () => {
@@ -46,7 +58,8 @@ const Sales = () => {
 
   const [form, setForm] = useState({
     title:'', client_id:'', amount:'', status:'pending', description:'', deal_date:'',
-    deposit_amount: 0, deposit_paid: false
+    deposit_amount: 0, deposit_paid: false,
+    project_duration:'', contract_deadline:'', contract_expiration:'', sale_deadline:''
   });
 
   const fetchAll = async () => {
@@ -64,7 +77,11 @@ const Sales = () => {
   useEffect(() => { fetchAll(); }, []);
 
   const resetForm = () => {
-    setForm({ title:'', client_id:'', amount:'', status:'pending', description:'', deal_date:'', deposit_amount: 0, deposit_paid: false });
+    setForm({
+      title:'', client_id:'', amount:'', status:'pending', description:'', deal_date:'',
+      deposit_amount: 0, deposit_paid: false,
+      project_duration:'', contract_deadline:'', contract_expiration:'', sale_deadline:''
+    });
     setEditId(null);
     setShowForm(false);
   };
@@ -80,7 +97,15 @@ const Sales = () => {
     try {
       const amountInUSD = convertToUSD(form.amount, currency);
       const depositInUSD = amountInUSD * 0.30;
-      const payload = { ...form, amount: amountInUSD, deposit_amount: depositInUSD };
+      const payload = {
+        ...form,
+        amount: amountInUSD,
+        deposit_amount: depositInUSD,
+        project_duration: form.project_duration ? parseInt(form.project_duration) : null,
+        contract_deadline: form.contract_deadline || null,
+        contract_expiration: form.contract_expiration || null,
+        sale_deadline: form.sale_deadline || null,
+      };
       if (editId) { await api.put('/sales/' + editId, payload); }
       else        { await api.post('/sales', payload); }
       resetForm(); fetchAll();
@@ -153,10 +178,19 @@ const Sales = () => {
   };
 
   const exportCSV = () => {
-    const headers = ['Title','Client','Amount','Status','Date', 'Deposit Amount', 'Deposit Paid'];
+    const headers = ['Title','Client','Amount','Status','Date', 'Deposit Amount', 'Deposit Paid', 'Project Duration', 'Contract Deadline', 'Contract Expiration', 'Sale Deadline'];
     const rows = sales.map(s => {
       const dateFormatted = s.deal_date ? new Date(s.deal_date).toLocaleDateString('en-GB').split('/').join('-') : '';
-      return ['"' + (s.title || '').replace(/"/g, '""') + '"','"' + (s.client?.name || '').replace(/"/g, '""') + '"',s.amount,s.status,dateFormatted,s.deposit_amount || 0,s.deposit_paid ? 'Yes' : 'No'];
+      return [
+        '"' + (s.title || '').replace(/"/g, '""') + '"',
+        '"' + (s.client?.name || '').replace(/"/g, '""') + '"',
+        s.amount, s.status, dateFormatted,
+        s.deposit_amount || 0, s.deposit_paid ? 'Yes' : 'No',
+        s.project_duration || '',
+        s.contract_deadline || '',
+        s.contract_expiration || '',
+        s.sale_deadline || ''
+      ];
     });
     const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\r\n');
     const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
@@ -276,6 +310,24 @@ const Sales = () => {
                 <label style={{ fontSize:'11px', color: t.textMuted, textTransform:'uppercase', letterSpacing:'.05em' }}>{tr('date')}</label>
                 <input value={form.deal_date} onChange={e=>setForm({...form,deal_date:e.target.value})} style={{ padding:'9px 12px', background: t.inputBg, border:'0.5px solid '+t.border, borderRadius:'8px', fontSize:'13px', color: t.textPrimary, outline:'none' }} type="date" />
               </div>
+
+              <div style={{ display:'flex', flexDirection:'column', gap:'6px' }}>
+                <label style={{ fontSize:'11px', color: t.textMuted, textTransform:'uppercase', letterSpacing:'.05em' }}>{tr('projectDuration')}</label>
+                <input value={form.project_duration || ''} onChange={e=>setForm({...form, project_duration: e.target.value})} style={{ padding:'9px 12px', background: t.inputBg, border:'0.5px solid '+t.border, borderRadius:'8px', fontSize:'13px', color: t.textPrimary, outline:'none' }} type="number" min="0" placeholder="30" />
+              </div>
+              <div style={{ display:'flex', flexDirection:'column', gap:'6px' }}>
+                <label style={{ fontSize:'11px', color: t.textMuted, textTransform:'uppercase', letterSpacing:'.05em' }}>{tr('contractDeadline')}</label>
+                <input value={form.contract_deadline || ''} onChange={e=>setForm({...form, contract_deadline: e.target.value})} style={{ padding:'9px 12px', background: t.inputBg, border:'0.5px solid '+t.border, borderRadius:'8px', fontSize:'13px', color: t.textPrimary, outline:'none' }} type="date" />
+              </div>
+              <div style={{ display:'flex', flexDirection:'column', gap:'6px' }}>
+                <label style={{ fontSize:'11px', color: t.textMuted, textTransform:'uppercase', letterSpacing:'.05em' }}>{tr('contractExpiration')}</label>
+                <input value={form.contract_expiration || ''} onChange={e=>setForm({...form, contract_expiration: e.target.value})} style={{ padding:'9px 12px', background: t.inputBg, border:'0.5px solid '+t.border, borderRadius:'8px', fontSize:'13px', color: t.textPrimary, outline:'none' }} type="date" />
+              </div>
+              <div style={{ display:'flex', flexDirection:'column', gap:'6px' }}>
+                <label style={{ fontSize:'11px', color: t.textMuted, textTransform:'uppercase', letterSpacing:'.05em' }}>{tr('saleDeadline')}</label>
+                <input value={form.sale_deadline || ''} onChange={e=>setForm({...form, sale_deadline: e.target.value})} style={{ padding:'9px 12px', background: t.inputBg, border:'0.5px solid '+t.border, borderRadius:'8px', fontSize:'13px', color: t.textPrimary, outline:'none' }} type="date" />
+              </div>
+
               <div style={{ display:'flex', flexDirection:'column', gap:'6px', gridColumn:'1 / -1' }}>
                 <label style={{ fontSize:'11px', color: t.textMuted, textTransform:'uppercase', letterSpacing:'.05em' }}>{tr('description')}</label>
                 <input value={form.description} onChange={e=>setForm({...form,description:e.target.value})} style={{ padding:'9px 12px', background: t.inputBg, border:'0.5px solid '+t.border, borderRadius:'8px', fontSize:'13px', color: t.textPrimary, outline:'none' }} placeholder={tr('dealDescriptionPlaceholder')} />
@@ -302,28 +354,39 @@ const Sales = () => {
                 </div>
                 <div style={{ fontSize:'10px', color: t.textMuted, marginBottom:'12px' }}>{convertCurrency(colTotal, currency)}</div>
 
-                {colDeals.map(deal => (
-                  <div key={deal.id} onClick={() => setSelected(deal)} style={{ background: t.bg, border:'0.5px solid '+t.border, borderLeft:'3px solid '+col.color, borderRadius:'8px', padding:'10px', marginBottom:'8px', cursor:'pointer' }}>
-                    <div style={{ fontSize:'12px', fontWeight:'500', color: t.textPrimary, marginBottom:'4px' }}>{deal.title}</div>
-                    <div style={{ fontSize:'11px', color:'#6366f1', marginBottom:'6px' }}>{deal.client?.name}</div>
-                    <div style={{ fontSize:'10px', color: deal.deposit_paid ? '#34d399' : '#f59e0b', marginBottom:'6px', fontWeight:'500' }}>
-                      {deal.deposit_paid ? tr('depositPaid') : tr('pending')}
-                    </div>
-                    <div style={{ fontSize:'12px', fontWeight:'500', color: t.textPrimary }}>
-                      {convertCurrency(deal.amount, currency)}
-                    </div>
-                    {deal.deal_date && <span style={{ fontSize:'9px', color: t.textMuted }}>{new Date(deal.deal_date).toLocaleDateString('en-GB')}</span>}
-                    {!isViewer && !isDg && (
-                      <div style={{ display:'flex', gap:'6px', marginTop:'10px', flexWrap:'wrap' }}>
-                        {col.key !== 'pending'     && <button onClick={e=>{e.stopPropagation();moveDeal(deal,'pending');}}     style={{ padding:'5px 10px', background:'transparent', border:'0.5px solid '+t.border, borderRadius:'6px', fontSize:'12px', color: t.textMuted, cursor:'pointer' }}>{tr('pending')}</button>}
-                        {col.key !== 'in_progress' && <button onClick={e=>{e.stopPropagation();moveDeal(deal,'in_progress');}} style={{ padding:'5px 10px', background:'transparent', border:'0.5px solid #60a5fa', borderRadius:'6px', fontSize:'12px', color:'#60a5fa', cursor:'pointer' }}>{tr('inProgress')}</button>}
-                        {col.key !== 'contract_signed' && <button onClick={e=>{e.stopPropagation();moveDeal(deal,'contract_signed');}} style={{ padding:'5px 10px', background:'transparent', border:'0.5px solid #c084fc', borderRadius:'6px', fontSize:'12px', color:'#c084fc', cursor:'pointer' }}>{tr('contractSigned')}</button>}
-                        {col.key !== 'won'         && <button onClick={e=>{e.stopPropagation();moveDeal(deal,'won');}}         style={{ padding:'5px 10px', background:'transparent', border:'0.5px solid #34d399', borderRadius:'6px', fontSize:'12px', color:'#34d399', cursor:'pointer' }}>{tr('won')}</button>}
-                        {col.key !== 'lost'        && <button onClick={e=>{e.stopPropagation();moveDeal(deal,'lost');}}        style={{ padding:'5px 10px', background:'transparent', border:'0.5px solid #f87171', borderRadius:'6px', fontSize:'12px', color:'#f87171', cursor:'pointer' }}>{tr('lost')}</button>}
+                {colDeals.map(deal => {
+                  const expired = isSaleExpired(deal);
+                  return (
+                    <div key={deal.id} onClick={() => setSelected(deal)} style={{ background: t.bg, border:'0.5px solid '+t.border, borderLeft:'3px solid '+(expired ? '#f87171' : col.color), borderRadius:'8px', padding:'10px', marginBottom:'8px', cursor:'pointer' }}>
+                      <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom:'4px' }}>
+                        <div style={{ fontSize:'12px', fontWeight:'500', color: t.textPrimary }}>{deal.title}</div>
+                        {expired && (
+                          <span style={{ fontSize:'9px', padding:'1px 6px', borderRadius:'20px', fontWeight:'500', background:'#3b0f0f', color:'#f87171' }}>
+                            {tr('expired')}
+                          </span>
+                        )}
                       </div>
-                    )}
-                  </div>
-                ))}
+                      <div style={{ fontSize:'11px', color:'#6366f1', marginBottom:'6px' }}>{deal.client?.name}</div>
+                      <div style={{ fontSize:'10px', color: deal.deposit_paid ? '#34d399' : '#f59e0b', marginBottom:'6px', fontWeight:'500' }}>
+                        {deal.deposit_paid ? tr('depositPaid') : tr('pending')}
+                      </div>
+                      <div style={{ fontSize:'12px', fontWeight:'500', color: t.textPrimary }}>
+                        {convertCurrency(deal.amount, currency)}
+                      </div>
+                      {deal.deal_date && <span style={{ fontSize:'9px', color: t.textMuted }}>{new Date(deal.deal_date).toLocaleDateString('en-GB')}</span>}
+                      {deal.project_duration && <div style={{ fontSize:'9px', color: t.textMuted }}>{deal.project_duration} j</div>}
+                      {!isViewer && !isDg && (
+                        <div style={{ display:'flex', gap:'6px', marginTop:'10px', flexWrap:'wrap' }}>
+                          {col.key !== 'pending'     && <button onClick={e=>{e.stopPropagation();moveDeal(deal,'pending');}}     style={{ padding:'5px 10px', background:'transparent', border:'0.5px solid '+t.border, borderRadius:'6px', fontSize:'12px', color: t.textMuted, cursor:'pointer' }}>{tr('pending')}</button>}
+                          {col.key !== 'in_progress' && <button onClick={e=>{e.stopPropagation();moveDeal(deal,'in_progress');}} style={{ padding:'5px 10px', background:'transparent', border:'0.5px solid #60a5fa', borderRadius:'6px', fontSize:'12px', color:'#60a5fa', cursor:'pointer' }}>{tr('inProgress')}</button>}
+                          {col.key !== 'contract_signed' && <button onClick={e=>{e.stopPropagation();moveDeal(deal,'contract_signed');}} style={{ padding:'5px 10px', background:'transparent', border:'0.5px solid #c084fc', borderRadius:'6px', fontSize:'12px', color:'#c084fc', cursor:'pointer' }}>{tr('contractSigned')}</button>}
+                          {col.key !== 'won'         && <button onClick={e=>{e.stopPropagation();moveDeal(deal,'won');}}         style={{ padding:'5px 10px', background:'transparent', border:'0.5px solid #34d399', borderRadius:'6px', fontSize:'12px', color:'#34d399', cursor:'pointer' }}>{tr('won')}</button>}
+                          {col.key !== 'lost'        && <button onClick={e=>{e.stopPropagation();moveDeal(deal,'lost');}}        style={{ padding:'5px 10px', background:'transparent', border:'0.5px solid #f87171', borderRadius:'6px', fontSize:'12px', color:'#f87171', cursor:'pointer' }}>{tr('lost')}</button>}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
 
                 {colDeals.length === 0 && (
                   <div style={{ textAlign:'center', padding:'20px', fontSize:'11px', color: t.textMuted, border:'0.5px dashed '+t.border, borderRadius:'8px' }}>{tr('noClient')}</div>
@@ -334,64 +397,104 @@ const Sales = () => {
         </div>
       </div>
 
-      {selected && (
-        <div style={{ width:'320px', flexShrink:0, background: t.surface, border:'0.5px solid '+t.border, borderRadius:'12px', padding:'20px', height:'fit-content', position:'sticky', top:'20px' }}>
-          <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom:'16px' }}>
-            <h3 style={{ fontSize:'14px', fontWeight:'500', color: t.textPrimary, flex:1, marginRight:'10px' }}>{selected.title}</h3>
-            <button onClick={() => setSelected(null)} style={{ background:'none', border:'none', fontSize:'18px', color: t.textMuted, cursor:'pointer', lineHeight:1 }}>×</button>
-          </div>
-
-          <div style={{ display:'flex', flexDirection:'column', gap:'8px', marginBottom:'16px' }}>
-            <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', paddingBottom:'8px', borderBottom:'0.5px solid '+t.border }}>
-              <span style={{ fontSize:'12px', color: t.textMuted }}>{tr('client')}</span>
-              <span style={{ fontSize:'13px', color: t.textPrimary }}>{selected.client?.name}</span>
+      {selected && (() => {
+        const expired = isSaleExpired(selected);
+        const statusKey = expired ? 'expired' : selected.status;
+        return (
+          <div style={{ width:'320px', flexShrink:0, background: t.surface, border:'0.5px solid '+t.border, borderRadius:'12px', padding:'20px', height:'fit-content', position:'sticky', top:'20px' }}>
+            <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom:'16px' }}>
+              <h3 style={{ fontSize:'14px', fontWeight:'500', color: t.textPrimary, flex:1, marginRight:'10px' }}>{selected.title}</h3>
+              <button onClick={() => setSelected(null)} style={{ background:'none', border:'none', fontSize:'18px', color: t.textMuted, cursor:'pointer', lineHeight:1 }}>×</button>
             </div>
-            <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', paddingBottom:'8px', borderBottom:'0.5px solid '+t.border }}>
-              <span style={{ fontSize:'12px', color: t.textMuted }}>{tr('amount')}</span>
-              <div style={{ textAlign:'right' }}>
-                <div style={{ fontSize:'12px', fontWeight:'500', color:'#34d399' }}>{convertCurrency(selected.amount, currency)}</div>
+
+            <div style={{ background:'#064e3b', borderRadius:'8px', padding:'12px', marginBottom:'16px' }}>
+              <div style={{ fontSize:'11px', color:'#34d399', textTransform:'uppercase', letterSpacing:'.06em' }}>{tr('projectAmount')}</div>
+              <div style={{ fontSize:'20px', fontWeight:'600', color:'#34d399' }}>{convertCurrency(selected.amount, currency)}</div>
+            </div>
+
+            <div style={{ display:'flex', flexDirection:'column', gap:'8px', marginBottom:'16px' }}>
+              <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', paddingBottom:'8px', borderBottom:'0.5px solid '+t.border }}>
+                <span style={{ fontSize:'12px', color: t.textMuted }}>{tr('client')}</span>
+                <span style={{ fontSize:'13px', color: t.textPrimary }}>{selected.client?.name}</span>
               </div>
-            </div>
-            <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', paddingBottom:'8px', borderBottom:'0.5px solid '+t.border }}>
-              <span style={{ fontSize:'12px', color: t.textMuted }}>{tr('depositLabel')}</span>
-              <span style={{ fontSize:'12px', fontWeight:'500', color: selected.deposit_paid ? '#34d399' : '#f59e0b' }}>
-                {selected.deposit_paid ? tr('paid') : tr('pendingLabel')}
-              </span>
-            </div>
-            <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', paddingBottom:'8px', borderBottom:'0.5px solid '+t.border }}>
-              <span style={{ fontSize:'12px', color: t.textMuted }}>{tr('status')}</span>
-              <span style={{ ...statusStyle[selected.status], fontSize:'11px', padding:'3px 10px', borderRadius:'20px', fontWeight:'500', textTransform:'capitalize' }}>{tr(selected.status.replace('_',''))}</span>
-            </div>
-            {selected.description && (
-              <div style={{ fontSize:'12px', color: t.textSecond, lineHeight:'1.5', padding:'8px', background: t.bg, borderRadius:'6px' }}>{selected.description}</div>
-            )}
-          </div>
-
-          <div style={{ display:'flex', flexDirection:'column', gap:'10px', marginBottom:'16px' }}>
-            {selected.status === 'contract_signed' && (
-              <button onClick={() => printDocument(selected, 'contract')} style={{ width:'100%', padding:'14px', background:'#c084fc', color:'#fff', border:'none', borderRadius:'8px', fontSize:'15px', fontWeight:'500', cursor:'pointer' }}>{tr('printContract')}</button>
-            )}
-            {selected.deposit_paid && (
-              <button onClick={() => printDocument(selected, 'deposit')} style={{ width:'100%', padding:'14px', background:'#60a5fa', color:'#fff', border:'none', borderRadius:'8px', fontSize:'15px', fontWeight:'500', cursor:'pointer' }}>{tr('printDeposit')}</button>
-            )}
-            {selected.status === 'won' && (
-              <button onClick={() => printDocument(selected, 'final')} style={{ width:'100%', padding:'14px', background:'#34d399', color:'#fff', border:'none', borderRadius:'8px', fontSize:'15px', fontWeight:'500', cursor:'pointer' }}>{tr('printFinal')}</button>
-            )}
-            {selected.status === 'won' && (
-              <button onClick={() => cancelContract(selected)} style={{ width:'100%', padding:'14px', background:'#f87171', color:'#fff', border:'none', borderRadius:'8px', fontSize:'15px', fontWeight:'500', cursor:'pointer' }}>{tr('cancelContract')}</button>
-            )}
-          </div>
-
-          {!isViewer && !isDg && (
-            <div style={{ display:'flex', gap:'8px', marginBottom:'16px' }}>
-              <button onClick={() => { setForm({ title:selected.title, client_id:selected.client_id, amount:selected.amount, status:selected.status, description:selected.description||'', deal_date:selected.deal_date||'', deposit_amount: selected.deposit_amount||0, deposit_paid: selected.deposit_paid||false }); setEditId(selected.id); setShowForm(true); setSelected(null); }} style={{ flex:1, padding:'8px', background: t.bg, border:'0.5px solid '+t.border, borderRadius:'8px', fontSize:'12px', color: t.textSecond, cursor:'pointer' }}>{tr('edit')}</button>
-              {isAdmin && (
-                <button onClick={() => handleDelete(selected.id)} style={{ flex:1, padding:'8px', background:'#3b0f0f', border:'none', borderRadius:'8px', fontSize:'12px', color:'#f87171', cursor:'pointer' }}>{tr('delete')}</button>
+              <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', paddingBottom:'8px', borderBottom:'0.5px solid '+t.border }}>
+                <span style={{ fontSize:'12px', color: t.textMuted }}>{tr('depositLabel')}</span>
+                <span style={{ fontSize:'12px', fontWeight:'500', color: selected.deposit_paid ? '#34d399' : '#f59e0b' }}>
+                  {selected.deposit_paid ? tr('paid') : tr('pendingLabel')}
+                </span>
+              </div>
+              <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', paddingBottom:'8px', borderBottom:'0.5px solid '+t.border }}>
+                <span style={{ fontSize:'12px', color: t.textMuted }}>{tr('status')}</span>
+                <span style={{ ...statusStyle[statusKey], fontSize:'11px', padding:'3px 10px', borderRadius:'20px', fontWeight:'500', textTransform:'capitalize' }}>
+                  {tr(statusKey.replace('_',''))}
+                </span>
+              </div>
+              {selected.project_duration && (
+                <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', paddingBottom:'8px', borderBottom:'0.5px solid '+t.border }}>
+                  <span style={{ fontSize:'12px', color: t.textMuted }}>{tr('projectDuration')}</span>
+                  <span style={{ fontSize:'12px', color: t.textPrimary }}>{selected.project_duration} {tr('days') || 'j'}</span>
+                </div>
+              )}
+              {selected.contract_deadline && (
+                <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', paddingBottom:'8px', borderBottom:'0.5px solid '+t.border }}>
+                  <span style={{ fontSize:'12px', color: t.textMuted }}>{tr('contractDeadline')}</span>
+                  <span style={{ fontSize:'12px', color: t.textPrimary }}>{new Date(selected.contract_deadline).toLocaleDateString('en-GB')}</span>
+                </div>
+              )}
+              {selected.contract_expiration && (
+                <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', paddingBottom:'8px', borderBottom:'0.5px solid '+t.border }}>
+                  <span style={{ fontSize:'12px', color: t.textMuted }}>{tr('contractExpiration')}</span>
+                  <span style={{ fontSize:'12px', color: t.textPrimary }}>{new Date(selected.contract_expiration).toLocaleDateString('en-GB')}</span>
+                </div>
+              )}
+              {selected.sale_deadline && (
+                <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', paddingBottom:'8px', borderBottom:'0.5px solid '+t.border }}>
+                  <span style={{ fontSize:'12px', color: t.textMuted }}>{tr('saleDeadline')}</span>
+                  <span style={{ fontSize:'12px', color: t.textPrimary }}>{new Date(selected.sale_deadline).toLocaleDateString('en-GB')}</span>
+                </div>
+              )}
+              {selected.description && (
+                <div style={{ fontSize:'12px', color: t.textSecond, lineHeight:'1.5', padding:'8px', background: t.bg, borderRadius:'6px' }}>{selected.description}</div>
               )}
             </div>
-          )}
-        </div>
-      )}
+
+            <div style={{ display:'flex', flexDirection:'column', gap:'10px', marginBottom:'16px' }}>
+              {selected.status === 'contract_signed' && (
+                <button onClick={() => printDocument(selected, 'contract')} style={{ width:'100%', padding:'14px', background:'#c084fc', color:'#fff', border:'none', borderRadius:'8px', fontSize:'15px', fontWeight:'500', cursor:'pointer' }}>{tr('printContract')}</button>
+              )}
+              {selected.deposit_paid && (
+                <button onClick={() => printDocument(selected, 'deposit')} style={{ width:'100%', padding:'14px', background:'#60a5fa', color:'#fff', border:'none', borderRadius:'8px', fontSize:'15px', fontWeight:'500', cursor:'pointer' }}>{tr('printDeposit')}</button>
+              )}
+              {selected.status === 'won' && (
+                <button onClick={() => printDocument(selected, 'final')} style={{ width:'100%', padding:'14px', background:'#34d399', color:'#fff', border:'none', borderRadius:'8px', fontSize:'15px', fontWeight:'500', cursor:'pointer' }}>{tr('printFinal')}</button>
+              )}
+              {selected.status === 'won' && (
+                <button onClick={() => cancelContract(selected)} style={{ width:'100%', padding:'14px', background:'#f87171', color:'#fff', border:'none', borderRadius:'8px', fontSize:'15px', fontWeight:'500', cursor:'pointer' }}>{tr('cancelContract')}</button>
+              )}
+            </div>
+
+            {!isViewer && !isDg && (
+              <div style={{ display:'flex', gap:'8px', marginBottom:'16px' }}>
+                <button onClick={() => {
+                  setForm({
+                    title:selected.title, client_id:selected.client_id, amount:selected.amount, status:selected.status,
+                    description:selected.description||'', deal_date:selected.deal_date||'',
+                    deposit_amount: selected.deposit_amount||0, deposit_paid: selected.deposit_paid||false,
+                    project_duration: selected.project_duration||'',
+                    contract_deadline: selected.contract_deadline||'',
+                    contract_expiration: selected.contract_expiration||'',
+                    sale_deadline: selected.sale_deadline||''
+                  });
+                  setEditId(selected.id); setShowForm(true); setSelected(null);
+                }} style={{ flex:1, padding:'8px', background: t.bg, border:'0.5px solid '+t.border, borderRadius:'8px', fontSize:'12px', color: t.textSecond, cursor:'pointer' }}>{tr('edit')}</button>
+                {isAdmin && (
+                  <button onClick={() => handleDelete(selected.id)} style={{ flex:1, padding:'8px', background:'#3b0f0f', border:'none', borderRadius:'8px', fontSize:'12px', color:'#f87171', cursor:'pointer' }}>{tr('delete')}</button>
+                )}
+              </div>
+            )}
+          </div>
+        );
+      })()}
     </div>
   );
 };

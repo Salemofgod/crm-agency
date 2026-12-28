@@ -6,17 +6,18 @@ const Sale = sequelize.define('Sale', {
   title:       { type: DataTypes.STRING(200), allowNull: false },
   client_id:   { type: DataTypes.INTEGER, allowNull: false },
   amount:      { type: DataTypes.DECIMAL(12, 2), defaultValue: 0 },
-  
-  // On remplace ENUM par STRING pour accepter le nouveau statut sans erreur SQL
+
   status:      { type: DataTypes.STRING, defaultValue: 'pending' },
-  
+
   description: { type: DataTypes.TEXT },
   deal_date:   { type: DataTypes.DATEONLY },
-  
-  // L'étape du projet (1 à 6)
-  current_step:{ type: DataTypes.INTEGER, defaultValue: 1 },
 
-  // Les champs pour l'acompte
+  current_step:        { type: DataTypes.INTEGER, defaultValue: 1 },
+  project_duration:    { type: DataTypes.INTEGER },
+  contract_deadline:   { type: DataTypes.DATEONLY },
+  contract_expiration: { type: DataTypes.DATEONLY },
+  sale_deadline:       { type: DataTypes.DATEONLY },
+
   deposit_amount: { type: DataTypes.DECIMAL(12, 2), defaultValue: 0 },
   deposit_paid:   { type: DataTypes.BOOLEAN, defaultValue: false },
 
