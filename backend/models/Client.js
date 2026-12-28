@@ -10,14 +10,13 @@ const Client = sequelize.define('Client', {
   address:     { type: DataTypes.TEXT },
   status:      { type: DataTypes.STRING(20), defaultValue: 'active' },
   notes:       { type: DataTypes.TEXT },
-  
+
   // Champs pour les personnes morales
   type:        { type: DataTypes.STRING(20), defaultValue: 'individual' },
-  legal_name:  { type: DataTypes.STRING(150) },
-  siret:       { type: DataTypes.STRING(20) },
-  vat_number:  { type: DataTypes.STRING(30) },
+  rccm:        { type: DataTypes.STRING(100) },
+  rib:         { type: DataTypes.STRING(100) },
 
-  // NOUVEAUX CHAMPS : Company Profile (White Label)
+  // Company Profile (White Label)
   company_logo:    { type: DataTypes.TEXT },
   company_name:    { type: DataTypes.STRING(150) },
   company_status:  { type: DataTypes.STRING(20) },

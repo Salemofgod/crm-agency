@@ -55,15 +55,14 @@ const ClientDetails = () => {
           <div>
             <h2 style={{ fontSize: '24px', fontWeight: '500', color: t.textPrimary, marginBottom: '8px' }}>{client.name}</h2>
             <div style={{ fontSize: '14px', color: '#6366f1', fontWeight: '500', marginBottom: '16px' }}>{client.company || 'Individual'}</div>
-            
+
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '13px', color: t.textMuted }}>
               <div><strong>Email:</strong> {client.email}</div>
               {client.phone && <div><strong>Phone:</strong> {client.phone}</div>}
               {client.type === 'company' && (
                 <>
-                  {client.legal_name && <div><strong>Legal Name:</strong> {client.legal_name}</div>}
-                  {client.siret && <div><strong>SIRET:</strong> {client.siret}</div>}
-                  {client.vat_number && <div><strong>VAT:</strong> {client.vat_number}</div>}
+                  {client.rccm && <div><strong>RCCM:</strong> {client.rccm}</div>}
+                  {client.rib  && <div><strong>RIB:</strong> {client.rib}</div>}
                 </>
               )}
               {client.notes && <div style={{ marginTop: '10px', fontStyle: 'italic', borderTop: '0.5px solid ' + t.border, paddingTop: '10px' }}>{client.notes}</div>}
@@ -82,9 +81,9 @@ const ClientDetails = () => {
           <div key={sale.id} style={{ background: t.surface, border: '0.5px solid ' + t.border, borderRadius: '10px', padding: '16px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
               <span style={{ fontSize: '14px', fontWeight: '500', color: t.textPrimary }}>{sale.title}</span>
-              <span style={{ fontSize: '11px', padding: '2px 8px', borderRadius: '20px', fontWeight: '500', 
+              <span style={{ fontSize: '11px', padding: '2px 8px', borderRadius: '20px', fontWeight: '500',
                 background: sale.status === 'won' ? '#064e3b' : sale.status === 'pending' ? '#3b2100' : '#1e3a5f',
-                color: sale.status === 'won' ? '#34d399' : sale.status === 'pending' ? '#f59e0b' : '#60a5fa' 
+                color: sale.status === 'won' ? '#34d399' : sale.status === 'pending' ? '#f59e0b' : '#60a5fa'
               }}>
                 {sale.status.toUpperCase()}
               </span>

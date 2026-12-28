@@ -43,7 +43,7 @@ const Clients = () => {
   const [filter,   setFilter]   = useState('all');
   const [form, setForm] = useState({
     name:'', email:'', phone:'', company:'', status:'active', notes:'',
-    owner_id:'', type:'individual', legal_name:'', siret:'', vat_number:''
+    owner_id:'', type:'individual', rccm:'', rib:''
   });
 
   const fetchClients = async () => {
@@ -69,7 +69,7 @@ const Clients = () => {
   const resetForm = () => {
     setForm({
       name:'', email:'', phone:'', company:'', status:'active', notes:'',
-      owner_id:'', type:'individual', legal_name:'', siret:'', vat_number:''
+      owner_id:'', type:'individual', rccm:'', rib:''
     });
     setEditId(null);
     setShowForm(false);
@@ -89,8 +89,7 @@ const Clients = () => {
     setForm({
       name: c.name, email: c.email, phone: c.phone || '', company: c.company || '',
       status: c.status, notes: c.notes || '', owner_id: c.owner_id || '',
-      type: c.type || 'individual', legal_name: c.legal_name || '',
-      siret: c.siret || '', vat_number: c.vat_number || ''
+      type: c.type || 'individual', rccm: c.rccm || '', rib: c.rib || ''
     });
     setEditId(c.id);
     setShowForm(true);
@@ -170,7 +169,7 @@ const Clients = () => {
             {[
               [tr('title') + ' *', 'name',    'text',  'Thomas Dupont'   ],
               ['Email *',     'email',   'email', 'thomas@dupont.fr'],
-              ['Phone',       'phone',   'text',  '+33 6 ...'       ],
+              ['Phone',       'phone',   'text',  '6 12 34 56 78'   ],
               ['Company',     'company', 'text',  'Dupont & Co'     ],
             ].map(([label, field, type, ph]) => (
               <div key={field} style={{ display:'flex', flexDirection:'column', gap:'6px' }}>
@@ -198,19 +197,14 @@ const Clients = () => {
             {form.type === 'company' && (
               <>
                 <div style={{ display:'flex', flexDirection:'column', gap:'6px' }}>
-                  <label style={{ fontSize:'11px', color: t.textMuted, textTransform:'uppercase', letterSpacing:'.05em' }}>{tr('legalName')}</label>
-                  <input value={form.legal_name} onChange={e => setForm({...form, legal_name: e.target.value})}
-                    style={{ padding:'9px 12px', background: t.inputBg, border:'0.5px solid '+t.border, borderRadius:'8px', fontSize:'13px', color: t.textPrimary, outline:'none' }} placeholder={tr('legalName') + '...'} />
+                  <label style={{ fontSize:'11px', color: t.textMuted, textTransform:'uppercase', letterSpacing:'.05em' }}>RCCM</label>
+                  <input value={form.rccm} onChange={e => setForm({...form, rccm: e.target.value})}
+                    style={{ padding:'9px 12px', background: t.inputBg, border:'0.5px solid '+t.border, borderRadius:'8px', fontSize:'13px', color: t.textPrimary, outline:'none' }} placeholder="RCCM..." />
                 </div>
                 <div style={{ display:'flex', flexDirection:'column', gap:'6px' }}>
-                  <label style={{ fontSize:'11px', color: t.textMuted, textTransform:'uppercase', letterSpacing:'.05em' }}>{tr('siret')}</label>
-                  <input value={form.siret} onChange={e => setForm({...form, siret: e.target.value})}
-                    style={{ padding:'9px 12px', background: t.inputBg, border:'0.5px solid '+t.border, borderRadius:'8px', fontSize:'13px', color: t.textPrimary, outline:'none' }} placeholder={tr('siret') + '...'} />
-                </div>
-                <div style={{ display:'flex', flexDirection:'column', gap:'6px' }}>
-                  <label style={{ fontSize:'11px', color: t.textMuted, textTransform:'uppercase', letterSpacing:'.05em' }}>{tr('vatNumber')}</label>
-                  <input value={form.vat_number} onChange={e => setForm({...form, vat_number: e.target.value})}
-                    style={{ padding:'9px 12px', background: t.inputBg, border:'0.5px solid '+t.border, borderRadius:'8px', fontSize:'13px', color: t.textPrimary, outline:'none' }} placeholder={tr('vatNumber') + '...'} />
+                  <label style={{ fontSize:'11px', color: t.textMuted, textTransform:'uppercase', letterSpacing:'.05em' }}>RIB</label>
+                  <input value={form.rib} onChange={e => setForm({...form, rib: e.target.value})}
+                    style={{ padding:'9px 12px', background: t.inputBg, border:'0.5px solid '+t.border, borderRadius:'8px', fontSize:'13px', color: t.textPrimary, outline:'none' }} placeholder="RIB..." />
                 </div>
               </>
             )}
@@ -270,9 +264,9 @@ const Clients = () => {
               <div style={{ fontSize:'15px', fontWeight:'500', color: t.textPrimary }}>{c.name}</div>
               <div style={{ fontSize:'13px', fontWeight:'500', color: '#6366f1' }}>{c.company || '—'}</div>
 
-              {c.type === 'company' && (
+              {c.type === 'company' && c.rccm && (
                 <div style={{ fontSize:'11px', color: t.textMuted, fontStyle:'italic' }}>
-                  {c.legal_name} {c.siret ? `— SIRET: ${c.siret}` : ''}
+                  RCCM: {c.rccm}
                 </div>
               )}
 

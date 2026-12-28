@@ -95,9 +95,8 @@ const translations = {
     clientType: 'Client Type',
     clientOwner: 'Client Owner',
     selectUser: 'Select a user...',
-    legalName: 'Legal Name',
-    siret: 'SIRET',
-    vatNumber: 'VAT Number',
+    rccm: 'RCCM',
+    rib: 'RIB',
 
     stepAnalysis: 'Needs Analysis (IT)',
     stepStrategy: 'Market Study (Marketing)',
@@ -220,9 +219,8 @@ const translations = {
     clientType: 'Type de client',
     clientOwner: 'Responsable du client',
     selectUser: 'Sélectionner un utilisateur...',
-    legalName: 'Dénomination légale',
-    siret: 'SIRET',
-    vatNumber: 'Numéro de TVA',
+    rccm: 'RCCM',
+    rib: 'RIB',
 
     stepAnalysis: 'Analyse des besoins (IT)',
     stepStrategy: 'Étude de marché (Marketing)',

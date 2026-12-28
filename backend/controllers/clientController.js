@@ -16,9 +16,9 @@ const isOwner = (req, record) => {
 const getAllClients = async (req, res) => {
   try {
     const role = req.user.role;
-    
+
     if (role === 'client') {
-      const client = await Client.findOne({ 
+      const client = await Client.findOne({
         where: { id: req.user.client_id },
         include: [
           { model: User, as: 'creator', attributes: ['id', 'name', 'team_id'] },
@@ -63,11 +63,11 @@ const getClientById = async (req, res) => {
       ],
     });
     if (!client) return res.status(404).json({ message: 'Client not found.' });
-    
+
     if (req.user.role === 'client' && String(client.id) !== String(req.user.client_id)) {
       return res.status(403).json({ message: 'Access denied.' });
     }
-    
+
     res.json(client);
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -77,13 +77,16 @@ const getClientById = async (req, res) => {
 const createClient = async (req, res) => {
   try {
     if (!canWrite(req)) return res.status(403).json({ message: 'You do not have permission to create clients.' });
-    const { name, email, phone, company, address, status, notes, owner_id, type, legal_name, siret, vat_number } = req.body;
+    const {
+      name, email, phone, company, address, status, notes, owner_id, type,
+      rccm, rib
+    } = req.body;
     if (!name || !email) return res.status(400).json({ message: 'Name and email are required.' });
-    
+
     const client = await Client.create({
       name, email, phone, company, address, status, notes,
       type: type || 'individual',
-      legal_name, siret, vat_number,
+      rccm, rib,
       created_by: req.user.id,
       owner_id:   owner_id || req.user.id,
     });
@@ -101,19 +104,20 @@ const updateClient = async (req, res) => {
     const client = await Client.findByPk(req.params.id);
     if (!client) return res.status(404).json({ message: 'Client not found.' });
     if (!isOwner(req, client)) return res.status(403).json({ message: 'You can only edit your own clients.' });
-    
-    // Ajout des champs company_address, company_email, company_phone, company_website
-    const { 
-      name, email, phone, company, address, status, notes, owner_id, type, legal_name, siret, vat_number,
-      company_logo, company_name, company_status, company_address, company_email, company_phone, company_website, white_label
+
+    const {
+      name, email, phone, company, address, status, notes, owner_id, type,
+      rccm, rib,
+      company_logo, company_name, company_status, company_address, company_email,
+      company_phone, company_website, white_label
     } = req.body;
-    
-    await client.update({ 
+
+    await client.update({
       name, email, phone, company, address, status, notes,
       type: type || client.type,
-      legal_name, siret, vat_number,
+      rccm, rib,
       owner_id: owner_id || client.owner_id,
-      company_logo, company_name, company_status, 
+      company_logo, company_name, company_status,
       company_address, company_email, company_phone, company_website,
       white_label
     });
