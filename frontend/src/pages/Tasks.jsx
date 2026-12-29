@@ -9,6 +9,7 @@ const columns = [
   { key: 'todo',        label: 'toDo',       color: '#6366f1' },
   { key: 'in_progress', label: 'inProgress', color: '#60a5fa' },
   { key: 'done',        label: 'done',       color: '#34d399' },
+  { key: 'closed',      label: 'closed',     color: '#94a3b8' },
 ];
 
 const priorityStyle = {
@@ -102,7 +103,6 @@ const Tasks = () => {
         await api.post('/tasks', payload);
       }
 
-      // Mettre à jour sales.current_step si le project_step de la tâche est supérieur
       if (payload.sale_id && payload.project_step) {
         const sale = sales.find(s => String(s.id) === String(payload.sale_id));
         if (sale && (sale.current_step || 1) < payload.project_step) {
@@ -141,6 +141,7 @@ const Tasks = () => {
 
   const moveTask = async (task, newStatus) => {
     if (isViewer || isDg || isClient) return;
+    if (newStatus === 'closed' && !isAdmin && !isDg) return;
     try {
       await api.put('/tasks/' + task.id, {
         ...task,
@@ -320,7 +321,7 @@ const Tasks = () => {
           </div>
         )}
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '14px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '14px' }}>
           {columns.map(col => {
             const colTasks = tasks.filter(t2 => t2.status === col.key);
             return (
@@ -361,7 +362,7 @@ const Tasks = () => {
                         </div>
                       </div>
 
-                      {!isViewer && !isDg && !isClient && (
+                      {!isViewer && !isDg && !isClient && col.key !== 'closed' && (
                         <div style={{ display: 'flex', gap: '8px', borderTop: '0.5px solid ' + t.border, paddingTop: '8px' }}>
                           {col.key !== 'todo'        && <button onClick={(e) => { e.stopPropagation(); moveTask(task, col.key === 'in_progress' ? 'todo' : 'in_progress'); }} style={{ background: 'none', border: 'none', fontSize: '12px', color: t.textSecond, fontWeight: '500', cursor: 'pointer' }}>{tr('back')}</button>}
                           {col.key !== 'done'        && <button onClick={(e) => { e.stopPropagation(); moveTask(task, col.key === 'todo' ? 'in_progress' : 'done'); }} style={{ background: 'none', border: 'none', fontSize: '12px', color: '#818cf8', fontWeight: '500', cursor: 'pointer' }}>{tr('next')}</button>}

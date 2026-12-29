@@ -32,7 +32,7 @@ const translations = {
     pendingClosure: 'Pending Closure Validation', validateClosure: 'Validate Closure',
 
     pending: 'Pending', inProgress: 'In Progress', won: 'Won', lost: 'Lost', cancelled: 'Cancelled',
-    contractSigned: 'Contract Signed', toDo: 'To Do', done: 'Done',
+    contractSigned: 'Contract Signed', toDo: 'To Do', done: 'Done', closed: 'Closed',
     active: 'Active', inactive: 'Inactive', prospect: 'Prospect',
     high: 'High', medium: 'Medium', low: 'Low',
 
@@ -164,7 +164,7 @@ const translations = {
     pendingClosure: 'Validation de clôture en attente', validateClosure: 'Valider la clôture',
 
     pending: 'En attente', inProgress: 'En cours', won: 'Gagné', lost: 'Perdu', cancelled: 'Annulé',
-    contractSigned: 'Contrat signé', toDo: 'À faire', done: 'Terminé',
+    contractSigned: 'Contrat signé', toDo: 'À faire', done: 'Terminé', closed: 'Clôturé',
     active: 'Actif', inactive: 'Inactif', prospect: 'Prospect',
     high: 'Haute', medium: 'Moyenne', low: 'Basse',
 

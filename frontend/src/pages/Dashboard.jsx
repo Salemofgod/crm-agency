@@ -35,11 +35,13 @@ const Dashboard = () => {
       setTasks(tasksRes.data);
 
       if (user?.role === 'dg') {
-        const pending = salesRes.data.filter(s =>
-          s.current_step === 6 &&
-          s.status !== 'lost' &&
-          s.status !== 'cancelled'
-        );
+        const pending = salesRes.data.filter(s => {
+          if (s.current_step !== 6) return false;
+          if (s.status === 'lost' || s.status === 'cancelled') return false;
+          const projectTasks = tasksRes.data.filter(tk => String(tk.sale_id) === String(s.id));
+          const allClosed = projectTasks.length > 0 && projectTasks.every(tk => tk.status === 'closed');
+          return !allClosed;
+        });
         setPendingClosure(pending);
       } else {
         setPendingClosure([]);
@@ -55,27 +57,13 @@ const Dashboard = () => {
 
   const handleValidateClosure = async (sale) => {
     if (user?.role !== 'dg') return;
+    if (!window.confirm(tr('closeStepConfirm') || 'Valider la clôture ?')) return;
     try {
-      const step6Tasks = tasks.filter(
-        tk => String(tk.sale_id) === String(sale.id) && (tk.project_step || 1) === 6
-      );
+      const projectTasks = tasks.filter(tk => String(tk.sale_id) === String(sale.id) && tk.status === 'done');
 
-      if (step6Tasks.length === 0) {
-        // Créer une tâche de clôture à l'étape 6 et la marquer done
-        await api.post('/tasks', {
-          title: 'Clôture DG',
-          sale_id: sale.id,
-          client_id: sale.client_id,
-          project_step: 6,
-          status: 'done',
-          priority: 'medium',
-        });
-      } else {
-        // Marquer toutes les tâches de l'étape 6 comme done
-        await Promise.all(
-          step6Tasks.map(tk => api.put('/tasks/' + tk.id, { ...tk, status: 'done' }))
-        );
-      }
+      await Promise.all(
+        projectTasks.map(tk => api.put('/tasks/' + tk.id, { ...tk, status: 'closed' }))
+      );
 
       fetchData();
     } catch (err) {
@@ -97,7 +85,7 @@ const Dashboard = () => {
 
   const totalRevenue = sales.filter(s => s.status === 'won').reduce((sum, s) => sum + parseFloat(s.amount || 0), 0);
   const dealsWon = sales.filter(s => s.status === 'won').length;
-  const openTasks = tasks.filter(t => t.status !== 'done').length;
+  const openTasks = tasks.filter(t => t.status !== 'done' && t.status !== 'closed').length;
 
   const today = new Date();
   const last6Months = [];
@@ -142,35 +130,33 @@ const Dashboard = () => {
         <div style={{ background: '#3b2100', border: '0.5px solid #f59e0b', borderRadius: '10px', padding: '16px', marginBottom: '20px' }}>
           <div style={{ fontSize: '14px', fontWeight: '500', color: '#f59e0b', marginBottom: '12px' }}>{tr('pendingClosure')}</div>
           {pendingClosure.map(sale => {
-            const step6Tasks = tasks.filter(
-              tk => String(tk.sale_id) === String(sale.id) && (tk.project_step || 1) === 6
-            );
-            const remaining = step6Tasks.filter(tk => tk.status !== 'done').length;
-            const allDone = step6Tasks.length > 0 && remaining === 0;
+            const projectTasks = tasks.filter(tk => String(tk.sale_id) === String(sale.id));
+            const doneTasks = projectTasks.filter(tk => tk.status === 'done');
+            const allClosed = projectTasks.length > 0 && projectTasks.every(tk => tk.status === 'closed');
 
             return (
               <div key={sale.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px', background: t.bg, borderRadius: '8px', marginBottom: '8px' }}>
                 <div>
                   <div style={{ fontSize: '13px', fontWeight: '500', color: t.textPrimary }}>{sale.title}</div>
                   <div style={{ fontSize: '11px', color: t.textMuted }}>{tr('client')}: {sale.client?.name}</div>
-                  {!allDone && (
-                    <div style={{ fontSize: '11px', color: '#f59e0b', marginTop: '2px' }}>
-                      {tr('closeStepNotReady')}
+                  {allClosed && (
+                    <div style={{ fontSize: '11px', color: '#34d399', marginTop: '2px' }}>
+                      {tr('projectFinished')}
                     </div>
                   )}
                 </div>
                 <button
                   onClick={() => handleValidateClosure(sale)}
-                  disabled={!allDone}
+                  disabled={allClosed}
                   style={{
                     padding: '6px 14px',
-                    background: allDone ? '#f59e0b' : '#334155',
-                    color: allDone ? '#fff' : '#94a3b8',
+                    background: allClosed ? '#334155' : '#f59e0b',
+                    color: allClosed ? '#94a3b8' : '#fff',
                     border: 'none',
                     borderRadius: '6px',
                     fontSize: '12px',
                     fontWeight: '500',
-                    cursor: allDone ? 'pointer' : 'not-allowed',
+                    cursor: allClosed ? 'not-allowed' : 'pointer',
                   }}
                 >
                   {tr('validateClosure')}
@@ -207,7 +193,7 @@ const Dashboard = () => {
           <div style={{ position: 'absolute', top: 0, left: 0, width: '3px', height: '100%', background: '#f87171' }} />
           <div style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: '8px' }}>{tr('openTasks')}</div>
           <div style={{ fontSize: '24px', fontWeight: '500', color: t.textPrimary }}>{openTasks}</div>
-          <div style={{ fontSize: '11px', color: '#f87171', marginTop: '4px' }}>{tasks.filter(t => t.priority === 'high' && t.status !== 'done').length} high priority</div>
+          <div style={{ fontSize: '11px', color: '#f87171', marginTop: '4px' }}>{tasks.filter(t => t.priority === 'high' && t.status !== 'done' && t.status !== 'closed').length} high priority</div>
         </div>
       </div>
 
@@ -263,7 +249,7 @@ const Dashboard = () => {
 
       <div style={{ background: t.surface, border: '0.5px solid ' + t.border, borderRadius: '10px', padding: '20px', marginTop: '16px' }}>
         <div style={{ fontSize: '11px', fontWeight: '500', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: '16px' }}>{tr('upcomingTasks')}</div>
-        {tasks.filter(t => t.status !== 'done').slice(0, 5).map(task => {
+        {tasks.filter(t => t.status !== 'done' && t.status !== 'closed').slice(0, 5).map(task => {
           const prio = priorityColors[task.priority] || priorityColors.medium;
           return (
             <div key={task.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0', borderBottom: '0.5px solid ' + t.border }}>
