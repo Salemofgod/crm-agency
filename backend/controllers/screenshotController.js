@@ -1,9 +1,9 @@
 const { Screenshot } = require('../models');
 
-const getScreenshots = async (req, res) => {
+const getTaskScreenshots = async (req, res) => {
   try {
     const screenshots = await Screenshot.findAll({
-      where: { sale_id: req.params.saleId },
+      where: { task_id: req.params.taskId },
       order: [['created_at', 'DESC']],
     });
     res.json(screenshots);
@@ -19,9 +19,9 @@ const createScreenshot = async (req, res) => {
     }
     const { image_url, description } = req.body;
     if (!image_url) return res.status(400).json({ message: 'Image is required.' });
-    
+
     const screenshot = await Screenshot.create({
-      sale_id: req.params.saleId,
+      task_id: req.params.taskId,
       image_url,
       description,
     });
@@ -45,4 +45,4 @@ const deleteScreenshot = async (req, res) => {
   }
 };
 
-module.exports = { getScreenshots, createScreenshot, deleteScreenshot };
+module.exports = { getTaskScreenshots, createScreenshot, deleteScreenshot };
