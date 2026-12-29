@@ -1,12 +1,19 @@
 const { Task, Client, Sale, User } = require('../models');
 
-const canWrite = (req) => !['viewer', 'client', 'dg'].includes(req.user.role);
+const canWrite = (req) => !['viewer', 'client'].includes(req.user.role);
+
+const canWriteTask = (req, task) => {
+  if (req.user.role === 'viewer' || req.user.role === 'client') return false;
+  if (req.user.role === 'dg') {
+    return req.body.status === 'closed' && task.status !== 'closed';
+  }
+  return true;
+};
 
 const getAllTasks = async (req, res) => {
   try {
     const role = req.user.role;
 
-    // POUR LE CLIENT : On utilise une requête simple sans jointure complexe
     if (role === 'client') {
       const tasks = await Task.findAll({
         where: { client_id: req.user.client_id },
@@ -15,7 +22,6 @@ const getAllTasks = async (req, res) => {
       return res.json(tasks);
     }
 
-    // POUR LES AUTRES RÔLES
     const allTasks = await Task.findAll({
       include: [
         { model: Client, as: 'client',   attributes: ['id', 'name'], required: false },
@@ -36,7 +42,7 @@ const getAllTasks = async (req, res) => {
 
     res.json(result);
   } catch (error) {
-    console.error("ERREUR TASKS:", error); 
+    console.error("ERREUR TASKS:", error);
     res.status(500).json({ message: 'Failed to fetch tasks.', error: error.message });
   }
 };
@@ -56,21 +62,20 @@ const createTask = async (req, res) => {
     if (!canWrite(req)) {
       return res.status(403).json({ message: 'You do not have permission to create tasks.' });
     }
-    // AJOUT DE project_step
     const { title, description, status, priority, start_date, due_date, deadline, project_step, client_id, sale_id, assigned_to } = req.body;
-    
+
     if (!title) return res.status(400).json({ message: 'Task title is required.' });
-    
+
     const task = await Task.create({
-      title, 
-      description, 
-      status: status || 'todo', 
+      title,
+      description,
+      status: status || 'todo',
       priority: priority || 'medium',
       start_date,
-      due_date, 
+      due_date,
       deadline,
-      project_step: project_step || 1, // <-- NOUVEAU
-      client_id: client_id || null, 
+      project_step: project_step || 1,
+      client_id: client_id || null,
       sale_id: sale_id || null,
       assigned_to: assigned_to || req.user.id,
       created_by: req.user.id,
@@ -89,23 +94,26 @@ const updateTask = async (req, res) => {
     const task = await Task.findByPk(req.params.id);
     if (!task) return res.status(404).json({ message: 'Task not found.' });
 
-    // AJOUT DE project_step
+    if (!canWriteTask(req, task)) {
+      return res.status(403).json({ message: 'You do not have permission to edit this task.' });
+    }
+
     const { title, description, status, priority, start_date, due_date, deadline, project_step, client_id, sale_id, assigned_to } = req.body;
-    
-    await task.update({ 
-      title, 
-      description, 
-      status, 
-      priority, 
+
+    await task.update({
+      title,
+      description,
+      status,
+      priority,
       start_date,
-      due_date, 
+      due_date,
       deadline,
-      project_step, // <-- NOUVEAU
-      client_id: client_id || null, 
-      sale_id: sale_id || null, 
-      assigned_to 
+      project_step,
+      client_id: client_id || null,
+      sale_id: sale_id || null,
+      assigned_to
     });
-    
+
     res.json(task);
   } catch (error) {
     res.status(500).json({ message: 'Failed to update task.', error: error.message });
