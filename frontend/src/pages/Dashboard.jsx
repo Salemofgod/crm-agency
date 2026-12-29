@@ -19,6 +19,7 @@ const Dashboard = () => {
   const [clients, setClients] = useState([]);
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [pendingClosure, setPendingClosure] = useState([]);
   const [currency, setCurrency] = useState('USD');
   const [hoveredBar, setHoveredBar] = useState(null);
 
@@ -32,6 +33,17 @@ const Dashboard = () => {
       setSales(salesRes.data);
       setClients(clientsRes.data);
       setTasks(tasksRes.data);
+
+      if (user?.role === 'dg') {
+        const pending = salesRes.data.filter(s =>
+          s.current_step === 6 &&
+          s.status !== 'lost' &&
+          s.status !== 'cancelled'
+        );
+        setPendingClosure(pending);
+      } else {
+        setPendingClosure([]);
+      }
     } catch (err) {
       console.error(err);
     } finally {
@@ -40,6 +52,36 @@ const Dashboard = () => {
   };
 
   useEffect(() => { fetchData(); }, [user]);
+
+  const handleValidateClosure = async (sale) => {
+    if (user?.role !== 'dg') return;
+    try {
+      const step6Tasks = tasks.filter(
+        tk => String(tk.sale_id) === String(sale.id) && (tk.project_step || 1) === 6
+      );
+
+      if (step6Tasks.length === 0) {
+        // Créer une tâche de clôture à l'étape 6 et la marquer done
+        await api.post('/tasks', {
+          title: 'Clôture DG',
+          sale_id: sale.id,
+          client_id: sale.client_id,
+          project_step: 6,
+          status: 'done',
+          priority: 'medium',
+        });
+      } else {
+        // Marquer toutes les tâches de l'étape 6 comme done
+        await Promise.all(
+          step6Tasks.map(tk => api.put('/tasks/' + tk.id, { ...tk, status: 'done' }))
+        );
+      }
+
+      fetchData();
+    } catch (err) {
+      alert(err.response?.data?.message || 'Error validating closure.');
+    }
+  };
 
   const toggleTask = async (task) => {
     try {
@@ -95,6 +137,49 @@ const Dashboard = () => {
         </div>
         <CurrencySelector selected={currency} onChange={setCurrency} t={t} />
       </div>
+
+      {user?.role === 'dg' && pendingClosure.length > 0 && (
+        <div style={{ background: '#3b2100', border: '0.5px solid #f59e0b', borderRadius: '10px', padding: '16px', marginBottom: '20px' }}>
+          <div style={{ fontSize: '14px', fontWeight: '500', color: '#f59e0b', marginBottom: '12px' }}>{tr('pendingClosure')}</div>
+          {pendingClosure.map(sale => {
+            const step6Tasks = tasks.filter(
+              tk => String(tk.sale_id) === String(sale.id) && (tk.project_step || 1) === 6
+            );
+            const remaining = step6Tasks.filter(tk => tk.status !== 'done').length;
+            const allDone = step6Tasks.length > 0 && remaining === 0;
+
+            return (
+              <div key={sale.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px', background: t.bg, borderRadius: '8px', marginBottom: '8px' }}>
+                <div>
+                  <div style={{ fontSize: '13px', fontWeight: '500', color: t.textPrimary }}>{sale.title}</div>
+                  <div style={{ fontSize: '11px', color: t.textMuted }}>{tr('client')}: {sale.client?.name}</div>
+                  {!allDone && (
+                    <div style={{ fontSize: '11px', color: '#f59e0b', marginTop: '2px' }}>
+                      {tr('closeStepNotReady')}
+                    </div>
+                  )}
+                </div>
+                <button
+                  onClick={() => handleValidateClosure(sale)}
+                  disabled={!allDone}
+                  style={{
+                    padding: '6px 14px',
+                    background: allDone ? '#f59e0b' : '#334155',
+                    color: allDone ? '#fff' : '#94a3b8',
+                    border: 'none',
+                    borderRadius: '6px',
+                    fontSize: '12px',
+                    fontWeight: '500',
+                    cursor: allDone ? 'pointer' : 'not-allowed',
+                  }}
+                >
+                  {tr('validateClosure')}
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px', marginBottom: '20px' }}>
         <div style={{ background: t.surface, border: '0.5px solid ' + t.border, borderRadius: '10px', padding: '16px', position: 'relative', overflow: 'hidden' }}>

@@ -149,12 +149,26 @@ const ClientPortal = () => {
 
   if (loading) return <p style={{ color: t.textMuted, padding: '20px' }}>{tr('loading')}</p>;
 
-  const isSaleFinished = (sale) => {
+  // Le projet est terminé quand l'étape 6 est atteinte et que toutes ses tâches sont done
+  const isProjectFinished = (sale) => {
     const step = sale.current_step || 1;
     if (step < 6) return false;
-    const saleTasksStep6 = tasks.filter(tk => String(tk.sale_id) === String(sale.id) && (tk.project_step || 1) === 6);
-    if (saleTasksStep6.length === 0) return false;
-    return saleTasksStep6.every(tk => tk.status === 'done');
+
+    const step6Tasks = tasks.filter(
+      tk => String(tk.sale_id) === String(sale.id) && (tk.project_step || 1) === 6
+    );
+
+    // Pas de tâche à l'étape 6 → projet pas encore terminé
+    if (step6Tasks.length === 0) return false;
+
+    return step6Tasks.every(tk => tk.status === 'done');
+  };
+
+  // Pourcentage : 100 % seulement si terminé, sinon proportionnel aux étapes validées
+  const getPct = (sale) => {
+    const step = sale.current_step || 1;
+    if (isProjectFinished(sale)) return 100;
+    return Math.min(100, Math.round(((step - 1) / 6) * 100));
   };
 
   return (
@@ -171,9 +185,9 @@ const ClientPortal = () => {
             {sales.length === 0 && <p style={{ fontSize: '13px', color: t.textMuted }}>{tr('noActiveProjects')}</p>}
             {sales.map(sale => {
               const step = sale.current_step || 1;
-              const finished = isSaleFinished(sale);
+              const finished = isProjectFinished(sale);
               const clientBadge = finished ? { bg: '#064e3b', color: '#34d399', label: 'COMPLETED' } : { bg: '#1e3a5f', color: '#60a5fa', label: 'IN PROGRESS' };
-              const pct = Math.min(100, Math.round((step / 6) * 100));
+              const pct = getPct(sale);
               const currentStepObj = PROJECT_STEPS.find(s => s.value === step);
               return (
                 <div key={sale.id} onClick={() => openSaleDetails(sale)} style={{ padding: '12px', background: selectedSale?.id === sale.id ? t.bg : t.surface, border: '0.5px solid ' + (selectedSale?.id === sale.id ? '#6366f1' : t.border), borderRadius: '8px', marginBottom: '10px', cursor: 'pointer', transition: 'all .15s' }}>
@@ -235,9 +249,9 @@ const ClientPortal = () => {
 
           <div style={{ borderTop: '0.5px solid ' + t.border, paddingTop: '16px', marginBottom: '16px' }}>
             <div style={{ fontSize: '11px', fontWeight: '500', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: '12px' }}>
-              {tr('projectProgress')} ({Math.min(100, Math.round(((selectedSale.current_step || 1) / 6) * 100))}%)
+              {tr('projectProgress')} ({getPct(selectedSale)}%)
             </div>
-            <StepTimeline currentStep={selectedSale.current_step || 1} isFinished={isSaleFinished(selectedSale)} t={t} tr={tr} />
+            <StepTimeline currentStep={selectedSale.current_step || 1} isFinished={isProjectFinished(selectedSale)} t={t} tr={tr} />
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '16px' }}>
