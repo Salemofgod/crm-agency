@@ -149,7 +149,7 @@ const ClientPortal = () => {
 
   if (loading) return <p style={{ color: t.textMuted, padding: '20px' }}>{tr('loading')}</p>;
 
-  // Le projet est terminé quand l'étape 6 est atteinte et que toutes ses tâches sont done
+  // Projet terminé quand toutes les tâches de l'étape 6 sont 'closed'
   const isProjectFinished = (sale) => {
     const step = sale.current_step || 1;
     if (step < 6) return false;
@@ -158,13 +158,11 @@ const ClientPortal = () => {
       tk => String(tk.sale_id) === String(sale.id) && (tk.project_step || 1) === 6
     );
 
-    // Pas de tâche à l'étape 6 → projet pas encore terminé
     if (step6Tasks.length === 0) return false;
 
-    return step6Tasks.every(tk => tk.status === 'done');
+    return step6Tasks.every(tk => tk.status === 'closed');
   };
 
-  // Pourcentage : 100 % seulement si terminé, sinon proportionnel aux étapes validées
   const getPct = (sale) => {
     const step = sale.current_step || 1;
     if (isProjectFinished(sale)) return 100;
@@ -218,9 +216,9 @@ const ClientPortal = () => {
             <h3 style={{ fontSize: '16px', fontWeight: '500', color: t.textPrimary, marginBottom: '16px' }}>{tr('latestUpdates')}</h3>
             {tasks.length === 0 && <p style={{ fontSize: '13px', color: t.textMuted }}>{tr('noRecentTasks')}</p>}
             {tasks.map(task => (
-              <div key={task.id} style={{ padding: '10px 12px', borderLeft: '3px solid ' + (task.status === 'done' ? '#34d399' : '#f59e0b'), background: t.bg, borderRadius: '0 8px 8px 0', marginBottom: '8px' }}>
+              <div key={task.id} style={{ padding: '10px 12px', borderLeft: '3px solid ' + (task.status === 'done' ? '#34d399' : task.status === 'closed' ? '#94a3b8' : '#f59e0b'), background: t.bg, borderRadius: '0 8px 8px 0', marginBottom: '8px' }}>
                 <div style={{ fontSize: '13px', fontWeight: '500', color: t.textPrimary }}>{task.title}</div>
-                <div style={{ fontSize: '11px', color: t.textMuted, marginTop: '2px' }}>{tr(task.status === 'done' ? 'done' : 'pending')} {task.due_date && ` • ${new Date(task.due_date).toLocaleDateString('en-GB')}`}</div>
+                <div style={{ fontSize: '11px', color: t.textMuted, marginTop: '2px' }}>{tr(task.status === 'done' ? 'done' : task.status === 'closed' ? 'closed' : 'pending')} {task.due_date && ` • ${new Date(task.due_date).toLocaleDateString('en-GB')}`}</div>
               </div>
             ))}
           </div>

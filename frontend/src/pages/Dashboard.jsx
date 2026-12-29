@@ -38,9 +38,17 @@ const Dashboard = () => {
         const pending = salesRes.data.filter(s => {
           if (s.current_step !== 6) return false;
           if (s.status === 'lost' || s.status === 'cancelled') return false;
-          const projectTasks = tasksRes.data.filter(tk => String(tk.sale_id) === String(s.id));
-          const allClosed = projectTasks.length > 0 && projectTasks.every(tk => tk.status === 'closed');
-          return !allClosed;
+
+          const step6Tasks = tasksRes.data.filter(
+            tk => String(tk.sale_id) === String(s.id) && (tk.project_step || 1) === 6
+          );
+
+          if (step6Tasks.length === 0) return false;
+
+          const allDone = step6Tasks.every(tk => tk.status === 'done' || tk.status === 'closed');
+          const allClosed = step6Tasks.every(tk => tk.status === 'closed');
+
+          return allDone && !allClosed;
         });
         setPendingClosure(pending);
       } else {
@@ -59,12 +67,12 @@ const Dashboard = () => {
     if (user?.role !== 'dg') return;
     if (!window.confirm(tr('closeStepConfirm') || 'Valider la clôture ?')) return;
     try {
-      const projectTasks = tasks.filter(tk => String(tk.sale_id) === String(sale.id) && tk.status === 'done');
-
-      await Promise.all(
-        projectTasks.map(tk => api.put('/tasks/' + tk.id, { ...tk, status: 'closed' }))
+      const step6Tasks = tasks.filter(
+        tk => String(tk.sale_id) === String(sale.id) && (tk.project_step || 1) === 6
       );
-
+      await Promise.all(
+        step6Tasks.map(tk => api.put('/tasks/' + tk.id, { ...tk, status: 'closed' }))
+      );
       fetchData();
     } catch (err) {
       alert(err.response?.data?.message || 'Error validating closure.');
@@ -130,9 +138,10 @@ const Dashboard = () => {
         <div style={{ background: '#3b2100', border: '0.5px solid #f59e0b', borderRadius: '10px', padding: '16px', marginBottom: '20px' }}>
           <div style={{ fontSize: '14px', fontWeight: '500', color: '#f59e0b', marginBottom: '12px' }}>{tr('pendingClosure')}</div>
           {pendingClosure.map(sale => {
-            const projectTasks = tasks.filter(tk => String(tk.sale_id) === String(sale.id));
-            const doneTasks = projectTasks.filter(tk => tk.status === 'done');
-            const allClosed = projectTasks.length > 0 && projectTasks.every(tk => tk.status === 'closed');
+            const step6Tasks = tasks.filter(
+              tk => String(tk.sale_id) === String(sale.id) && (tk.project_step || 1) === 6
+            );
+            const allClosed = step6Tasks.length > 0 && step6Tasks.every(tk => tk.status === 'closed');
 
             return (
               <div key={sale.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px', background: t.bg, borderRadius: '8px', marginBottom: '8px' }}>
