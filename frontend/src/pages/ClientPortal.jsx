@@ -87,8 +87,6 @@ const ClientPortal = () => {
   const [loading, setLoading] = useState(true);
   const [selectedSale, setSelectedSale] = useState(null);
   const [comments, setComments] = useState([]);
-  const [screenshots, setScreenshots] = useState([]);
-  const [previewImage, setPreviewImage] = useState(null);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -108,10 +106,6 @@ const ClientPortal = () => {
       const res = await api.get('/sales/' + sale.id + '/comments');
       setComments(res.data);
     } catch { setComments([]); }
-    try {
-      const ssRes = await api.get('/screenshots/' + sale.id);
-      setScreenshots(ssRes.data);
-    } catch { setScreenshots([]); }
   };
 
   const printDocument = async (sale, type) => {
@@ -165,13 +159,6 @@ const ClientPortal = () => {
 
   return (
     <div style={{ display: 'flex', gap: '20px' }}>
-      {previewImage && (
-        <div onClick={() => setPreviewImage(null)} style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: 'rgba(0,0,0,0.8)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
-          <img src={previewImage} alt="Preview" style={{ maxWidth: '90%', maxHeight: '90%', objectFit: 'contain', borderRadius: '8px' }} />
-          <button onClick={() => setPreviewImage(null)} style={{ position: 'absolute', top: '20px', right: '20px', background: '#fff', border: 'none', borderRadius: '50%', width: '40px', height: '40px', fontSize: '20px', cursor: 'pointer', fontWeight: 'bold' }}>×</button>
-        </div>
-      )}
-
       <div style={{ flex: 1 }}>
         <div style={{ marginBottom: '24px' }}>
           <h2 style={{ fontSize: '24px', fontWeight: '500', color: t.textPrimary }}>{tr('welcome')}, {user.name}</h2>
@@ -264,19 +251,6 @@ const ClientPortal = () => {
               <button onClick={() => printDocument(selectedSale, 'final')} style={{ width: '100%', padding: '10px', background: '#34d399', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '13px', fontWeight: '500', cursor: 'pointer' }}>{tr('printFinalButton')}</button>
             )}
           </div>
-
-          {screenshots.length > 0 && (
-            <div style={{ borderTop: '0.5px solid ' + t.border, paddingTop: '16px', marginBottom: '16px' }}>
-              <div style={{ fontSize: '11px', fontWeight: '500', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: '12px' }}>{tr('screenshots')}</div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px' }}>
-                {screenshots.map(ss => (
-                  <div key={ss.id} onClick={() => setPreviewImage(ss.image_url)} style={{ cursor: 'pointer' }}>
-                    <img src={ss.image_url} alt="Screenshot" style={{ width: '100%', height: '60px', objectFit: 'cover', borderRadius: '6px', border: '0.5px solid ' + t.border, transition: 'transform .2s' }} onMouseOver={e => e.currentTarget.style.transform = 'scale(1.05)'} onMouseOut={e => e.currentTarget.style.transform = 'scale(1)'} />
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
 
           <div style={{ borderTop: '0.5px solid ' + t.border, paddingTop: '16px' }}>
             <div style={{ fontSize: '11px', fontWeight: '500', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: '12px' }}>{tr('comments')}</div>
