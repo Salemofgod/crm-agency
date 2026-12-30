@@ -13,6 +13,8 @@ const Task = sequelize.define('Task', {
   deadline:    { type: DataTypes.DATEONLY },
 
   project_step:{ type: DataTypes.INTEGER, defaultValue: 1 },
+
+  is_accounting: { type: DataTypes.BOOLEAN, defaultValue: false },
   
   client_id:   { type: DataTypes.INTEGER },
   sale_id:     { type: DataTypes.INTEGER },

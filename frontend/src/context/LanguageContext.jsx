@@ -135,6 +135,8 @@ const translations = {
 
     generalManager: 'General Manager',
     departmentManager: 'Department Manager',
+    accountant: 'Accountant',
+    isAccountingTask: 'Accounting task',
   },
   fr: {
     dashboard: 'Tableau de bord', clients: 'Clients', sales: 'Ventes', tasks: 'Tâches',
@@ -270,6 +272,8 @@ const translations = {
 
     generalManager: 'Manager Général',
     departmentManager: 'Manager de département',
+    accountant: 'Comptable',
+    isAccountingTask: 'Tâche comptable',
   },
 };
 

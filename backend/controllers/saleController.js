@@ -1,6 +1,6 @@
 const { Sale, Client, User } = require('../models');
 
-const canWrite  = (req) => !['viewer', 'client', 'dg'].includes(req.user.role);
+const canWrite  = (req) => !['viewer', 'client', 'dg', 'accountant'].includes(req.user.role);
 const canDelete = (req) => ['admin', 'general_manager'].includes(req.user.role);
 
 const getAllSales = async (req, res) => {
@@ -94,6 +94,15 @@ const updateSale = async (req, res) => {
         return res.status(403).json({ message: 'DG can only update project step.' });
       }
       await sale.update({ current_step });
+      return res.json(sale);
+    }
+
+    if (req.user.role === 'accountant') {
+      const { deposit_paid, deposit_amount } = req.body;
+      await sale.update({
+        deposit_paid: deposit_paid !== undefined ? deposit_paid : sale.deposit_paid,
+        deposit_amount: deposit_amount !== undefined ? deposit_amount : sale.deposit_amount,
+      });
       return res.json(sale);
     }
 

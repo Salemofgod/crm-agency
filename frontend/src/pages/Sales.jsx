@@ -29,19 +29,16 @@ const statusStyle = {
 const isSaleExpired = (sale) => {
   const today = new Date(); today.setHours(0, 0, 0, 0);
 
-  // Contrat signé ou gagné : seule contract_expiration compte
   if (sale.status === 'contract_signed' || sale.status === 'won') {
     if (sale.contract_expiration && new Date(sale.contract_expiration) < today) return true;
     return false;
   }
 
-  // Vente pas encore signée : seule sale_deadline compte
   if (sale.status === 'pending' || sale.status === 'in_progress') {
     if (sale.sale_deadline && new Date(sale.sale_deadline) < today) return true;
     return false;
   }
 
-  // lost / cancelled : jamais expiré
   return false;
 };
 
@@ -54,6 +51,7 @@ const Sales = () => {
   const isViewer = user?.role === 'viewer';
   const isAdmin  = user?.role === 'admin';
   const isDg     = user?.role === 'dg';
+  const isAccountant = user?.role === 'accountant';
 
   const [sales,        setSales]        = useState([]);
   const [clients,      setClients]      = useState([]);
@@ -236,7 +234,7 @@ const Sales = () => {
           <div style={{ display:'flex', gap:'8px', alignItems: 'center' }}>
             <CurrencySelector selected={currency} onChange={setCurrency} t={t} />
             <button onClick={exportCSV} style={{ padding:'9px 14px', background: t.surface, border:'0.5px solid '+t.border, borderRadius:'8px', fontSize:'13px', color: t.textSecond, cursor:'pointer' }}>{tr('exportCSV')}</button>
-            {!isViewer && !isDg && (
+            {!isViewer && !isDg && !isAccountant && (
               <button onClick={() => { resetForm(); setShowForm(!showForm); }} style={{ padding:'9px 18px', background:'#6366f1', color:'#fff', border:'none', borderRadius:'8px', fontSize:'13px', fontWeight:'500', cursor:'pointer' }}>{tr('addDeal')}</button>
             )}
           </div>
@@ -278,7 +276,7 @@ const Sales = () => {
           </div>
         )}
 
-        {showForm && !isViewer && !isDg && (
+        {showForm && !isViewer && !isDg && !isAccountant && (
           <div style={{ background: t.surface, border:'0.5px solid '+t.border, borderRadius:'10px', padding:'20px', marginBottom:'16px' }}>
             <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'16px' }}>
               <span style={{ fontSize:'14px', fontWeight:'500', color: t.textPrimary }}>{editId ? tr('editDeal') : tr('newDeal')}</span>
@@ -383,7 +381,7 @@ const Sales = () => {
                       </div>
                       {deal.deal_date && <span style={{ fontSize:'9px', color: t.textMuted }}>{new Date(deal.deal_date).toLocaleDateString('en-GB')}</span>}
                       {deal.project_duration && <div style={{ fontSize:'9px', color: t.textMuted }}>{deal.project_duration} j</div>}
-                      {!isViewer && !isDg && (
+                      {!isViewer && !isDg && !isAccountant && (
                         <div style={{ display:'flex', gap:'6px', marginTop:'10px', flexWrap:'wrap' }}>
                           {col.key !== 'pending'     && <button onClick={e=>{e.stopPropagation();moveDeal(deal,'pending');}}     style={{ padding:'5px 10px', background:'transparent', border:'0.5px solid '+t.border, borderRadius:'6px', fontSize:'12px', color: t.textMuted, cursor:'pointer' }}>{tr('pending')}</button>}
                           {col.key !== 'in_progress' && <button onClick={e=>{e.stopPropagation();moveDeal(deal,'in_progress');}} style={{ padding:'5px 10px', background:'transparent', border:'0.5px solid #60a5fa', borderRadius:'6px', fontSize:'12px', color:'#60a5fa', cursor:'pointer' }}>{tr('inProgress')}</button>}
@@ -466,6 +464,53 @@ const Sales = () => {
               )}
             </div>
 
+            {isAccountant && (
+              <div style={{ background: t.bg, borderRadius: '8px', padding: '12px', marginBottom: '16px' }}>
+                <div style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: '8px' }}>
+                  Accounting
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px' }}>
+                  <input
+                    type="checkbox"
+                    checked={selected.deposit_paid || false}
+                    onChange={async (e) => {
+                      await api.put('/sales/' + selected.id, {
+                        ...selected,
+                        deposit_paid: e.target.checked,
+                        deposit_amount: selected.deposit_amount,
+                      });
+                      fetchAll();
+                      setSelected({ ...selected, deposit_paid: e.target.checked });
+                    }}
+                    id="acct-deposit-paid"
+                    style={{ width: '16px', height: '16px', cursor: 'pointer' }}
+                  />
+                  <label htmlFor="acct-deposit-paid" style={{ fontSize: '13px', color: t.textPrimary, cursor: 'pointer' }}>
+                    {tr('depositPaid')}
+                  </label>
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                  <label style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.05em' }}>
+                    {tr('depositAmount')}
+                  </label>
+                  <input
+                    type="number"
+                    value={selected.deposit_amount || 0}
+                    onChange={(e) => setSelected({ ...selected, deposit_amount: e.target.value })}
+                    onBlur={async (e) => {
+                      await api.put('/sales/' + selected.id, {
+                        ...selected,
+                        deposit_amount: parseFloat(e.target.value) || 0,
+                        deposit_paid: selected.deposit_paid,
+                      });
+                      fetchAll();
+                    }}
+                    style={{ padding: '8px 12px', background: t.inputBg, border: '0.5px solid ' + t.border, borderRadius: '8px', fontSize: '13px', color: t.textPrimary, outline: 'none' }}
+                  />
+                </div>
+              </div>
+            )}
+
             <div style={{ display:'flex', flexDirection:'column', gap:'10px', marginBottom:'16px' }}>
               {selected.status === 'contract_signed' && (
                 <button onClick={() => printDocument(selected, 'contract')} style={{ width:'100%', padding:'14px', background:'#c084fc', color:'#fff', border:'none', borderRadius:'8px', fontSize:'15px', fontWeight:'500', cursor:'pointer' }}>{tr('printContract')}</button>
@@ -476,12 +521,12 @@ const Sales = () => {
               {selected.status === 'won' && (
                 <button onClick={() => printDocument(selected, 'final')} style={{ width:'100%', padding:'14px', background:'#34d399', color:'#fff', border:'none', borderRadius:'8px', fontSize:'15px', fontWeight:'500', cursor:'pointer' }}>{tr('printFinal')}</button>
               )}
-              {selected.status === 'won' && (
+              {selected.status === 'won' && !isAccountant && (
                 <button onClick={() => cancelContract(selected)} style={{ width:'100%', padding:'14px', background:'#f87171', color:'#fff', border:'none', borderRadius:'8px', fontSize:'15px', fontWeight:'500', cursor:'pointer' }}>{tr('cancelContract')}</button>
               )}
             </div>
 
-            {!isViewer && !isDg && (
+            {!isViewer && !isDg && !isAccountant && (
               <div style={{ display:'flex', gap:'8px', marginBottom:'16px' }}>
                 <button onClick={() => {
                   setForm({

@@ -9,7 +9,6 @@ const columns = [
   { key: 'todo',        label: 'toDo',       color: '#6366f1' },
   { key: 'in_progress', label: 'inProgress', color: '#60a5fa' },
   { key: 'done',        label: 'done',       color: '#34d399' },
-  { key: 'closed',      label: 'closed',     color: '#94a3b8' },
 ];
 
 const priorityStyle = {
@@ -37,6 +36,7 @@ const Tasks = () => {
   const isAdmin  = user?.role === 'admin';
   const isDg     = user?.role === 'dg';
   const isClient = user?.role === 'client';
+  const canSetStep6 = isAdmin || isDg;
 
   const [tasks,    setTasks]    = useState([]);
   const [clients,  setClients]  = useState([]);
@@ -44,22 +44,23 @@ const Tasks = () => {
   const [loading,  setLoading]  = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [editId,   setEditId]   = useState(null);
-
+  
   const [selectedTask, setSelectedTask] = useState(null);
   const [taskScreenshots, setTaskScreenshots] = useState([]);
   const [taskComments, setTaskComments] = useState([]);
   const [newComment, setNewComment] = useState('');
 
-  const [form, setForm] = useState({
-    title: '', description: '', status: 'todo', priority: 'medium',
+  const [form, setForm] = useState({ 
+    title: '', description: '', status: 'todo', priority: 'medium', 
     start_date: '', due_date: '', deadline: '', client_id: '', sale_id: '',
-    project_step: 1
+    project_step: 1,
+    is_accounting: false,
   });
 
   const fetchAll = async () => {
     try {
       const [taskRes, clientRes, salesRes] = await Promise.all([
-        api.get('/tasks'),
+        api.get('/tasks'), 
         api.get('/clients'),
         api.get('/sales')
       ]);
@@ -73,52 +74,27 @@ const Tasks = () => {
   useEffect(() => { fetchAll(); }, []);
 
   const resetForm = () => {
-    setForm({
-      title: '', description: '', status: 'todo', priority: 'medium',
+    setForm({ 
+      title: '', description: '', status: 'todo', priority: 'medium', 
       start_date: '', due_date: '', deadline: '', client_id: '', sale_id: '',
-      project_step: 1
+      project_step: 1,
+      is_accounting: false,
     });
     setEditId(null);
     setShowForm(false);
   };
 
-  const cleanPayload = (data) => {
-    const payload = { ...data };
-    if (!payload.client_id) payload.client_id = null;
-    if (!payload.sale_id) payload.sale_id = null;
-    payload.start_date = payload.start_date && payload.start_date !== 'Invalid date' ? payload.start_date : null;
-    payload.due_date   = payload.due_date   && payload.due_date   !== 'Invalid date' ? payload.due_date   : null;
-    payload.deadline   = payload.deadline   && payload.deadline   !== 'Invalid date' ? payload.deadline   : null;
-    return payload;
-  };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const payload = cleanPayload(form);
       if (editId) {
-        await api.put('/tasks/' + editId, payload);
+        await api.put('/tasks/' + editId, form);
       } else {
-        await api.post('/tasks', payload);
+        await api.post('/tasks', form);
       }
-
-      if (payload.sale_id && payload.project_step) {
-        const sale = sales.find(s => String(s.id) === String(payload.sale_id));
-        if (sale && (sale.current_step || 1) < payload.project_step) {
-          try {
-            await api.put('/sales/' + sale.id, {
-              ...sale,
-              current_step: payload.project_step,
-            });
-          } catch (e) { console.error(e); }
-        }
-      }
-
       resetForm();
       fetchAll();
-    } catch (err) {
-      alert(err.response?.data?.message || tr('errorSavingTask'));
-    }
+    } catch (err) { alert(err.response?.data?.message || tr('errorSavingTask')); }
   };
 
   const handleEdit = (task) => {
@@ -132,7 +108,8 @@ const Tasks = () => {
       deadline: task.deadline || '',
       client_id: task.client_id || '',
       sale_id: task.sale_id || '',
-      project_step: task.project_step || 1
+      project_step: task.project_step || 1,
+      is_accounting: task.is_accounting || false,
     });
     setEditId(task.id);
     setShowForm(true);
@@ -140,8 +117,6 @@ const Tasks = () => {
 
   const moveTask = async (task, newStatus) => {
     if (isViewer || isDg || isClient) return;
-    // Seul le DG peut passer une tâche en 'closed'
-   if (newStatus === 'closed' && !isDg) return;
     try {
       await api.put('/tasks/' + task.id, {
         ...task,
@@ -161,7 +136,7 @@ const Tasks = () => {
     catch (err) { console.error(err); }
   };
 
-  const availableSales = form.client_id
+  const availableSales = form.client_id 
     ? sales.filter(s => String(s.client_id) === String(form.client_id))
     : [];
 
@@ -283,7 +258,11 @@ const Tasks = () => {
                 <label style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.05em' }}>{tr('projectStep')}</label>
                 <select value={form.project_step} onChange={e => setForm({...form, project_step: parseInt(e.target.value)})} style={{ padding: '9px 12px', background: t.inputBg, border: '0.5px solid ' + t.border, borderRadius: '8px', fontSize: '13px', color: t.textPrimary, outline: 'none' }}>
                   {PROJECT_STEPS.map(step => (
-                    <option key={step.value} value={step.value}>
+                    <option 
+                      key={step.value} 
+                      value={step.value}
+                      disabled={!canSetStep6 && step.value === 6}
+                    >
                       {tr(step.labelKey) || step.label}
                     </option>
                   ))}
@@ -305,6 +284,20 @@ const Tasks = () => {
                 <label style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.05em' }}>{tr('description')}</label>
                 <input value={form.description} onChange={e => setForm({...form, description: e.target.value})} style={{ padding: '9px 12px', background: t.inputBg, border: '0.5px solid ' + t.border, borderRadius: '8px', fontSize: '13px', color: t.textPrimary, outline: 'none' }} placeholder={tr('optionalDescription')} />
               </div>
+
+              <div style={{ gridColumn: '1 / -1', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <input
+                  type="checkbox"
+                  checked={form.is_accounting || false}
+                  onChange={e => setForm({ ...form, is_accounting: e.target.checked })}
+                  id="is-accounting"
+                  style={{ width: '16px', height: '16px', cursor: 'pointer' }}
+                />
+                <label htmlFor="is-accounting" style={{ fontSize: '13px', color: t.textPrimary, cursor: 'pointer' }}>
+                  {tr('isAccountingTask') || 'Accounting task'}
+                </label>
+              </div>
+
               <div style={{ gridColumn: '1 / -1', display: 'flex', gap: '8px' }}>
                 <button type="submit" style={{ padding: '9px 18px', background: '#6366f1', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '13px', fontWeight: '500', cursor: 'pointer' }}>
                   {editId ? tr('saveChanges') : tr('createTask')}
@@ -317,7 +310,7 @@ const Tasks = () => {
           </div>
         )}
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '14px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '14px' }}>
           {columns.map(col => {
             const colTasks = tasks.filter(t2 => t2.status === col.key);
             return (
@@ -333,24 +326,29 @@ const Tasks = () => {
                 {colTasks.map(task => {
                   const stepObj = PROJECT_STEPS.find(s => s.value === (task.project_step || 1));
                   return (
-                    <div
-                      key={task.id}
+                    <div 
+                      key={task.id} 
                       onClick={() => openTask(task)}
                       style={{ background: t.bg, border: '0.5px solid ' + (selectedTask?.id === task.id ? '#6366f1' : t.border), borderLeft: '3px solid ' + col.color, borderRadius: '8px', padding: '12px', marginBottom: '10px', cursor: 'pointer' }}
                     >
-                      <div style={{ fontSize: '13px', fontWeight: '500', color: t.textPrimary, marginBottom: '4px' }}>{task.title}</div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '4px' }}>
+                        <div style={{ fontSize: '13px', fontWeight: '500', color: t.textPrimary }}>{task.title}</div>
+                        {task.is_accounting && (
+                          <span style={{ fontSize:'9px', padding:'1px 6px', borderRadius:'20px', fontWeight:'500', background:'#1e3a5f', color:'#60a5fa' }}>Accounting</span>
+                        )}
+                      </div>
                       {task.description && <div style={{ fontSize: '12px', color: t.textMuted, marginBottom: '6px' }}>{task.description}</div>}
-
+                      
                       {task.client && <div style={{ fontSize: '12px', color: '#6366f1', marginBottom: '4px' }}>{task.client.name}</div>}
                       {task.sale && <div style={{ fontSize: '11px', color: t.textMuted, marginBottom: '8px', fontStyle: 'italic' }}>{tr('project')}: {task.sale.title}</div>}
 
                       <div style={{ fontSize: '10px', color: '#818cf8', marginBottom: '8px' }}>
-                        {tr('step')} {task.project_step || 1} : {tr(stepObj?.labelKey) || stepObj?.label}
+                        {tr('step')} {task.project_step || 1} : {tr(stepObj?.labelKey)?.replace(/^\d+ - /, '') || stepObj?.label}
                       </div>
-
+                      
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: (isViewer || isDg || isClient) ? '0' : '10px' }}>
                         <span style={{ ...priorityStyle[task.priority], fontSize: '11px', padding: '2px 8px', borderRadius: '20px', fontWeight: '500' }}>{tr(task.priority)}</span>
-
+                        
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', alignItems: 'flex-end' }}>
                           {task.start_date && <span style={{ fontSize: '10px', color: t.textMuted }}>{tr('startDate')}: {task.start_date}</span>}
                           {task.due_date && <span style={{ fontSize: '10px', color: t.textMuted }}>{tr('dueDate')}: {task.due_date}</span>}
@@ -358,7 +356,7 @@ const Tasks = () => {
                         </div>
                       </div>
 
-                      {!isViewer && !isDg && !isClient && col.key !== 'closed' && (
+                      {!isViewer && !isDg && !isClient && (
                         <div style={{ display: 'flex', gap: '8px', borderTop: '0.5px solid ' + t.border, paddingTop: '8px' }}>
                           {col.key !== 'todo'        && <button onClick={(e) => { e.stopPropagation(); moveTask(task, col.key === 'in_progress' ? 'todo' : 'in_progress'); }} style={{ background: 'none', border: 'none', fontSize: '12px', color: t.textSecond, fontWeight: '500', cursor: 'pointer' }}>{tr('back')}</button>}
                           {col.key !== 'done'        && <button onClick={(e) => { e.stopPropagation(); moveTask(task, col.key === 'todo' ? 'in_progress' : 'done'); }} style={{ background: 'none', border: 'none', fontSize: '12px', color: '#818cf8', fontWeight: '500', cursor: 'pointer' }}>{tr('next')}</button>}

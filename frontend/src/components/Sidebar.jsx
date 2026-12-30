@@ -12,6 +12,7 @@ const Sidebar = () => {
   const t = themes[dark ? 'dark' : 'light'];
 
   const isClient = user?.role === 'client';
+  const showExpenses = user?.role === 'accountant';
 
   const links = [
     { to: '/',         label: tr('dashboard') },
@@ -81,6 +82,21 @@ const Sidebar = () => {
                 {link.label}
               </NavLink>
             ))}
+
+            {showExpenses && (
+              <NavLink to="/expenses"
+                style={({ isActive }) => ({
+                  display: 'flex', alignItems: 'center', gap: '10px', padding: '9px 10px',
+                  fontSize: '13px', borderRadius: '8px', marginBottom: '2px', textDecoration: 'none', transition: 'all .15s',
+                  background: isActive ? t.navActive    : 'transparent',
+                  color:      isActive ? t.navActiveTxt : t.navTxt,
+                  fontWeight: isActive ? '500'          : '400',
+                })}
+              >
+                <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: 'currentColor', opacity: .6, flexShrink: 0 }} />
+                {tr('expenses')}
+              </NavLink>
+            )}
 
             {user?.role === 'admin' && (
               <>

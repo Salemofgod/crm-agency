@@ -1,6 +1,6 @@
 const { Client, User, Sale } = require('../models');
 
-const canWrite = (req) => !['viewer', 'client', 'dg'].includes(req.user.role);
+const canWrite = (req) => !['viewer', 'client', 'dg', 'accountant'].includes(req.user.role);
 
 const canDelete = (req) => ['admin', 'general_manager'].includes(req.user.role);
 

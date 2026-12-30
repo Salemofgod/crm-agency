@@ -9,6 +9,7 @@ const roleStyle = {
   general_manager: { background: '#0f3b2e', color: '#34d399' },
   manager:         { background: '#0f3b2e', color: '#34d399' },
   commercial:      { background: '#3b2100', color: '#f59e0b' },
+  accountant:      { background: '#1e3a5f', color: '#60a5fa' },
   viewer:          { background: '#1e2130', color: '#8892b0' },
   dg:              { background: '#1e3a5f', color: '#60a5fa' },
   client:          { background: '#064e3b', color: '#34d399' },
@@ -20,13 +21,14 @@ const roleDesc = {
   general_manager: 'Global view, CRUD on clients, sales, tasks, finances',
   manager:         'Department Manager — manages team clients, deals, tasks for its department',
   commercial:      'Manages own clients and deals only',
+  accountant:      'Accounting — verifies 30% deposits, prints contracts, manages revenues',
   viewer:          'Intern — read-only access to team data',
   dg:              'General Director — Global view and KPI',
   client:          'Client — Access to their own projects and data',
   staff:           'Full access except user management',
 };
 
-const ROLES = ['admin', 'general_manager', 'manager', 'commercial', 'viewer', 'dg', 'client'];
+const ROLES = ['admin', 'general_manager', 'manager', 'commercial', 'accountant', 'viewer', 'dg', 'client'];
 
 const avatarColors = [
   'linear-gradient(135deg,#6366f1,#8b5cf6)',
@@ -62,6 +64,7 @@ const formatRoleLabel = (r) => {
   if (r === 'dg') return 'General Director';
   if (r === 'general_manager') return 'General Manager';
   if (r === 'manager') return 'Department Manager';
+  if (r === 'accountant') return 'Accountant';
   return r.charAt(0).toUpperCase() + r.slice(1);
 };
 
@@ -70,6 +73,7 @@ const formatRoleBadge = (r) => {
   if (r === 'dg') return 'DG';
   if (r === 'general_manager') return 'General Manager';
   if (r === 'manager') return 'Department Manager';
+  if (r === 'accountant') return 'Accountant';
   return r;
 };
 
@@ -282,7 +286,7 @@ const Users = () => {
         </div>
 
         {tab === 'kanban' && (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '10px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(8, 1fr)', gap: '10px' }}>
             {ROLES.map(role => {
               const roleUsers = users.filter(u => u.role === role);
               return (
@@ -505,6 +509,10 @@ const Users = () => {
 
           {selectedUser.role === 'viewer' && !selectedUser.start_date && !selectedUser.end_date && (
             <p style={{ fontSize: '12px', color: t.textMuted }}>No internship dates provided for this intern.</p>
+          )}
+
+          {selectedUser.role === 'accountant' && (
+            <p style={{ fontSize: '12px', color: t.textMuted }}>Accountant — verifies 30% deposits, prints contracts, manages revenues.</p>
           )}
         </div>
       )}
