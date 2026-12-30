@@ -19,6 +19,7 @@ import Users     from './pages/admin/Users';
 import ClientPortal from './pages/ClientPortal';
 import ClientInvoices from './pages/ClientInvoices';
 import Expenses from './pages/Expenses';
+import { formatRoleLabel } from './utils/roleLabels';
 
 const Topbar = () => {
   const { user, logout } = useAuth();
@@ -97,7 +98,7 @@ const Topbar = () => {
             </div>
             <div style={{ textAlign: 'left' }}>
               <div style={{ fontSize: '12px', fontWeight: '500', color: t.textPrimary }}>{user?.name}</div>
-              <div style={{ fontSize: '10px', color: t.textMuted, textTransform: 'capitalize' }}>{user?.role}</div>
+              <div style={{ fontSize: '10px', color: t.textMuted }}>{formatRoleLabel(user?.role)}</div>
             </div>
           </button>
 
@@ -106,7 +107,7 @@ const Topbar = () => {
               <div style={{ padding: '10px 12px', borderBottom: '0.5px solid ' + t.border, marginBottom: '6px' }}>
                 <div style={{ fontSize: '13px', fontWeight: '500', color: t.textPrimary }}>{user?.name}</div>
                 <div style={{ fontSize: '11px', color: t.textMuted }}>{user?.email}</div>
-                <div style={{ fontSize: '11px', color: '#818cf8', textTransform: 'capitalize', marginTop: '2px' }}>{user?.role}</div>
+                <div style={{ fontSize: '11px', color: '#818cf8', marginTop: '2px' }}>{formatRoleLabel(user?.role)}</div>
               </div>
               <button onClick={logout} style={{ width: '100%', padding: '8px 12px', background: 'transparent', border: 'none', borderRadius: '6px', fontSize: '13px', color: '#f87171', cursor: 'pointer', textAlign: 'left' }}>
                 {tr('logout')}

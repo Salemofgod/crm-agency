@@ -3,6 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
 import { themes } from '../theme';
+import { formatRoleLabel } from '../utils/roleLabels';
 
 const Sidebar = () => {
   const { user } = useAuth();
@@ -110,7 +111,7 @@ const Sidebar = () => {
           </div>
           <div>
             <div style={{ fontSize: '13px', fontWeight: '500', color: t.textPrimary }}>{user?.name}</div>
-            <div style={{ fontSize: '11px', color: t.textMuted, textTransform: 'capitalize' }}>{user?.role}</div>
+            <div style={{ fontSize: '11px', color: t.textMuted }}>{formatRoleLabel(user?.role)}</div>
           </div>
         </div>
       </div>
