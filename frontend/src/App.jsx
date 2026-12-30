@@ -140,23 +140,32 @@ const HomeRedirect = () => {
   return <Dashboard />;
 };
 
-const AppRoutes = () => (
-  <BrowserRouter>
-    <Routes>
-      <Route path="/login" element={<Login />} />
-      <Route path="/" element={<ProtectedRoute><Layout><HomeRedirect /></Layout></ProtectedRoute>} />
-      <Route path="/clients" element={<ProtectedRoute><Layout><Clients /></Layout></ProtectedRoute>} />
-      <Route path="/clients/:id" element={<ProtectedRoute><Layout><ClientDetails /></Layout></ProtectedRoute>} />
-      <Route path="/sales" element={<ProtectedRoute><Layout><Sales /></Layout></ProtectedRoute>} />
-      <Route path="/tasks" element={<ProtectedRoute><Layout><Tasks /></Layout></ProtectedRoute>} />
-      <Route path="/expenses" element={<ProtectedRoute><Layout><Expenses /></Layout></ProtectedRoute>} />
-      <Route path="/admin/users" element={<RoleBasedRoute roles={['admin']}><Layout><Users /></Layout></RoleBasedRoute>} />
-      <Route path="/my-projects" element={<RoleBasedRoute roles={['client']}><Layout><ClientPortal /></Layout></RoleBasedRoute>} />
-      <Route path="/my-invoices" element={<RoleBasedRoute roles={['client']}><Layout><ClientInvoices /></Layout></RoleBasedRoute>} />
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
-  </BrowserRouter>
-);
+const AppRoutes = () => {
+  const { user } = useAuth();
+  const isAccountant = user?.role === 'accountant';
+
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/login" element={<Login />} />
+        <Route path="/" element={<ProtectedRoute><Layout><HomeRedirect /></Layout></ProtectedRoute>} />
+        <Route path="/clients" element={<ProtectedRoute><Layout><Clients /></Layout></ProtectedRoute>} />
+        <Route path="/clients/:id" element={<ProtectedRoute><Layout><ClientDetails /></Layout></ProtectedRoute>} />
+        <Route path="/sales" element={<ProtectedRoute><Layout><Sales /></Layout></ProtectedRoute>} />
+        <Route path="/tasks" element={
+          isAccountant
+            ? <Navigate to="/" replace />
+            : <ProtectedRoute><Layout><Tasks /></Layout></ProtectedRoute>
+        } />
+        <Route path="/expenses" element={<ProtectedRoute><Layout><Expenses /></Layout></ProtectedRoute>} />
+        <Route path="/admin/users" element={<RoleBasedRoute roles={['admin']}><Layout><Users /></Layout></RoleBasedRoute>} />
+        <Route path="/my-projects" element={<RoleBasedRoute roles={['client']}><Layout><ClientPortal /></Layout></RoleBasedRoute>} />
+        <Route path="/my-invoices" element={<RoleBasedRoute roles={['client']}><Layout><ClientInvoices /></Layout></RoleBasedRoute>} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </BrowserRouter>
+  );
+};
 
 const App = () => (
   <ThemeProvider>
