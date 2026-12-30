@@ -166,17 +166,17 @@ const Users = () => {
 
   const formatRoleLabel = (r) => {
     if (r === 'viewer') return 'Intern (viewer)';
-    if (r === 'dg') return 'General Director (dg)';
-    if (r === 'general_manager') return 'General Manager (general_manager)';
-    return r;
-  };
-
-  const formatRoleBadge = (r) => {
-    if (r === 'viewer') return 'Intern';
-    if (r === 'dg') return 'DG';
+    if (r === 'dg') return 'General Director';
     if (r === 'general_manager') return 'General Manager';
     return r;
   };
+
+ const formatRoleLabel = (r) => {
+  if (r === 'viewer') return 'Intern';
+  if (r === 'dg') return 'General Director';
+  if (r === 'general_manager') return 'General Manager';
+  return r.charAt(0).toUpperCase() + r.slice(1);
+};
 
   if (loading) return <p style={{ color: t.textMuted, padding: '20px' }}>Loading...</p>;
 
