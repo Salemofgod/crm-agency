@@ -1,7 +1,7 @@
 const { Sale, Client, User } = require('../models');
 
 const canWrite  = (req) => !['viewer', 'client', 'dg'].includes(req.user.role);
-const canDelete = (req) => req.user.role === 'admin';
+const canDelete = (req) => ['admin', 'general_manager'].includes(req.user.role);
 
 const getAllSales = async (req, res) => {
   try {

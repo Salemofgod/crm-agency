@@ -13,10 +13,11 @@ const Sidebar = () => {
   const isClient = user?.role === 'client';
 
   const links = [
-    { to: '/',        label: tr('dashboard') },
-    { to: '/clients', label: tr('clients')   },
-    { to: '/sales',   label: tr('sales')     },
-    { to: '/tasks',   label: tr('tasks')     },
+    { to: '/',         label: tr('dashboard') },
+    { to: '/clients',  label: tr('clients')   },
+    { to: '/sales',    label: tr('sales')     },
+    { to: '/tasks',    label: tr('tasks')     },
+    { to: '/expenses', label: tr('expenses')  },
   ];
 
   const initials = name => name?.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();

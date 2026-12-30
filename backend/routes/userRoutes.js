@@ -10,14 +10,10 @@ const {
 const { sequelize } = require('../config/database');
 const { User } = require('../models');
 
-// =========================================================================
-// 1. ROUTE PUBLIQUE (protégée par token, mais accessible à tous)
-//    DOIT ÊTRE EN PREMIER
-// =========================================================================
 router.get('/assignable', protect, async (req, res) => {
   try {
     const users = await User.findAll({
-      where: { role: ['commercial', 'manager', 'admin'] },
+      where: { role: ['commercial', 'manager', 'admin', 'general_manager'] },
       attributes: ['id', 'name', 'role']
     });
     res.json(users);
@@ -26,15 +22,9 @@ router.get('/assignable', protect, async (req, res) => {
   }
 });
 
-// =========================================================================
-// 2. MIDDLEWARE ADMIN UNIQUEMENT (pour toutes les routes suivantes)
-// =========================================================================
 router.use(protect);
 router.use(hasRole('admin'));
 
-// =========================================================================
-// 3. ROUTES PROTÉGÉES ADMIN
-// =========================================================================
 router.get('/teams/all',    getTeams);
 router.post('/teams',       createTeamCtrl);
 router.delete('/teams/:id', deleteTeamCtrl);
@@ -54,7 +44,7 @@ router.post('/create', async (req, res) => {
     if (!name || !email || !password)
       return res.status(400).json({ message: 'Name, email and password are required.' });
 
-    const validRoles = ['admin', 'manager', 'commercial', 'viewer', 'dg', 'client'];
+    const validRoles = ['admin', 'manager', 'commercial', 'viewer', 'dg', 'client', 'general_manager'];
     if (!validRoles.includes(role))
       return res.status(400).json({ message: 'Invalid role. Use: ' + validRoles.join(', ') });
 

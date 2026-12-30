@@ -1,14 +1,11 @@
 const { Client, User, Sale } = require('../models');
 
-const canWrite = (req) => {
-  if (req.user.role === 'viewer') return false;
-  return true;
-};
+const canWrite = (req) => !['viewer', 'client', 'dg'].includes(req.user.role);
 
-const canDelete = (req) => req.user.role === 'admin';
+const canDelete = (req) => ['admin', 'general_manager'].includes(req.user.role);
 
 const isOwner = (req, record) => {
-  if (req.user.role === 'admin' || req.user.role === 'manager') return true;
+  if (['admin', 'manager', 'general_manager'].includes(req.user.role)) return true;
   if (req.user.role === 'client') return String(record.id) === String(req.user.client_id);
   return String(record.owner_id) === String(req.user.id);
 };

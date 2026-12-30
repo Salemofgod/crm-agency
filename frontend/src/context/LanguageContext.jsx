@@ -132,6 +132,8 @@ const translations = {
     expired: 'Expired',
     projectAmount: 'Project amount',
     days: 'days',
+
+    generalManager: 'General Manager',
   },
   fr: {
     dashboard: 'Tableau de bord', clients: 'Clients', sales: 'Ventes', tasks: 'Tâches',
@@ -264,6 +266,8 @@ const translations = {
     expired: 'Expiré',
     projectAmount: 'Montant du projet',
     days: 'jours',
+
+    generalManager: 'Manager Général',
   },
 };
 
