@@ -213,7 +213,7 @@ const Users = () => {
               <button onClick={() => setShowAdd(false)} style={{ background: 'transparent', border: '0.5px solid ' + t.border, borderRadius: '6px', padding: '4px 12px', fontSize: '12px', color: t.textSecond, cursor: 'pointer' }}>{tr('cancel')}</button>
             </div>
             <form onSubmit={handleAddUser} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-              {[['Full name *','name','text'],['Email *','email','email'],['Password *','password','password']].map(([label,field,type]) => (
+              {[['Full name *','name','text'],['Email *','email','email'],['Password *','password','text']].map(([label,field,type]) => (
                 <div key={field} style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                   <label style={{ fontSize: '11px', color: t.textMuted, textTransform: 'uppercase', letterSpacing: '.05em' }}>{label}</label>
                   <input value={newUser[field]} onChange={e => setNewUser({...newUser,[field]:e.target.value})} style={inp} type={type} required />
