@@ -57,6 +57,20 @@ const EMPTY_NEW_USER = {
   status: '', start_date: '', end_date: '', client_id: '',
 };
 
+const formatRoleLabel = (r) => {
+  if (r === 'viewer') return 'Intern';
+  if (r === 'dg') return 'General Director';
+  if (r === 'general_manager') return 'General Manager';
+  return r.charAt(0).toUpperCase() + r.slice(1);
+};
+
+const formatRoleBadge = (r) => {
+  if (r === 'viewer') return 'Intern';
+  if (r === 'dg') return 'DG';
+  if (r === 'general_manager') return 'General Manager';
+  return r;
+};
+
 const Users = () => {
   const { dark } = useTheme();
   const { t: tr } = useLanguage();
@@ -163,20 +177,6 @@ const Users = () => {
       client_id:  role === 'client' ? newUser.client_id  : '',
     });
   };
-
-  const formatRoleLabel = (r) => {
-    if (r === 'viewer') return 'Intern (viewer)';
-    if (r === 'dg') return 'General Director';
-    if (r === 'general_manager') return 'General Manager';
-    return r;
-  };
-
- const formatRoleLabel = (r) => {
-  if (r === 'viewer') return 'Intern';
-  if (r === 'dg') return 'General Director';
-  if (r === 'general_manager') return 'General Manager';
-  return r.charAt(0).toUpperCase() + r.slice(1);
-};
 
   if (loading) return <p style={{ color: t.textMuted, padding: '20px' }}>Loading...</p>;
 
