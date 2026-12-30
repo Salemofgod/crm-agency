@@ -134,6 +134,7 @@ const translations = {
     days: 'days',
 
     generalManager: 'General Manager',
+    departmentManager: 'Department Manager',
   },
   fr: {
     dashboard: 'Tableau de bord', clients: 'Clients', sales: 'Ventes', tasks: 'Tâches',
@@ -268,6 +269,7 @@ const translations = {
     days: 'jours',
 
     generalManager: 'Manager Général',
+    departmentManager: 'Manager de département',
   },
 };
 
