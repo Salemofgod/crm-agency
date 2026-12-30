@@ -10,6 +10,7 @@ const roleStyle = {
   manager:         { background: '#0f3b2e', color: '#34d399' },
   commercial:      { background: '#3b2100', color: '#f59e0b' },
   marketing:       { background: '#3b0f0f', color: '#f87171' },
+  legal:           { background: '#1e3a5f', color: '#60a5fa' },
   accountant:      { background: '#1e3a5f', color: '#60a5fa' },
   viewer:          { background: '#1e2130', color: '#8892b0' },
   dg:              { background: '#1e3a5f', color: '#60a5fa' },
@@ -23,6 +24,7 @@ const roleDesc = {
   manager:         'Department Manager — manages team clients, deals, tasks for its department',
   commercial:      'Manages own clients and deals only',
   marketing:       'Receives clients, names projects, creates deals',
+  legal:           'Legal — uploads and archives contracts by folder and year',
   accountant:      'Accounting — verifies 30% deposits, prints contracts, manages revenues',
   viewer:          'Intern — read-only access to team data',
   dg:              'General Director — Global view and KPI',
@@ -30,7 +32,7 @@ const roleDesc = {
   staff:           'Full access except user management',
 };
 
-const ROLES = ['admin', 'general_manager', 'manager', 'commercial', 'marketing', 'accountant', 'viewer', 'dg', 'client'];
+const ROLES = ['admin', 'general_manager', 'manager', 'commercial', 'marketing', 'legal', 'accountant', 'viewer', 'dg', 'client'];
 
 const avatarColors = [
   'linear-gradient(135deg,#6366f1,#8b5cf6)',
@@ -68,6 +70,7 @@ const formatRoleLabel = (r) => {
   if (r === 'manager') return 'Department Manager';
   if (r === 'accountant') return 'Accountant';
   if (r === 'marketing') return 'Marketing';
+  if (r === 'legal') return 'Legal';
   return r.charAt(0).toUpperCase() + r.slice(1);
 };
 
@@ -78,6 +81,7 @@ const formatRoleBadge = (r) => {
   if (r === 'manager') return 'Department Manager';
   if (r === 'accountant') return 'Accountant';
   if (r === 'marketing') return 'Marketing';
+  if (r === 'legal') return 'Legal';
   return r;
 };
 
@@ -290,7 +294,7 @@ const Users = () => {
         </div>
 
         {tab === 'kanban' && (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(9, 1fr)', gap: '10px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(10, 1fr)', gap: '10px' }}>
             {ROLES.map(role => {
               const roleUsers = users.filter(u => u.role === role);
               return (
@@ -521,6 +525,10 @@ const Users = () => {
 
           {selectedUser.role === 'marketing' && (
             <p style={{ fontSize: '12px', color: t.textMuted }}>Marketing — receives clients, names projects, creates deals.</p>
+          )}
+
+          {selectedUser.role === 'legal' && (
+            <p style={{ fontSize: '12px', color: t.textMuted }}>Legal — uploads and archives contracts by folder and year.</p>
           )}
         </div>
       )}

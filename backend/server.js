@@ -10,8 +10,9 @@ const saleRoutes   = require('./routes/sales');
 const taskRoutes   = require('./routes/tasks');
 const userRoutes   = require('./routes/userRoutes');
 const screenshotRoutes = require('./routes/screenshots');
-const commentRoutes    = require('./routes/comments');    // <-- NOUVEAU
-const expenseRoutes    = require('./routes/expenses');    // <-- NOUVEAU
+const commentRoutes    = require('./routes/comments');
+const expenseRoutes    = require('./routes/expenses');
+const contractsRoutes  = require('./routes/contracts');
 
 const app  = express();
 const PORT = process.env.PORT || 5000;
@@ -37,8 +38,9 @@ app.use('/api/sales',       saleRoutes);
 app.use('/api/tasks',       taskRoutes);
 app.use('/api/admin/users', userRoutes);
 app.use('/api/screenshots', screenshotRoutes);
-app.use('/api/comments',    commentRoutes);    // <-- NOUVEAU
-app.use('/api/expenses',    expenseRoutes);    // <-- NOUVEAU
+app.use('/api/comments',    commentRoutes);
+app.use('/api/expenses',    expenseRoutes);
+app.use('/api/contracts',   contractsRoutes);
 
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', message: 'CRM API is running.' });

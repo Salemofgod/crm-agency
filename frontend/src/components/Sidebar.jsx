@@ -14,13 +14,14 @@ const Sidebar = () => {
   const isClient = user?.role === 'client';
   const isAccountant = user?.role === 'accountant';
   const isMarketing = user?.role === 'marketing';
+  const isLegal = user?.role === 'legal';
   const showExpenses = isAccountant;
 
   const links = [
     { to: '/',         label: tr('dashboard') },
     { to: '/clients',  label: tr('clients')   },
     { to: '/sales',    label: tr('sales')     },
-    ...(isAccountant || isMarketing ? [] : [{ to: '/tasks', label: tr('tasks') }]),
+    ...(isAccountant || isMarketing || isLegal ? [] : [{ to: '/tasks', label: tr('tasks') }]),
   ];
 
   const initials = name => name?.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
@@ -84,6 +85,21 @@ const Sidebar = () => {
                 {link.label}
               </NavLink>
             ))}
+
+            {isLegal && (
+              <NavLink to="/archives"
+                style={({ isActive }) => ({
+                  display: 'flex', alignItems: 'center', gap: '10px', padding: '9px 10px',
+                  fontSize: '13px', borderRadius: '8px', marginBottom: '2px', textDecoration: 'none', transition: 'all .15s',
+                  background: isActive ? t.navActive    : 'transparent',
+                  color:      isActive ? t.navActiveTxt : t.navTxt,
+                  fontWeight: isActive ? '500'          : '400',
+                })}
+              >
+                <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: 'currentColor', opacity: .6, flexShrink: 0 }} />
+                {tr('archives')}
+              </NavLink>
+            )}
 
             {showExpenses && (
               <NavLink to="/expenses"

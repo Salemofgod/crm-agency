@@ -19,6 +19,7 @@ import Users     from './pages/admin/Users';
 import ClientPortal from './pages/ClientPortal';
 import ClientInvoices from './pages/ClientInvoices';
 import Expenses from './pages/Expenses';
+import Archives from './pages/Archives';
 import { formatRoleLabel } from './utils/roleLabels';
 
 const Topbar = () => {
@@ -144,6 +145,7 @@ const AppRoutes = () => {
   const { user } = useAuth();
   const isAccountant = user?.role === 'accountant';
   const isMarketing = user?.role === 'marketing';
+  const isLegal = user?.role === 'legal';
 
   return (
     <BrowserRouter>
@@ -154,11 +156,12 @@ const AppRoutes = () => {
         <Route path="/clients/:id" element={<ProtectedRoute><Layout><ClientDetails /></Layout></ProtectedRoute>} />
         <Route path="/sales" element={<ProtectedRoute><Layout><Sales /></Layout></ProtectedRoute>} />
         <Route path="/tasks" element={
-          (isAccountant || isMarketing)
+          (isAccountant || isMarketing || isLegal)
             ? <Navigate to="/" replace />
             : <ProtectedRoute><Layout><Tasks /></Layout></ProtectedRoute>
         } />
         <Route path="/expenses" element={<ProtectedRoute><Layout><Expenses /></Layout></ProtectedRoute>} />
+        <Route path="/archives" element={<ProtectedRoute><Layout><Archives /></Layout></ProtectedRoute>} />
         <Route path="/admin/users" element={<RoleBasedRoute roles={['admin']}><Layout><Users /></Layout></RoleBasedRoute>} />
         <Route path="/my-projects" element={<RoleBasedRoute roles={['client']}><Layout><ClientPortal /></Layout></RoleBasedRoute>} />
         <Route path="/my-invoices" element={<RoleBasedRoute roles={['client']}><Layout><ClientInvoices /></Layout></RoleBasedRoute>} />

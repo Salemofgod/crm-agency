@@ -1,10 +1,11 @@
-const User   = require('./User');
-const Client = require('./Client');
-const Sale   = require('./Sale');
-const Task   = require('./Task');
+const User       = require('./User');
+const Client     = require('./Client');
+const Sale       = require('./Sale');
+const Task       = require('./Task');
 const Screenshot = require('./Screenshot');
-const Comment = require('./Comment');
-const Expense = require('./Expense');
+const Comment    = require('./Comment');
+const Expense    = require('./Expense');
+const Contract   = require('./Contract');
 
 Client.belongsTo(User,   { foreignKey: 'created_by', as: 'creator' });
 Client.belongsTo(User,   { foreignKey: 'owner_id',   as: 'owner'   });
@@ -22,4 +23,10 @@ Screenshot.belongsTo(Task, { foreignKey: 'task_id',  as: 'task' });
 Comment.belongsTo(Task,    { foreignKey: 'task_id',  as: 'task' });
 Comment.belongsTo(User,    { foreignKey: 'author_id', as: 'author' });
 
-module.exports = { User, Client, Sale, Task, Screenshot, Comment, Expense };
+Contract.belongsTo(Client, { foreignKey: 'client_id', as: 'client' });
+Contract.belongsTo(Sale,   { foreignKey: 'sale_id',   as: 'sale' });
+Contract.belongsTo(User,   { foreignKey: 'uploaded_by', as: 'uploader' });
+Client.hasMany(Contract,   { foreignKey: 'client_id' });
+Sale.hasMany(Contract,     { foreignKey: 'sale_id' });
+
+module.exports = { User, Client, Sale, Task, Screenshot, Comment, Expense, Contract };
