@@ -18,7 +18,7 @@ const roleStyle = {
 const roleDesc = {
   admin:           'Full access — manages everything including users',
   general_manager: 'Global view, CRUD on clients, sales, tasks, finances',
-  manager:         'Manages team clients, deals and can assign tasks',
+  manager:         'Department Manager — manages team clients, deals, tasks for its department',
   commercial:      'Manages own clients and deals only',
   viewer:          'Intern — read-only access to team data',
   dg:              'General Director — Global view and KPI',
@@ -61,6 +61,7 @@ const formatRoleLabel = (r) => {
   if (r === 'viewer') return 'Intern';
   if (r === 'dg') return 'General Director';
   if (r === 'general_manager') return 'General Manager';
+  if (r === 'manager') return 'Department Manager';
   return r.charAt(0).toUpperCase() + r.slice(1);
 };
 
@@ -68,6 +69,7 @@ const formatRoleBadge = (r) => {
   if (r === 'viewer') return 'Intern';
   if (r === 'dg') return 'DG';
   if (r === 'general_manager') return 'General Manager';
+  if (r === 'manager') return 'Department Manager';
   return r;
 };
 
