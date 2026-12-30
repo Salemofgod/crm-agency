@@ -294,7 +294,7 @@ const Users = () => {
         </div>
 
         {tab === 'kanban' && (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(10, 1fr)', gap: '10px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '12px' }}>
             {ROLES.map(role => {
               const roleUsers = users.filter(u => u.role === role);
               return (
