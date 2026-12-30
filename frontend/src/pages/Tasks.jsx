@@ -140,8 +140,8 @@ const Tasks = () => {
 
   const moveTask = async (task, newStatus) => {
     if (isViewer || isDg || isClient) return;
-    // Seul le DG/Admin peut passer une tâche en 'closed'
-    if (newStatus === 'closed' && !isAdmin && !isDg) return;
+    // Seul le DG peut passer une tâche en 'closed'
+   if (newStatus === 'closed' && !isDg) return;
     try {
       await api.put('/tasks/' + task.id, {
         ...task,

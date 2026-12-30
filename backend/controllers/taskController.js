@@ -4,9 +4,15 @@ const canWrite = (req) => !['viewer', 'client'].includes(req.user.role);
 
 const canWriteTask = (req, task) => {
   if (req.user.role === 'viewer' || req.user.role === 'client') return false;
-  if (req.user.role === 'dg') {
-    return req.body.status === 'closed' && task.status !== 'closed';
+
+  // Seul le DG peut passer une tâche à 'closed'
+  if (req.body.status === 'closed') {
+    return req.user.role === 'dg' && task.status !== 'closed';
   }
+
+  // Le DG ne peut pas modifier autre chose que 'closed'
+  if (req.user.role === 'dg') return false;
+
   return true;
 };
 
@@ -100,20 +106,20 @@ const updateTask = async (req, res) => {
 
     const { title, description, status, priority, start_date, due_date, deadline, project_step, client_id, sale_id, assigned_to } = req.body;
 
-    await task.update({
-      title,
-      description,
-      status,
-      priority,
-      start_date,
-      due_date,
-      deadline,
-      project_step,
-      client_id: client_id || null,
-      sale_id: sale_id || null,
-      assigned_to
-    });
+    const updateData = {};
+    if (title !== undefined) updateData.title = title;
+    if (description !== undefined) updateData.description = description;
+    if (status !== undefined) updateData.status = status;
+    if (priority !== undefined) updateData.priority = priority;
+    if (start_date !== undefined) updateData.start_date = start_date || null;
+    if (due_date !== undefined) updateData.due_date = due_date || null;
+    if (deadline !== undefined) updateData.deadline = deadline || null;
+    if (project_step !== undefined) updateData.project_step = project_step;
+    if (client_id !== undefined) updateData.client_id = client_id || null;
+    if (sale_id !== undefined) updateData.sale_id = sale_id || null;
+    if (assigned_to !== undefined) updateData.assigned_to = assigned_to;
 
+    await task.update(updateData);
     res.json(task);
   } catch (error) {
     res.status(500).json({ message: 'Failed to update task.', error: error.message });
