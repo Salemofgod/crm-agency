@@ -13,13 +13,14 @@ const Sidebar = () => {
 
   const isClient = user?.role === 'client';
   const isAccountant = user?.role === 'accountant';
+  const isMarketing = user?.role === 'marketing';
   const showExpenses = isAccountant;
 
   const links = [
     { to: '/',         label: tr('dashboard') },
     { to: '/clients',  label: tr('clients')   },
     { to: '/sales',    label: tr('sales')     },
-    ...(isAccountant ? [] : [{ to: '/tasks', label: tr('tasks') }]),
+    ...(isAccountant || isMarketing ? [] : [{ to: '/tasks', label: tr('tasks') }]),
   ];
 
   const initials = name => name?.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();

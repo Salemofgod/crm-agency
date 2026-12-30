@@ -143,6 +143,7 @@ const HomeRedirect = () => {
 const AppRoutes = () => {
   const { user } = useAuth();
   const isAccountant = user?.role === 'accountant';
+  const isMarketing = user?.role === 'marketing';
 
   return (
     <BrowserRouter>
@@ -153,7 +154,7 @@ const AppRoutes = () => {
         <Route path="/clients/:id" element={<ProtectedRoute><Layout><ClientDetails /></Layout></ProtectedRoute>} />
         <Route path="/sales" element={<ProtectedRoute><Layout><Sales /></Layout></ProtectedRoute>} />
         <Route path="/tasks" element={
-          isAccountant
+          (isAccountant || isMarketing)
             ? <Navigate to="/" replace />
             : <ProtectedRoute><Layout><Tasks /></Layout></ProtectedRoute>
         } />

@@ -5,7 +5,7 @@ const canWrite = (req) => !['viewer', 'client', 'dg', 'accountant'].includes(req
 const canDelete = (req) => ['admin', 'general_manager'].includes(req.user.role);
 
 const isOwner = (req, record) => {
-  if (['admin', 'manager', 'general_manager'].includes(req.user.role)) return true;
+  if (['admin', 'manager', 'general_manager', 'marketing'].includes(req.user.role)) return true;
   if (req.user.role === 'client') return String(record.id) === String(req.user.client_id);
   return String(record.owner_id) === String(req.user.id);
 };

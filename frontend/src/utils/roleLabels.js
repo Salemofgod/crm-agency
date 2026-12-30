@@ -4,6 +4,7 @@ export const formatRoleLabel = (r) => {
   if (r === 'general_manager') return 'General Manager';
   if (r === 'manager') return 'Department Manager';
   if (r === 'accountant') return 'Accountant';
+  if (r === 'marketing') return 'Marketing';
   if (r === 'commercial') return 'Commercial';
   if (r === 'client') return 'Client';
   if (r === 'admin') return 'Admin';

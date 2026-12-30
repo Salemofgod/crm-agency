@@ -26,6 +26,10 @@ const getAllTasks = async (req, res) => {
       return res.json(tasks);
     }
 
+    if (role === 'marketing') {
+      return res.json([]);
+    }
+
     const allTasks = await Task.findAll({
       include: [
         { model: Client, as: 'client',   attributes: ['id', 'name'], required: false },

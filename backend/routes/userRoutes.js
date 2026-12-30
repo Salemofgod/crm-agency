@@ -13,7 +13,7 @@ const { User } = require('../models');
 router.get('/assignable', protect, async (req, res) => {
   try {
     const users = await User.findAll({
-      where: { role: ['commercial', 'manager', 'admin', 'general_manager', 'accountant'] },
+      where: { role: ['commercial', 'manager', 'admin', 'general_manager', 'accountant', 'marketing'] },
       attributes: ['id', 'name', 'role']
     });
     res.json(users);
@@ -44,7 +44,7 @@ router.post('/create', async (req, res) => {
     if (!name || !email || !password)
       return res.status(400).json({ message: 'Name, email and password are required.' });
 
-    const validRoles = ['admin', 'manager', 'commercial', 'viewer', 'dg', 'client', 'general_manager', 'accountant'];
+    const validRoles = ['admin', 'manager', 'commercial', 'viewer', 'dg', 'client', 'general_manager', 'accountant', 'marketing'];
     if (!validRoles.includes(role))
       return res.status(400).json({ message: 'Invalid role. Use: ' + validRoles.join(', ') });
 

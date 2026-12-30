@@ -137,6 +137,7 @@ const translations = {
     departmentManager: 'Department Manager',
     accountant: 'Accountant',
     isAccountingTask: 'Accounting task',
+    marketing: 'Marketing',
   },
   fr: {
     dashboard: 'Tableau de bord', clients: 'Clients', sales: 'Ventes', tasks: 'Tâches',
@@ -274,6 +275,7 @@ const translations = {
     departmentManager: 'Manager de département',
     accountant: 'Comptable',
     isAccountingTask: 'Tâche comptable',
+    marketing: 'Marketing',
   },
 };
 
